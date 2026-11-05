@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_grove_finch",
+  "spawners": {
+    "type": "birdsandflocks:grove_finch",
+    "weight": 12,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_dusk_owl",
+  "spawners": {
+    "type": "birdsandflocks:dusk_owl",
+    "weight": 8,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

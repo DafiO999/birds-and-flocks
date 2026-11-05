@@ -1,0 +1,52 @@
+# Gradle caches and build output (including nested projects)
+.gradle/
+build/
+out/
+bin/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Minecraft development runs, worlds, logs and isolated QA state
+run/
+run-*/
+.minecraft-qa/
+logs/
+crash-reports/
+*.log
+hs_err_pid*
+replay_pid*
+
+# Regenerated CurseForge upload artifacts and checksums
+/curseforge/files/
+/curseforge/release-manifest.json
+
+# Local IDE and machine configuration
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+local.properties
+
+# Local credentials; retain shareable environment templates
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.jks
+*.keystore
+
+# Operating-system files and temporary editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.swp
+*.swo
+*~

@@ -1,0 +1,99 @@
+package dev.birdsandflocks.qa;
+
+import dev.birdsandflocks.client.*;
+
+import com.mojang.logging.LogUtils;
+import dev.birdsandflocks.BirdsAndFlocks;
+import dev.birdsandflocks.bird.*;
+import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** Real AI/physics: takeoff, escape a small roof, gain altitude and sustain a moving sky circuit. */
+@EventBusSubscriber(modid=BirdsAndFlocks.ID,value=Dist.CLIENT)
+final class BirdSkyClientQa {
+    private static boolean started;
+    private static volatile boolean ready,done;
+    private static volatile String failure;
+    private static final List<SmallBird> BIRDS=new ArrayList<>();
+    private static final Vec3[] previous=new Vec3[3];
+    private static final double[] distance=new double[3],minimum={999,999,999};
+    private static int ticks,cruising,clientWait;
+
+    static void tick(Minecraft mc) {
+        if(!started && mc.getSingleplayerServer()!=null) {
+            started=true;
+            mc.getSingleplayerServer().execute(() -> {
+                try {
+                    var server=mc.getSingleplayerServer();var player=server.getPlayerList().getPlayers().getFirst();var level=player.serverLevel();
+                    level.setDayTime(6000);level.setWeatherParameters(6000,0,false,false);
+                    level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false,server);
+                    player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.teleportTo(.5,161,-12.5);
+                    // A high platform keeps terrain predictable without altering the birds' movement.
+                    for(int x=-32;x<=32;x++)for(int z=-32;z<=32;z++)level.setBlock(new BlockPos(x,159,z),Blocks.MOSS_BLOCK.defaultBlockState(),2);
+                    for(int x=7;x<=9;x++)for(int z=-1;z<=1;z++)level.setBlock(new BlockPos(x,164,z),Blocks.STONE.defaultBlockState(),2);
+                    for(int i=0;i<3;i++) {
+                        var entry=Birds.ALL.get(i);var bird=entry.type().get().create(level);
+                        bird.setPos(i*8-8+.5,160,.5);bird.getRandom().setSeed(901+i);
+                        level.addFreshEntity(bird);BIRDS.add(bird);
+                    }
+                    server.tickRateManager().setTickRate(80);ready=true;
+                } catch(Throwable error){failure=error.toString();done=true;}
+            });
+        }
+        require(failure==null,failure);
+        if(!done || mc.screen!=null)return;
+        var clients=new ArrayList<SmallBird>();
+        for(var entity:mc.level.entitiesForRendering())if(entity instanceof SmallBird bird && BIRDS.stream().anyMatch(other -> other.getUUID().equals(bird.getUUID())))clients.add(bird);
+        if(clients.size()!=3){require(++clientWait<100,"Client must track all three high-flying birds");return;}
+        for(var bird:clients) {
+            require(bird.getY()>188,"Client must receive the actual high-altitude flight");
+            require(bird.shouldRenderAtSqrDistance(128*128),"Small birds must stay drawable from the ground");
+        }
+        LogUtils.getLogger().info("BIRD SKY QA PASS: actual takeoff, roof escape, species sky bands, sustained circuits, healthy flight and distant client visibility");
+        mc.stop();
+    }
+
+    @SubscribeEvent public static void monitor(ServerTickEvent.Post event) {
+        if(!Boolean.getBoolean("birdsandflocks.birdsSkyQa") || !ready || done)return;
+        try {
+            ticks++;boolean high=true;
+            for(var bird:BIRDS)high &= bird.getY()-160>=bird.kind().minFlightHeight-2;
+            if(ticks%400==0)LogUtils.getLogger().info("BIRD SKY QA tick {}: heights {}, cruise {}",ticks,BIRDS.stream().map(b -> Math.round(b.getY()-160)).toList(),cruising);
+            require(ticks<3200,"All species must climb and sustain sky flight; heights="+BIRDS.stream().map(Entity::getY).toList());
+            if(high && cruising==0) {
+                cruising=1;for(int i=0;i<3;i++)previous[i]=BIRDS.get(i).position();
+            } else if(cruising>0) {
+                cruising++;
+                for(int i=0;i<3;i++) {
+                    var bird=BIRDS.get(i);var pos=bird.blockPosition();
+                    double clearance=bird.getY()-bird.level().getHeight(Heightmap.Types.MOTION_BLOCKING,pos.getX(),pos.getZ());
+                    minimum[i]=Math.min(minimum[i],clearance);
+                    distance[i]+=bird.position().subtract(previous[i]).horizontalDistance();previous[i]=bird.position();
+                    require(bird.isAlive() && bird.getHealth()==6 && !bird.onGround(),"Soaring must stay airborne and healthy");
+                    require(bird.getY()<bird.level().getMaxBuildHeight()-1,"Bird must respect the build ceiling");
+                }
+                if(cruising>=600) {
+                    for(int i=0;i<3;i++) {
+                        require(minimum[i]>=BIRDS.get(i).kind().minFlightHeight-8,"Cruising must not sink back toward the ground");
+                        require(distance[i]>20,"Birds must fly circuits rather than hover motionless");
+                    }
+                    LogUtils.getLogger().info("BIRD SKY QA server PASS: ticks={}, minimum clearances={}, horizontal travel={}",ticks,Arrays.toString(minimum),Arrays.toString(distance));
+                    BIRDS.getFirst().level().getServer().tickRateManager().setTickRate(20);done=true;
+                }
+            }
+        } catch(Throwable error){failure=error.toString();done=true;}
+    }
+
+    private static void require(boolean value,String message){if(!value)throw new IllegalStateException("BIRD SKY QA FAIL: "+message);}
+    private BirdSkyClientQa() {}
+}
