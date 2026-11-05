@@ -51,13 +51,14 @@ tasks.register('verifyPortJar') {
                 throw new GradleException('The approved icon must ship unchanged.')
             if (fabric) {
                 def meta = new groovy.json.JsonSlurper().parseText(text('fabric.mod.json'))
-                if (meta.id != mod_id || meta.authors != [mod_author] || meta.license != mod_license || meta.description != mod_description
+                if (meta.id != mod_id || meta.version != project.version.toString() || meta.authors != [mod_author] || meta.license != mod_license || meta.description != mod_description
                     || meta.depends.minecraft != (modern ? '26.1.2' : '1.21.1') || !meta.depends.containsKey('fabric-api')
                     || meta.entrypoints.toString().contains('.qa.') || entries.contains('META-INF/neoforge.mods.toml'))
                     throw new GradleException('Fabric release metadata does not match its target or credits.')
             } else {
                 def meta = text('META-INF/neoforge.mods.toml')
                 if (!meta.contains('authors="BuildWithoutReason"') || !meta.contains('license="MIT"')
+                    || !meta.contains("version=\"${project.version}\"")
                     || !meta.contains('versionRange="[26.1.2]"') || entries.contains('fabric.mod.json'))
                     throw new GradleException('NeoForge release metadata does not match its target or credits.')
             }
@@ -66,6 +67,10 @@ tasks.register('verifyPortJar') {
                     "data/birdsandflocks/tags/worldgen/biome/spawns_${species}.json",
                     "assets/birdsandflocks/${modern ? 'items' : 'models/item'}/${species}_spawn_egg.json"]
                 if (!paths.every { entries.contains(it.toString()) }) throw new GradleException("Missing species assets: $species")
+            }
+            for (def species : ['grove_finch','azure_swift','dusk_owl']) {
+                if (!entries.contains("data/birdsandflocks/tags/worldgen/biome/witchcraft/spawns_${species}.json".toString()))
+                    throw new GradleException("Missing optional Witchcraft habitat: $species")
             }
             if (entries.findAll { it.endsWith('.class') }.any { path ->
                 def symbols = new String(zip.getInputStream(zip.getEntry(path)).bytes, java.nio.charset.StandardCharsets.ISO_8859_1)

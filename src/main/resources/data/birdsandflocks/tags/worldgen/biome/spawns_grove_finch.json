@@ -3,10 +3,6 @@
   "values": [
     "#minecraft:is_forest",
     "minecraft:flower_forest",
-    "minecraft:meadow",
-    {
-      "id": "witchcraft:gilded_grove",
-      "required": false
-    }
+    "minecraft:meadow"
   ]
 }

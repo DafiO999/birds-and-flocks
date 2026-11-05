@@ -100,19 +100,33 @@ const habitats={
   verdant_parakeet:{weight:10,biomes:['#minecraft:is_jungle','minecraft:bamboo_jungle','minecraft:forest']},
   cloud_dove:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','minecraft:flower_forest','minecraft:cherry_grove']},
   sable_raven:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','#minecraft:is_hill']},
-  grove_finch:{weight:12,biomes:['#minecraft:is_forest','minecraft:flower_forest','minecraft:meadow',{id:'witchcraft:gilded_grove',required:false}]},
+  grove_finch:{weight:12,biomes:['#minecraft:is_forest','minecraft:flower_forest','minecraft:meadow']},
   azure_swift:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','#minecraft:is_savanna','#minecraft:is_hill']},
-  dusk_owl:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','minecraft:grove',{id:'witchcraft:gilded_grove',required:false}]},
+  dusk_owl:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','minecraft:grove']},
 };
 write('data/birdsandflocks/tags/block/bird_spawnable_on.json',{
   replace:false,values:['#minecraft:dirt','#minecraft:leaves','minecraft:moss_block','minecraft:snow_block'],
 });
+// Integration is activated by mod presence, without linking to Witchcraft classes.
+const witchcraft={grove_finch:'gilded_grove',azure_swift:'sorblands',dusk_owl:null};
+const loaded={type:'neoforge:mod_loaded',modid:'witchcraft'};
 for(const [id,habitat] of Object.entries(habitats)) {
+  const integrated=Object.hasOwn(witchcraft,id);
   write(`data/birdsandflocks/tags/worldgen/biome/spawns_${id}.json`,{replace:false,values:habitat.biomes});
-  write(`data/birdsandflocks/neoforge/biome_modifier/add_${id}_spawns.json`,{
-    type:'neoforge:add_spawns',biomes:`#birdsandflocks:spawns_${id}`,
-    spawners:{type:`birdsandflocks:${id}`,weight:habitat.weight,minCount:4,maxCount:6},
-  });
+  const modifier={type:'neoforge:add_spawns',biomes:`#birdsandflocks:spawns_${id}`,
+    spawners:{type:`birdsandflocks:${id}`,weight:habitat.weight,minCount:4,maxCount:6}};
+  if(integrated)modifier['neoforge:conditions']=[{type:'neoforge:not',value:loaded}];
+  write(`data/birdsandflocks/neoforge/biome_modifier/add_${id}_spawns.json`,modifier);
+  if(integrated) {
+    const biome=witchcraft[id];
+    write(`data/birdsandflocks/tags/worldgen/biome/witchcraft/spawns_${id}.json`,{
+      replace:false,values:biome?[{id:`witchcraft:${biome}`,required:false}]:[],
+    });
+    // Owls remain available through eggs/commands, but receive no integrated natural spawn entry.
+    if(biome)write(`data/birdsandflocks/neoforge/biome_modifier/witchcraft_${id}_spawns.json`,{
+      ...modifier,biomes:`#birdsandflocks:witchcraft/spawns_${id}`,'neoforge:conditions':[loaded],
+    });
+  }
 }
 fs.writeFileSync(langPath,JSON.stringify(lang,null,2)+'\n');
 console.log('Wrote six bird skins, flock eggs, habitats, empty death loot tables and names; removed retired feather resources.');

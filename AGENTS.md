@@ -1,8 +1,8 @@
 # Project rules
 
-- In this chat, work only on this repository. Do not change Witchcraft or ParticleFXLib. The documented parent wrapper may be reused strictly as isolated QA infrastructure.
-- This is the independent Birds and flocks! repository. Keep its Git history separate from Witchcraft and ParticleFXLib; do not add either as a dependency or include this build in Witchcraft's settings.
-- Read `docs/birds.md` for implemented behavior and art direction. Keep its implemented/planned status current. This is a copy of the bird feature, not a move from Witchcraft.
+- Keep changes scoped to the requested repositories. The parent Witchcraft wrapper may be reused as isolated QA infrastructure; never change ParticleFXLib for bird integration.
+- This is the independent Birds and flocks! repository. Keep its Git history/JAR separate from Witchcraft and ParticleFXLib. It has no required dependency on either. Witchcraft includes this checkout as a development dependency and requires the released bird mod; its optional integration supplies feathers and changes finch/swift/owl habitats.
+- Read `docs/birds.md` for implemented behavior and art direction. Keep its implemented/planned status current. Birds and flocks! now exclusively owns the bird mobs; Witchcraft owns feathers and shedding.
 - Support Minecraft 1.21.1 and 26.1.2 on Fabric and NeoForge; see `ports/README.md` for the pinned toolchains and source layout. The user approved the listed port tools/dependencies, author BuildWithoutReason and the MIT license. Ask before additional installations or dependency upgrades.
 - Use focused checks. Verify packaging with `verifyStandaloneJar`; development probes must stay out of release and sources JARs.
 - Minecraft automation must stay fully hidden in authenticated Xvfb `:99` through `tools/minecraft-qa.ps1`. Never use the real desktop, host input, a viewer or a direct game launch. See `docs/qa.md` for using the existing parent checkout's validated wrapper/cache.

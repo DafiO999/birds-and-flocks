@@ -1,8 +1,8 @@
 # Bird behavior and design notes
 
 Copied from the current Witchcraft bird implementation on 2026-11-05. This is
-an independent copy, not an extraction that removes content from Witchcraft.
-Version 0.1.0 supports Minecraft 1.21.1 and 26.1.2 on Fabric and NeoForge.
+now the sole owner of the bird mobs: Witchcraft requires this separate mod
+and adds feathers without retaining duplicate mobs. Version 0.1.1 supports Minecraft 1.21.1 and 26.1.2 on Fabric and NeoForge.
 Minecraft 1.21.1 uses Java 21; 26.1.2 uses Java 25. The original root build
 remains NeoForge 1.21.1. See `ports/README.md` for the version-specific layout.
 For this standalone release, the user selected author BuildWithoutReason and
@@ -25,8 +25,14 @@ item, model and resource IDs use `birdsandflocks`.
 | Cloud Dove | 0.40 × 0.54 | 40–60 blocks | Plains, sunflower plains, meadows, flower forests, cherry groves | 10 |
 | Sable Raven | 0.46 × 0.68 | 48–72 blocks | Forests, taigas, hills | 8 |
 
-Finches and owls optionally include `witchcraft:gilded_grove` when it exists.
-The biome reference is optional and adds no Witchcraft dependency or biome.
+The table describes standalone habitats. With Witchcraft installed, finches
+spawn **only** in `witchcraft:gilded_grove`, swifts **only** in
+`witchcraft:sorblands`, and owls do not spawn naturally. Eggs and commands remain
+available; the other three species keep their habitats. Conditional NeoForge
+modifiers and Fabric habitat selection enable this without Witchcraft class
+references or a required dependency. Optional biome references are safe when
+Witchcraft is absent. Matching-loader/game integration currently exists on
+NeoForge 1.21.1, where Witchcraft is available.
 
 ## Social flight
 
@@ -98,7 +104,9 @@ The approved 1024×1024 PNG ships unchanged inside the JAR; the matching
 
 As requested on 2026-11-05, feather items and passive shedding are removed from
 this mod. The Creative tab contains only the six flock eggs. Death loot tables
-are empty, and birds have no passive item rewards. Removed item models, textures
+are empty, and birds have no passive item rewards when this mod runs alone. Witchcraft
+optionally adds six of its own feather items and rare harmless shedding through
+a server tick listener. Birds and flocks! never registers feathers itself. Removed item models, textures
 and language entries are cleaned by the content generator and rejected by the
 release packaging check.
 

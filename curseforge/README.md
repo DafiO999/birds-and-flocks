@@ -3,7 +3,7 @@
 - **Project:** Birds and flocks!
 - **Author:** BuildWithoutReason
 - **License:** MIT
-- **Release:** 0.1.0
+- **Release:** 0.1.1
 - **Game:** Minecraft 1.21.1 and 26.1.2
 - **Loaders:** Fabric and NeoForge, with a separate JAR for each target
 - **Java:** 21 for 1.21.1; 25 for 26.1.2
@@ -14,8 +14,8 @@ description in `gradle.properties`. Paste `description.md` into the project page
 and `changelog.md` into the release notes. The upload JAR and SHA-256 checksum
 are prepared in `files/`; `release-manifest.json` records every target,
 dependency, artifact and checksum. Filenames include loader and Minecraft
-version. The older unqualified `birdsandflocks-0.1.0.jar` is retained as an alias
-for NeoForge 1.21.1; use the named target files for new uploads.
+version. Use the named target files for new uploads. The archived
+`birdsandflocks-0.1.0-release/` remains the unchanged previous release.
 
 The `gallery/` folder contains three native in-game screenshots and captions.
 They show the six models, live same-species flock flight and live ground life.
@@ -35,6 +35,6 @@ ImageMagick installation:
 magick src/main/resources/birdsandflocks.png -filter Lanczos -resize 512x512 -strip -define png:color-type=2 curseforge/birdsandflocks-512.png
 ```
 
-The release JAR also remains available at `build/libs/birdsandflocks-0.1.0.jar`.
+The release JAR also remains available at `build/libs/birdsandflocks-0.1.1.jar`.
 Materials are prepared locally for upload; no project or file is published by
 the preparation process.

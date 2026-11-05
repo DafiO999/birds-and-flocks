@@ -3,6 +3,14 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
+// A Witchcraft source checkout includes this independent mod as a development dependency.
+// Subproject gradle.properties are not loaded by Gradle automatically.
+if (rootProject != project) {
+    def birdProperties = new Properties()
+    file('gradle.properties').withInputStream { birdProperties.load(it) }
+    birdProperties.each { key, value -> ext.set(key.toString(), value.toString()) }
+}
+
 version = mod_version
 group = mod_group_id
 base { archivesName = mod_id }
@@ -11,7 +19,7 @@ java {
     withSourcesJar()
 }
 
-def birdsQa = providers.gradleProperty('birdsQa').getOrElse('false').toBoolean()
+def birdsQa = rootProject == project && providers.gradleProperty('birdsQa').getOrElse('false').toBoolean()
 if (birdsQa) sourceSets.main.java.srcDir 'src/qa/java'
 
 neoForge {
@@ -80,6 +88,8 @@ def verifyStandaloneJar = tasks.register('verifyStandaloneJar') {
             def entries = jar.entries().toList()*.name
             def metadata = jar.getInputStream(jar.getEntry('META-INF/neoforge.mods.toml')).getText('UTF-8')
             def license = jar.getInputStream(jar.getEntry('LICENSE')).getText('UTF-8')
+            if (!metadata.contains('modId="birdsandflocks"') || !metadata.contains("version=\"${project.version}\""))
+                throw new GradleException('The bird dependency must retain its own mod ID and version in a combined build.')
             if (!metadata.contains('license="MIT"') || !metadata.contains('authors="BuildWithoutReason"')
                 || !metadata.contains(project.mod_description) || !license.startsWith('MIT License')
                 || !license.contains('Copyright (c) 2026 BuildWithoutReason')
@@ -104,6 +114,22 @@ def verifyStandaloneJar = tasks.register('verifyStandaloneJar') {
                     "assets/birdsandflocks/models/item/${species}_spawn_egg.json",
                     "data/birdsandflocks/neoforge/biome_modifier/add_${species}_spawns.json"])
                     if (!entries.contains(resource.toString())) throw new GradleException("Missing bird resource: $resource")
+            }
+            def readJson = { path -> new groovy.json.JsonSlurper().parseText(jar.getInputStream(jar.getEntry(path)).getText('UTF-8')) }
+            def loaded = [type:'neoforge:mod_loaded', modid:'witchcraft']
+            for (def species : ['grove_finch','azure_swift','dusk_owl']) {
+                def spawn = readJson("data/birdsandflocks/neoforge/biome_modifier/add_${species}_spawns.json")
+                if (spawn['neoforge:conditions'] != [[type:'neoforge:not', value:loaded]])
+                    throw new GradleException("Standalone spawns must be disabled with Witchcraft: $species")
+                def tag = readJson("data/birdsandflocks/tags/worldgen/biome/witchcraft/spawns_${species}.json")
+                def biome = species == 'grove_finch' ? 'gilded_grove' : 'sorblands'
+                def expected = species == 'dusk_owl' ? [] : [[id:"witchcraft:$biome".toString(), required:false]]
+                if (tag.values != expected) throw new GradleException("Wrong integrated habitat: $species")
+                if (species != 'dusk_owl') {
+                    def integrated = readJson("data/birdsandflocks/neoforge/biome_modifier/witchcraft_${species}_spawns.json")
+                    if (integrated['neoforge:conditions'] != [loaded] || integrated.biomes != "#birdsandflocks:witchcraft/spawns_${species}")
+                        throw new GradleException("Missing optional integration condition/tag: $species")
+                }
             }
             logger.lifecycle('Standalone JAR verified: bird-only classes/assets, no original mod dependencies or QA code.')
         }

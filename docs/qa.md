@@ -6,7 +6,7 @@ checkout. Never use the real desktop or launch Minecraft directly.
 
 When this repository is beside `particlefxlib` inside the Witchcraft checkout,
 run the parent's wrapper. `--project-dir` selects this independent Gradle build;
-it does not include this project in Witchcraft or load either original mod.
+this standalone launch uses its own settings and loads neither original mod.
 
 ```powershell
 # Run from the parent Witchcraft directory.
@@ -53,6 +53,34 @@ take over another project's display or run concurrent clients on `:99`.
 
 `verifyStandaloneJar` is part of `check`. Development fixtures live in `src/qa`
 and are excluded from both release and sources JARs, even when QA is enabled.
+
+## Optional Witchcraft integration: 0.1.1 (2026-11-05)
+
+The NeoForge 1.21.1 standalone client/integrated server passed the six-species
+registry/asset check and focused biome probe with Witchcraft absent. All six
+original habitats produced native four-bird packs on the expected supports;
+feathers were absent, and placement/exclusion assertions passed. No screenshot
+was needed. Release/sources archives and `verifyStandaloneJar` passed, including
+new checks for the independent mod ID/version, conditional vanilla habitats and
+optional Witchcraft biome tags. Evidence:
+`.minecraft-qa/witchcraft-integration-standalone-client.log`.
+
+The parent Witchcraft integration fixture separately passed all six real external
+egg flocks/renderers, exclusive finch/swift habitats, absence of owl natural
+spawns across the biome registry, and all six Witchcraft feather drops, cadence,
+loot gamerule and dead-bird guards. It inspected one final gallery of six matching
+feathers. Witchcraft owns all feather code/assets; the standalone mod has no
+Witchcraft class dependency. See the parent `docs/birds.md` for evidence.
+
+Release/sources builds and `verifyPortJar` also passed for Fabric 1.21.1,
+NeoForge 26.1.2 and Fabric 26.1.2. These verify 0.1.1 metadata, integration tags,
+all six species' assets, selected icon/license and absence of QA, feathers or
+original-mod classes in the release. No additional port clients were launched.
+
+The managed client is closed. Existing flight/ground lifecycle results are reused
+because those implementations are unchanged. No dedicated-server run or extended
+random-drop waiting session was used. Paired-mod runtime testing targets NeoForge
+1.21.1; Witchcraft is not available for the other target/loader combinations.
 
 ## Fabric and 26.1.2 ports: 2026-11-05
 

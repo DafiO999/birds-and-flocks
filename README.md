@@ -22,7 +22,7 @@ namespace. It runs independently, and Witchcraft retains its original birds.
 | Metadata | Value |
 | --- | --- |
 | Mod ID | `birdsandflocks` |
-| Version | `0.1.0` |
+| Version | `0.1.1` |
 | Minecraft | `1.21.1` and `26.1.2` |
 | Loaders | Fabric and NeoForge; separate JARs |
 | Java | `21` for 1.21.1; `25` for 26.1.2 |
@@ -32,10 +32,16 @@ namespace. It runs independently, and Witchcraft retains its original birds.
 Install the JAR for your Minecraft version and loader on both client and server.
 Fabric builds also require Fabric API for that Minecraft version. NeoForge
 builds require no additional library mods. Witchcraft, ParticleFXLib
-and TerraBlender are not dependencies. Both bird implementations can coexist:
-their entity types and items use separate IDs. An optional biome tag allows
-finches and owls in the Gilded Grove if that biome exists.
+and TerraBlender are not dependencies.
 
+**Optional Witchcraft integration (0.1.1):** When Witchcraft is present, Azure
+Swifts spawn only in Sorblands, Grove Finches only in the Gilded Grove (gildwood),
+and Dusk Owls have no natural spawns. Eggs and commands still work. Other species
+keep their normal habitats. Witchcraft supplies six feather items and harmless
+rare shedding; this mod alone still contains no feathers or passive drops.
+Witchcraft requires this mod, while Birds and flocks! continues to run alone.
+The actual integration currently targets Witchcraft's NeoForge 1.21.1 version;
+matching game/loader versions are required.
 Use the **Birds and flocks!** Creative tab, or for example:
 
 ```mcfunction

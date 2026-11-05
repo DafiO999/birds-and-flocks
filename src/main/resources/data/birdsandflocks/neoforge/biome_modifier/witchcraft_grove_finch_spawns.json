@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:witchcraft/spawns_grove_finch",
+  "spawners": {
+    "type": "birdsandflocks:grove_finch",
+    "weight": 12,
+    "minCount": 4,
+    "maxCount": 6
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "witchcraft"
+    }
+  ]
+}

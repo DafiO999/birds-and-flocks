@@ -17,7 +17,14 @@ peck, then take off together. Approaching too closely or hurting a resting bird
 can startle the flock; sneak to get a closer look.
 
 Six flock spawn eggs are available in the **Birds and flocks!** Creative tab.
-This is an ambient wildlife mod: birds have no item drops, taming or breeding.
+This is an ambient wildlife mod: standalone birds have no item drops, taming or breeding.
+
+**Optional Witchcraft integration (0.1.1):** With Witchcraft installed, blue Azure
+Swifts spawn only in Sorblands, yellow Grove Finches only in the Gilded Grove,
+and Dusk Owls do not spawn naturally. Eggs and commands remain available.
+Witchcraft adds matching feathers for all six species and harmless rare shedding;
+Birds and flocks! alone has no feather items. The paired-mod integration currently
+uses Minecraft 1.21.1 on NeoForge.
 
 **Minecraft 1.21.1 and 26.1.2 · Fabric and NeoForge**  
 Choose the file matching your Minecraft version and loader, and install it on

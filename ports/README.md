@@ -1,6 +1,6 @@
 # Loader and Minecraft ports
 
-All targets use mod ID `birdsandflocks`, version `0.1.0`, author
+All targets use mod ID `birdsandflocks`, version `0.1.1`, author
 **BuildWithoutReason**, the **MIT** license and the same approved icon.
 
 | Minecraft | Loader | Java | Build directory | Runtime dependencies |
@@ -71,3 +71,12 @@ to cruising height. Evidence and final status belong in `docs/qa.md`.
 
 Porting references: [Fabric 26.1](https://fabricmc.net/2026/03/14/261.html) and
 [NeoForge 26.1](https://neoforged.net/news/26.1release/).
+
+## Optional Witchcraft integration: 0.1.1
+
+All targets retain standalone habitats without Witchcraft. When that mod is
+present, finches use only its Gilded Grove, swifts only Sorblands, and owls have
+no natural habitat. NeoForge uses conditioned biome modifiers; Fabric chooses
+the same integration habitat tags. No Witchcraft classes are linked or bundled,
+and this mod never adds feather items. Witchcraft's own listener supplies them.
+Actual paired-mod validation targets NeoForge 1.21.1, Witchcraft's current target.
