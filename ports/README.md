@@ -1,0 +1,73 @@
+# Loader and Minecraft ports
+
+All targets use mod ID `birdsandflocks`, version `0.1.0`, author
+**BuildWithoutReason**, the **MIT** license and the same approved icon.
+
+| Minecraft | Loader | Java | Build directory | Runtime dependencies |
+| --- | --- | --- | --- | --- |
+| 1.21.1 | NeoForge 21.1.256+ | 21 | Repository root | NeoForge |
+| 1.21.1 | Fabric Loader 0.20.1+ | 21 | `ports/fabric-1.21.1` | Fabric API |
+| 26.1.2 | NeoForge 26.1.2.126+ | 25 | `ports/neoforge-26.1.2` | NeoForge |
+| 26.1.2 | Fabric Loader 0.20.1+ | 25 | `ports/fabric-26.1.2` | Fabric API |
+
+Fabric API is pinned for development to `0.116.17+1.21.1` and
+`0.155.3+26.1.2`. Install the Fabric API file matching your Minecraft version.
+Choose the mod JAR matching both your game version and loader, on the client
+and server.
+
+## Source layout
+
+The root remains the original NeoForge 1.21.1 project. The Fabric 1.21.1 build
+copies the root's shared bird/model Java files into its generated source folder,
+replacing only registration and loader entrypoints. Its spawn-placement invoker
+registers the same canopy-aware predicate through vanilla's private registry.
+
+The two 26.1.2 builds share `common-26.1.2` for AI, entity persistence, models and
+render-state extraction. Loader registration stays in each target. Preserve the
+same species IDs, flock schedule and behavior when changing either version.
+`ValueInput`/`ValueOutput` retain the existing saved activity keys. The modern
+renderer extracts animation values into a state without retaining the entity.
+
+All builds share the root's skins, language, habitat tags, empty loot tables,
+license and icon. Modern resources add per-species colored 16px egg icons and
+item definitions; regenerate them from the repository root with
+`node tools/port-resources.mjs`. NeoForge 26.1.2 converts spawn entries into the
+new weighted-list format during resource preparation. Fabric habitat injection
+uses the same biome tags and weights through Fabric API.
+
+## Builds and isolated validation
+
+The approved wrapper is Gradle 9.4.0. Use JDK 25 for the build process, with a
+JDK 21 toolchain also available for 1.21.1. The isolated controller can select
+both through its private `.minecraft-qa/native-config.json`.
+
+From the repository root, select one target with `--project-dir`:
+
+```powershell
+pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('build','--project-dir','ports/fabric-1.21.1')
+pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('build','--project-dir','ports/neoforge-26.1.2')
+pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('build','--project-dir','ports/fabric-26.1.2')
+```
+
+`verifyPortJar` is part of each port's `check`: it checks target metadata,
+author/license, the exact selected icon, six species' assets and the absence of
+QA, feathers, bundled dependencies and original-mod classes. Use the remapped
+release JAR for Fabric 1.21.1; 26.1.2 is unobfuscated and uses its ordinary JAR.
+
+The opt-in native probe uses a disposable flat world and no screenshots:
+
+```powershell
+pwsh -File tools/minecraft-qa.ps1 launch -ArgumentList @('runClient','--project-dir','ports/fabric-1.21.1','-PportQa=true')
+pwsh -File tools/minecraft-qa.ps1 logs -ArgumentList 12
+pwsh -File tools/minecraft-qa.ps1 close
+```
+
+Select either 26.1.2 target in the same way. Close before syncing another target.
+Fabric loads a separate development-only QA JAR. NeoForge includes its probe
+only when requested and excludes it from release and sources archives.
+Native checks cover six real flock eggs, habitat registrations, initial ground
+time, sky flight, landing, walking, pecking, save/load, flock alarms and return
+to cruising height. Evidence and final status belong in `docs/qa.md`.
+
+Porting references: [Fabric 26.1](https://fabricmc.net/2026/03/14/261.html) and
+[NeoForge 26.1](https://neoforged.net/news/26.1release/).

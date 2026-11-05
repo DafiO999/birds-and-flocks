@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.birdsandflocks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SpawnPlacementsAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

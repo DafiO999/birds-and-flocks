@@ -20,6 +20,7 @@ replay_pid*
 # Regenerated CurseForge upload artifacts and checksums
 /curseforge/files/
 /curseforge/release-manifest.json
+/curseforge/*-release.zip
 
 # Local IDE and machine configuration
 .idea/

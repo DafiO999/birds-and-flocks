@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "birdsandflocks",
+  "version": "${version}",
+  "name": "Birds and flocks!",
+  "description": "Adds six colorful bird species that flock together, soar through the sky, and land to wander, rest, and peck.",
+  "authors": [
+    "BuildWithoutReason"
+  ],
+  "license": "MIT",
+  "icon": "birdsandflocks.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.birdsandflocks.BirdsAndFlocks"
+    ],
+    "client": [
+      "dev.birdsandflocks.client.BirdClient"
+    ]
+  },
+  "mixins": [
+    "birdsandflocks.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  },
+  "contact": {
+    "homepage": "https://github.com/DafiO999/birds-and-flocks",
+    "sources": "https://github.com/DafiO999/birds-and-flocks",
+    "issues": "https://github.com/DafiO999/birds-and-flocks/issues"
+  }
+}

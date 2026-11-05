@@ -2,11 +2,14 @@
   "itemGroup.birdsandflocks": "Birds and flocks!",
   "entity.birdsandflocks.grove_finch": "Grove Finch",
   "item.birdsandflocks.grove_finch_spawn_egg": "Grove Finch Spawn Egg",
-  "item.birdsandflocks.grove_finch_feather": "Grove Finch Feather",
   "entity.birdsandflocks.azure_swift": "Azure Swift",
   "item.birdsandflocks.azure_swift_spawn_egg": "Azure Swift Spawn Egg",
-  "item.birdsandflocks.azure_swift_feather": "Azure Swift Feather",
   "entity.birdsandflocks.dusk_owl": "Dusk Owl",
   "item.birdsandflocks.dusk_owl_spawn_egg": "Dusk Owl Spawn Egg",
-  "item.birdsandflocks.dusk_owl_feather": "Dusk Owl Feather"
+  "entity.birdsandflocks.verdant_parakeet": "Verdant Parakeet",
+  "item.birdsandflocks.verdant_parakeet_spawn_egg": "Verdant Parakeet Spawn Egg",
+  "entity.birdsandflocks.cloud_dove": "Cloud Dove",
+  "item.birdsandflocks.cloud_dove_spawn_egg": "Cloud Dove Spawn Egg",
+  "entity.birdsandflocks.sable_raven": "Sable Raven",
+  "item.birdsandflocks.sable_raven_spawn_egg": "Sable Raven Spawn Egg"
 }

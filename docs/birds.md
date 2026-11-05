@@ -2,15 +2,18 @@
 
 Copied from the current Witchcraft bird implementation on 2026-11-05. This is
 an independent copy, not an extraction that removes content from Witchcraft.
-The original mod's Minecraft, NeoForge, Java, version and license metadata are
-retained. Its metadata does not currently specify an author; none is invented
-for this copy.
+Version 0.1.0 supports Minecraft 1.21.1 and 26.1.2 on Fabric and NeoForge.
+Minecraft 1.21.1 uses Java 21; 26.1.2 uses Java 25. The original root build
+remains NeoForge 1.21.1. See `ports/README.md` for the version-specific layout.
+For this standalone release, the user selected author BuildWithoutReason and
+the MIT license on 2026-11-05. Witchcraft's metadata and license are separate.
 
 ## Implemented scope
 
-Three original small cuboid species: Grove Finch (gold/cream), Azure Swift
-(blue/teal) and Dusk Owl (violet/cream). Each has a separate entity type, 6 HP,
-spawn egg, feather item and native 64×64 skin. The Creative tab and all entity,
+Six small cuboid species: Grove Finch (gold/cream), Azure Swift (blue/teal),
+Dusk Owl (violet/cream), Verdant Parakeet (green), Cloud Dove (white) and Sable
+Raven (black). Each has a separate entity type, distinct model, 6 HP,
+flock spawn egg and native 64×64 skin. The Creative tab and all entity,
 item, model and resource IDs use `birdsandflocks`.
 
 | Species | Hitbox | Preferred clearance | Natural habitats | Spawn weight |
@@ -18,14 +21,21 @@ item, model and resource IDs use `birdsandflocks`.
 | Grove Finch | 0.36 × 0.56 | 32–48 blocks | Forests, flower forests, meadows | 12 |
 | Azure Swift | 0.36 × 0.43 | 56–80 blocks | Plains, sunflower plains, meadows, savannas, hills | 10 |
 | Dusk Owl | 0.44 × 0.60 | 40–56 blocks | Forests, taigas, groves | 8 |
+| Verdant Parakeet | 0.38 × 0.57 | 32–52 blocks | Jungles, bamboo jungles, forests | 10 |
+| Cloud Dove | 0.40 × 0.54 | 40–60 blocks | Plains, sunflower plains, meadows, flower forests, cherry groves | 10 |
+| Sable Raven | 0.46 × 0.68 | 48–72 blocks | Forests, taigas, hills | 8 |
 
 Finches and owls optionally include `witchcraft:gilded_grove` when it exists.
 The biome reference is optional and adds no Witchcraft dependency or biome.
 
 ## Social flight
 
-Natural packs request 4–6 birds through ordinary creature spawning, population
-caps, animal-spawnable ground, light and collision rules. Spawn-group data shares
+Natural packs request 4–6 birds through ordinary creature spawning and population
+caps. Bird-specific placement accepts exposed dirt-family blocks (including
+grass and podzol), leaves, moss and snow blocks, with light, fluid and collision
+checks. The canopy-aware heightmap chooses the top surface instead of ignoring
+leaves. Covered spaces and unsupported air are rejected. The data-pack tag
+`birdsandflocks:bird_spawnable_on` controls valid supports. Spawn-group data shares
 a leader immediately. Each egg creates its first bird plus safe nearby
 companions on the first server tick, totaling 4–6 when space permits. Companion
 spawning is bounded and does not recurse. Commands create one bird.
@@ -45,25 +55,78 @@ keep local movement. The base render distance is 192 blocks, scaled by the
 client setting; the tracking range is 12 chunks.
 
 Finches have quick beats and short coasts, swifts brief bursts and long glides,
-and owls slower deep strokes. Climbing and obstacle recovery call for wingbeats.
+and owls slower deep strokes. Parakeets use quick strokes and medium coasts;
+doves have measured beats and longer glides; ravens use slower strong strokes
+and sustained soaring. Climbing and obstacle recovery call for wingbeats.
 Powered wings have a quick downstroke, softer recovery and articulated tips.
 Glides hold a shallow upward V. The body banks and follows the flight pitch,
 the head partly stabilizes, the tail steers and the feet tuck backward.
 Steering changes by at most seven degrees per powered tick or four while
 gliding, with eased velocity. Individual beat phases avoid perfect synchrony.
 
-## Feathers and art direction
+## Ground and air cycle
 
-Each living bird rolls once a second with a 1-in-1,800 chance to shed one feather
-of its species: about one per 30 loaded minutes per bird at 20 TPS. Shedding is
-harmless, server-side and suppressed by `doMobLoot=false`. Unloaded birds do not
-accumulate drops. Death loot tables are empty; feathers have no recipes yet.
+The flock leader schedules the group's activity. Newly spawned surface flocks
+rest for roughly 8–15 seconds before their first takeoff. Later cycles spend
+2–4 minutes airborne, descend to a safe shared landing area, and stay on the
+ground for 20–45 seconds before taking off together. Members inherit the
+leader's phase; a replacement leader continues the cached activity rather
+than making the survivors immediately abandon their rest.
+
+Landing searches only loaded surroundings. Clearings are preferred; safe
+canopy perches are a fallback. Birds choose individual nearby spots, reject
+water and dangerous/unsupported surfaces, and abandon an obstructed or timed-out
+approach. The last part of the descent restores gravity. Once landed, they use
+native ground navigation and a walking controller, fold their wings, wander
+near the flock, pause, look around and peck. Pecking is an ambient animation;
+it consumes no crops and creates no items.
+
+A hurt member alarms its flock. A non-sneaking Survival/Adventure player within
+three blocks also triggers takeoff; Creative and spectator players do not.
+Crouching permits a quieter approach. Water escape remains higher priority.
+The phase, remaining time and shared landing center survive save/load.
+
+## Art direction and drops
+
+The square mod icon, `src/main/resources/birdsandflocks.png`, is the user's
+selected image of a flying Grove Finch and Azure Swift, with a soft sky
+gradient, square sun, block clouds and wind streaks. The supplied PNG is the
+canonical artwork and is copied exactly. The older `BirdIconCapture` utility
+produces the previous grass-block composition, rather than the selected icon.
+The approved 1024×1024 PNG ships unchanged inside the JAR; the matching
+512×512 CurseForge upload copy is `curseforge/birdsandflocks-512.png`.
+
+As requested on 2026-11-05, feather items and passive shedding are removed from
+this mod. The Creative tab contains only the six flock eggs. Death loot tables
+are empty, and birds have no passive item rewards. Removed item models, textures
+and language entries are cleaned by the content generator and rejected by the
+release packaging check.
 
 Keep small flat dark eye pixels. The user rejected raised eyeballs, gold rings
 and modeled glints. The owl should look wise and composed, with a dark hood,
-silvered brows and clear cream facial discs. Feather icons have closed dark
-contours, a pale shaft and a chunky shade/base/light ramp. Preserve the distinct
+silvered brows and clear cream facial discs. Preserve the distinct
 species silhouettes, bird-like strokes, raised-wing soaring and banking.
 
-Custom calls, breeding, taming, deliberate landing/perching and familiar/ritual
+The green parakeet has a small crest, two-part hooked beak, narrow stepped wings
+and a long tapered tail. The white dove has a rounded body/breast, a smaller
+head, soft gray wing bars, rose feet and a short broad fan tail. The black raven
+is a little larger, with a longer chisel-shaped beak, throat ruff, broad wings,
+wedge-like tail and restrained slate-blue plumage highlights. These are separate
+models rather than recolors of the original birds. All retain small flat eyes
+and articulated wing tips.
+
+Custom calls, breeding, taming and familiar/ritual
 integration are future concepts. No other Witchcraft gameplay is included.
+
+## Port maintenance
+
+Fabric 1.21.1 reuses the root's behavior/model sources with loader-specific
+registration. The 26.1.2 builds share a separate API-adapted core, including
+render-state extraction and ValueInput/ValueOutput persistence with the same
+activity keys. All versions keep the six species, habitat tags, 4–6-member
+packs, flight profiles, ground cycle and no-drop behavior. Shared skins, names,
+license and the selected icon come from the root resources. Modern spawn eggs
+use per-species colored 16px textures and current item definitions. Keep both
+version cores aligned when changing behavior; loader glue should only handle
+registration, events and biome injection. Fabric API is a required dependency
+of the Fabric builds.

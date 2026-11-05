@@ -1,0 +1,78 @@
+def props = new Properties()
+rootProject.file('../../gradle.properties').withInputStream { props.load(it) }
+props.each { k,v -> ext.set(k.toString(),v.toString()) }
+version = mod_version
+group = mod_group_id
+base { archivesName = "${mod_id}-${project.name.replace('birdsandflocks-', '')}" }
+repositories { mavenCentral() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(Jar).configureEach {
+    from('../../LICENSE')
+    if (name != 'qaMod') exclude 'dev/birdsandflocks/qa/**'
+}
+
+def modern = project.name.endsWith('26.1.2')
+def fabric = project.name.contains('fabric-') && !project.name.contains('neoforge-')
+def portResources = tasks.register('preparePortResources', Sync) {
+    from('../../src/main/resources') {
+        if (fabric) exclude 'data/birdsandflocks/neoforge/**'
+        if (modern) exclude 'assets/birdsandflocks/models/item/**'
+    }
+    into layout.buildDirectory.dir('generated/resources/port')
+    if (modern && !fabric) doLast {
+        fileTree(destinationDir).matching { include 'data/birdsandflocks/neoforge/biome_modifier/*.json' }.each { file ->
+            def data = new groovy.json.JsonSlurper().parse(file)
+            def spawner = data.spawners
+            if (spawner instanceof Map && spawner.containsKey('weight')) {
+                def weight = spawner.remove('weight')
+                spawner.weight = weight
+                data.spawners = [spawner]
+            }
+            file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(data)) + '\n'
+        }
+    }
+}
+sourceSets.main.resources.srcDir portResources
+if (modern) sourceSets.main.resources.srcDir '../common-26.1.2/src/main/resources'
+
+def releaseArchive = tasks.named(fabric && !modern ? 'remapJar' : 'jar')
+tasks.register('verifyPortJar') {
+    dependsOn releaseArchive
+    doLast {
+        def archive = releaseArchive.get().archiveFile.get().asFile
+        new java.util.zip.ZipFile(archive).withCloseable { zip ->
+            def entries = zip.entries().toList()*.name
+            def text = { String path -> zip.getInputStream(zip.getEntry(path)).getText('UTF-8') }
+            if (entries.any { it.startsWith('dev/birdsandflocks/qa/') || it.contains('_feather.') || it.startsWith('META-INF/jars/') || it.startsWith('META-INF/jarjar/') })
+                throw new GradleException('Release must exclude QA, retired feathers and embedded dependencies.')
+            if (!text('LICENSE').startsWith('MIT License') || !text('LICENSE').contains('2026 BuildWithoutReason'))
+                throw new GradleException('Release must contain the selected MIT license.')
+            if (!java.util.Arrays.equals(zip.getInputStream(zip.getEntry('birdsandflocks.png')).bytes, project.file('../../src/main/resources/birdsandflocks.png').bytes))
+                throw new GradleException('The approved icon must ship unchanged.')
+            if (fabric) {
+                def meta = new groovy.json.JsonSlurper().parseText(text('fabric.mod.json'))
+                if (meta.id != mod_id || meta.authors != [mod_author] || meta.license != mod_license || meta.description != mod_description
+                    || meta.depends.minecraft != (modern ? '26.1.2' : '1.21.1') || !meta.depends.containsKey('fabric-api')
+                    || meta.entrypoints.toString().contains('.qa.') || entries.contains('META-INF/neoforge.mods.toml'))
+                    throw new GradleException('Fabric release metadata does not match its target or credits.')
+            } else {
+                def meta = text('META-INF/neoforge.mods.toml')
+                if (!meta.contains('authors="BuildWithoutReason"') || !meta.contains('license="MIT"')
+                    || !meta.contains('versionRange="[26.1.2]"') || entries.contains('fabric.mod.json'))
+                    throw new GradleException('NeoForge release metadata does not match its target or credits.')
+            }
+            for (def species : ['grove_finch','azure_swift','dusk_owl','verdant_parakeet','cloud_dove','sable_raven']) {
+                def paths = ["assets/birdsandflocks/textures/entity/${species}.png", "data/birdsandflocks/loot_table/entities/${species}.json",
+                    "data/birdsandflocks/tags/worldgen/biome/spawns_${species}.json",
+                    "assets/birdsandflocks/${modern ? 'items' : 'models/item'}/${species}_spawn_egg.json"]
+                if (!paths.every { entries.contains(it.toString()) }) throw new GradleException("Missing species assets: $species")
+            }
+            if (entries.findAll { it.endsWith('.class') }.any { path ->
+                def symbols = new String(zip.getInputStream(zip.getEntry(path)).bytes, java.nio.charset.StandardCharsets.ISO_8859_1)
+                symbols.contains('dev/witchcraft/') || symbols.contains('dev/particlefxlib/')
+            }) throw new GradleException('Original mod code must stay outside the standalone ports.')
+            logger.lifecycle("Port release verified: ${archive.name}")
+        }
+    }
+}
+tasks.named('check') { dependsOn tasks.named('verifyPortJar') }

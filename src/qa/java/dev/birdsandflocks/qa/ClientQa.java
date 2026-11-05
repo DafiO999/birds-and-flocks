@@ -41,15 +41,17 @@ final class ClientQa {
             booted=true;
             for(var id:List.of("witchcraft","particlefxlib","terrablender"))
                 require(!ModList.get().isLoaded(id),"Standalone validation must run without "+id);
-            mc.options.renderDistance().set(4);mc.options.simulationDistance().set(5);
+            mc.options.renderDistance().set(Boolean.getBoolean("birdsandflocks.birdsReleaseGallery")?6:4);mc.options.simulationDistance().set(5);
             CreateWorldScreen.openFresh(mc,mc.screen);
         }
         if(!created && mc.screen instanceof CreateWorldScreen screen) {
             created=true;var ui=screen.getUiState();
             ui.setName("Birds and flocks standalone QA");ui.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);ui.setAllowCommands(true);
             var registry=ui.getSettings().worldgenLoadContext().registryOrThrow(Registries.WORLD_PRESET);
-            ui.setWorldType(new WorldCreationUiState.WorldTypeEntry(registry.getHolderOrThrow(WorldPresets.FLAT)));
-            ui.updateDimensions((access,dimensions) -> {
+            boolean gallery=Boolean.getBoolean("birdsandflocks.birdsReleaseGallery");
+            ui.setWorldType(new WorldCreationUiState.WorldTypeEntry(registry.getHolderOrThrow(gallery?WorldPresets.NORMAL:WorldPresets.FLAT)));
+            if(gallery){ui.setName("Birds and flocks release gallery");ui.setSeed("2401105");}
+            else ui.updateDimensions((access,dimensions) -> {
                 var settings=new FlatLevelGeneratorSettings(Optional.of(HolderSet.direct(List.of())),access.registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS),List.of());
                 settings.getLayersInfo().addAll(List.of(new FlatLayerInfo(1,Blocks.BEDROCK),new FlatLayerInfo(117,Blocks.STONE),new FlatLayerInfo(1,Blocks.DIRT),new FlatLayerInfo(1,Blocks.GRASS_BLOCK)));
                 settings.updateLayers();return dimensions.replaceOverworldGenerator(access,new FlatLevelSource(settings));
@@ -62,6 +64,7 @@ final class ClientQa {
     }
     private static void checkAssets(Minecraft mc) {
         if(assetsChecked)return;assetsChecked=true;
+        require(BuiltInRegistries.ITEM.keySet().stream().noneMatch(id -> id.getNamespace().equals(BirdsAndFlocks.ID) && id.getPath().endsWith("_feather")),"Removed feather items must not be registered");
         for(var entry:Birds.ALL) {
             require(BuiltInRegistries.ENTITY_TYPE.getKey(entry.type().get()).getNamespace().equals(BirdsAndFlocks.ID),"Bird type must have its own namespace");
             var bird=entry.type().get().create(mc.level);
@@ -69,17 +72,18 @@ final class ClientQa {
             var renderer=(SmallBirdRenderer)mc.getEntityRenderDispatcher().getRenderer(bird);
             try(var input=mc.getResourceManager().getResource(renderer.getTextureLocation(bird)).orElseThrow().open();var image=NativeImage.read(input)) {
                 require(image.getWidth()==64 && image.getHeight()==64,"Standalone skin missing or wrong dimensions");
+                int[] eyes=switch(entry.kind()){
+                    case DUSK_OWL -> new int[]{5,21,7,21};case SABLE_RAVEN -> new int[]{1,21,10,21};default -> new int[]{1,20,7,20};};
+                for(int i=0;i<eyes.length;i+=2)require((image.getPixelRGBA(eyes[i],eyes[i+1])&0xFFFFFF)==0x202020,"Each species needs small flat pixel eyes");
             }catch(Exception error){throw new IllegalStateException("Standalone skin binding failed",error);}
-            for(var item:List.of(entry.egg().get(),entry.feather().get())) {
+            for(var item:List.of(entry.egg().get())) {
                 var stack=new ItemStack(item);
                 require(BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(BirdsAndFlocks.ID),"Item must have its own namespace");
                 require(!stack.getHoverName().getString().startsWith("item.birdsandflocks."),"Standalone item translation missing");
                 require(mc.getItemRenderer().getModel(stack,mc.level,bird,0)!=mc.getModelManager().getMissingModel(),"Standalone item model missing");
             }
-            var feather=ResourceLocation.fromNamespaceAndPath(BirdsAndFlocks.ID,"textures/item/"+entry.kind().id+"_feather.png");
-            require(mc.getResourceManager().getResource(feather).isPresent(),"Standalone feather texture missing");
         }
-        LogUtils.getLogger().info("STANDALONE QA PASS: birdsandflocks loaded; Witchcraft, ParticleFXLib and TerraBlender absent; own entity/item IDs, names, renderers, skins and item models resolve");
+        LogUtils.getLogger().info("STANDALONE QA PASS: {} species; independent IDs, names, renderers, skins, flat eyes and eggs resolve; feather items absent",Birds.ALL.size());
     }
     private static void require(boolean value,String message){if(!value)throw new IllegalStateException(message);}
     private ClientQa() {}

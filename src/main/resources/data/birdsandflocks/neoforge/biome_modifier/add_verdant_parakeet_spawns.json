@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_verdant_parakeet",
+  "spawners": {
+    "type": "birdsandflocks:verdant_parakeet",
+    "weight": 10,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

@@ -20,12 +20,31 @@ configured cache; builds never touch the classes of a running client. Close
 before syncing changes. Keep logs and disposable worlds out of Git.
 
 The bootstrap asserts that Witchcraft, ParticleFXLib and TerraBlender are absent,
-then checks the standalone entity/item namespaces, renderers, skins, item models
-and translations. The flock probe exercises native habitat packs, actual spawn
+then checks all six species' entity/egg namespaces, renderers, skins, flat pixel
+eyes, egg models and translations, and verifies that feather items are absent.
+The flock probe exercises native habitat packs, actual spawn
 eggs, same-species cohesion at altitude, separation/reunion, leader replacement,
 bounded counts and client tracking. `-PbirdsMotionQa=true` also samples wingbeats,
 glides, wing-tip folding, tucked feet and banking at normal 20 TPS; ordinary
 flock checks use an accelerated server tick rate. Screenshots default to none.
+Use `-PqaCapture=variants` to inspect one final posed gallery of the green
+parakeet, white dove and black raven after the live flock/flight checks finish.
+The gallery specimens are separate NoAI fixtures; the movement checks use live AI.
+
+For a focused habitat/placement check, use `-PbirdsSpawnQa=true` instead of the
+flock/motion flags. It checks all six configured habitats and native generation
+of shared-leader packs on grass, podzol, moss, snow blocks and oak/jungle leaf
+canopies, plus excluded biomes and rejection of unsafe or covered positions.
+This check requires no screenshot or full flight regression run.
+
+For the ground/air lifecycle, use `-PbirdsGroundQa=true` instead. It exercises
+real egg flocks for all six species through initial ground time, takeoff,
+cruising, landing, ground walking/pecking and return to high flight. It also
+checks a pond, a flock-wide damage alarm, ground-phase save/load and leader
+loss during a rest. The probe shortens activity timers through saved NBT to
+exercise natural expiry; it does not teleport birds or inject movement.
+Client checks cover folded ground wings and the peck pose. This is an
+accelerated logic/pose probe and captures no screenshots.
 
 In a separately cloned checkout, the included `tools/minecraft-qa.ps1` and
 `tools/minecraft-qa/driver.py` provide the same isolated workflow. Reuse a
@@ -35,11 +54,158 @@ take over another project's display or run concurrent clients on `:99`.
 `verifyStandaloneJar` is part of `check`. Development fixtures live in `src/qa`
 and are excluded from both release and sources JARs, even when QA is enabled.
 
-## Extraction validation: 2026-11-05
+## Fabric and 26.1.2 ports: 2026-11-05
+
+All three new ports passed native client/integrated-server probes under the
+existing authenticated Xvfb `:99`, without screenshots:
+
+| Target | Complete cycle ticks | Egg pack sizes (Finch, Swift, Owl, Parakeet, Dove, Raven) |
+| --- | --- | --- |
+| Fabric 1.21.1 | 2,036 | 6, 5, 6, 4, 6, 5 |
+| NeoForge 26.1.2 | 2,104 | 5, 6, 5, 5, 4, 4 |
+| Fabric 26.1.2 | 1,960 | 6, 6, 5, 5, 5, 4 |
+
+Each target verified all six entity renderers, translated eggs and item models,
+habitat entries with 4–6-member packs, initial resting, sky ascent, native
+landing/ground navigation, walking, pecking, full entity save/load while resting,
+a flock-wide alarm from a hurt finch follower, return to cruising altitude,
+cohesion, client tracking and finite animation poses. The 18 cases used 92 live
+birds. Timers were shortened through saved entity data and the integrated server
+ran at 80 TPS; this is a logic/pose check, not real-time animation pacing.
+
+The three release/sources builds and `verifyPortJar` passed. The original
+NeoForge 1.21.1 packaging check also passed under Gradle 9.4.0 with its Java 21
+toolchain. Fabric 1.21.1's release spawn invoker was inspected after remapping:
+its target and method use intermediary names. Release and sources archives were
+checked for QA exclusion, exact icon bytes, MIT license and correct loader/game
+metadata. Previous original-version behavior checks were reused. No separate
+dedicated-server run or unrelated suite was performed.
+
+Evidence: `.minecraft-qa/ports/fabric-1.21.1-client.log`,
+`.minecraft-qa/ports/neoforge-26.1.2-client.log` and
+`.minecraft-qa/ports/fabric-26.1.2-client.log`. Fabric 1.21.1 logs vanilla custom
+entity data-fixer diagnostics; its full save/load checks pass. The Fabric 26.1.2
+development token also produces harmless Realms authorization diagnostics.
+The managed clients are closed.
+
+The standalone repository's controller now supports a private
+`.minecraft-qa/native-config.json` selecting the validated infrastructure base,
+source mirror, tools root and Java homes. This environment reuses the parent's
+Xvfb/authentication/cache, runs this repository's Gradle 9.4.0 wrapper and selects
+local JDK 25 or the existing JDK 21 toolchain. It changes no global environment
+or parent project code. Use `tools/minecraft-qa.ps1` from this repository for the
+ports, with `--project-dir ports/<target>` and `-PportQa=true`; see
+`ports/README.md`. The older parent-wrapper examples below cover the original
+NeoForge 1.21.1 build.
+
+## CurseForge release preparation: 2026-11-05
+
+The native standalone client loaded the MIT release metadata and all six bird
+assets. The packaging check passed with author `BuildWithoutReason`, MIT text
+inside `LICENSE`, matching JAR/CurseForge summaries, the approved icon, all six
+species and no bundled original mods or development probes. Release and sources
+JARs are prepared under `curseforge/files/`, together with SHA-256 checksums.
+The release bundle includes the icon, summary, page description, changelog,
+gallery captions and three 1280×720 native screenshots.
+
+The gallery uses a disposable normal world, seed `2401105`, and a prepared grass
+clearing. The species lineup is posed. The flight and ground views use live
+AI; the capture asserts airborne/resting states and client tracking. The initial
+flight and ground views needed framing/observer corrections, so only those two
+were recaptured. All three final images were inspected. No gameplay code changed
+for this release-preparation task, and the previously passed ground/flight/spawn
+logic checks were reused. No unrelated suite or separate dedicated server was
+run. Evidence: `.minecraft-qa/release-gallery-client.log`.
+The final photo client timed out during shutdown and was closed with the
+wrapper's project-scoped TERM fallback after captures and packaging finished.
+No unrelated process was stopped.
+
+Capture through the existing parent wrapper with
+`runClient --project-dir birds-and-flocks -PbirdsQa=true -PbirdsReleaseGallery=true
+-PqaCapture=release --offline`. The probe exports the three `release-*.png` files
+to the isolated client's `run/screenshots/` and exits. Select only `species`,
+`flight` or `ground` with `qaCapture` when a particular view needs replacement.
+Always close the managed client before syncing a change. Development capture
+classes stay out of both release and sources JARs.
+
+## Selected icon replacement: 2026-11-05
+
+The user supplied the earlier two-flying-birds composition as the final icon.
+It replaces the grass-block candidate byte-for-byte in
+`src/main/resources/birdsandflocks.png`. The 512×512 CurseForge copy, release
+and sources JARs, checksums, manifest and upload bundle are refreshed from it.
+Packaging verification checks the JAR metadata and approved image; this asset
+replacement requires no new Minecraft launch or gallery captures.
+
+## Native mod icon candidate: 2026-11-05
+
+`-PbirdsQa=true -PbirdsIconQa=true` exports one 1024×1024 PNG to the isolated
+client's `run/screenshots/mod-icon.png` and closes the client. The capture uses
+Minecraft's entity and block renderers, the production Finch/Swift models and
+skins, and a native grass block under the standing Finch. The Swift uses a fixed
+flying animation phase beside the block. All three share a single 3D scene and
+camera, with a blue sky gradient, square sun and block clouds behind them.
+It creates no extra in-world birds and changes no gameplay code. The final
+export was inspected, copied to `src/main/resources/birdsandflocks.png` and
+registered as the mod metadata logo. Evidence: `.minecraft-qa/icon-client.log`.
+Release and sources packaging passed; the release check requires both the PNG
+and its metadata registration. The capture utility stays out of both JARs.
+
+## Ground/air lifecycle: 2026-11-05
+
+All six real egg flocks passed a complete initial rest, sky ascent, shared
+landing, ground rest and return to high flock flight in 2,047 server ticks.
+Each flock walked and pecked, used ground navigation with gravity, stayed
+healthy and landed on dry support with a pond beneath the approaching doves.
+A hurt finch follower triggered flock takeoff; the other flocks took off on
+activity expiry. The parakeets replaced a leader removed during their rest,
+and saved ground activity restored correctly. Client samples confirmed folded
+wings, visible pecking for every species and tracking after regrouping.
+
+The server ran at 80 TPS and the probe shortened activity timers through NBT;
+this verifies lifecycle logic and sampled poses rather than real-time animation
+pacing. No screenshot or unrelated suite was needed. Standalone release and
+sources packaging checks also passed. Evidence:
+`.minecraft-qa/ground-client.log`. The normal client was restarted through the
+wrapper afterward.
+
+## Biome group placement: 2026-11-05
+
+The focused native spawning probe and release/sources packaging checks passed.
+It verified the six resolved habitat entries, requested pack sizes of 4–6,
+shared leaders, and actual native generation of four birds per case: finches
+on oak leaves, swifts on grass, owls on podzol, parakeets on jungle leaves,
+doves on moss and ravens on snow blocks. Every pack used the selected species
+and the top surface height. Desert/ocean/Nether/End entries were absent; stone,
+water, lava, unsupported air, covered positions and underwater spawn space were
+rejected. No screenshots or unrelated flight suite were needed.
+Evidence: `.minecraft-qa/biome-spawns-client.log`. The normal client was
+restarted through the wrapper afterward.
+
+## Six species and feather removal: 2026-11-05
+
+The standalone native probe and packaging checks passed with all six species.
+Each natural-spawning case created a four-bird pack; six real eggs created
+flocks of 5, 4, 6, 5, 4 and 6. All species passed independent registration,
+names/textures/models, flat eyes, save/load identity, same-species grouping,
+high flight, powered/gliding phases, articulated tips, banking and client
+tracking. The displaced bird rejoined, and its flock replaced a removed leader.
+The live run covered 1,695 server ticks at 20 TPS; final flock spreads were
+approximately 9–11 blocks. Feather items were absent from the item registry,
+and the release JAR check rejected any remaining feather assets.
+
+One final gallery of the three new models was captured and inspected. Evidence:
+`.minecraft-qa/variants-client.log` and `.minecraft-qa/screenshots/variants.png`.
+The release and sources JARs were rebuilt. No unrelated suite or separate
+dedicated-server session was run. The managed client is closed. Changes for
+this task are confined to this standalone repository.
+
+## Initial extraction validation: 2026-11-05
 
 The isolated native client and integrated server loaded `birdsandflocks` with
 Witchcraft, ParticleFXLib and TerraBlender absent. Its own registry IDs, names,
-renderers, 64px skins, feather textures and item models resolved correctly.
+renderers, 64px skins, then-present feather textures and item models resolved
+correctly. This record predates the six-species/no-feathers rework.
 Native spawning produced four-bird packs for all species; three actual eggs
 created flocks of 5, 6 and 5. The 1,751-tick normal-speed probe passed powered
 flight, gliding, banking, sky cohesion, reunion, leader replacement, bounded

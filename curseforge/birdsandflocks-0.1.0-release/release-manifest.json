@@ -1,0 +1,145 @@
+{
+  "project": "Birds and flocks!",
+  "version": "0.1.0",
+  "release_type": "release",
+  "author": "BuildWithoutReason",
+  "license": "MIT",
+  "summary": "Adds six colorful bird species that flock together, soar through the sky, and land to wander, rest, and peck.",
+  "targets": [
+    {
+      "minecraft": "1.21.1",
+      "loader": "neoforge",
+      "loader_minimum": "21.1.256",
+      "java": 21,
+      "jar": "files/birdsandflocks-neoforge-1.21.1-0.1.0.jar",
+      "sources": "files/birdsandflocks-neoforge-1.21.1-0.1.0-sources.jar",
+      "runtime_dependencies": [],
+      "fabric_api_tested": null,
+      "native_validation": "original behavior checks reused; packaging passed"
+    },
+    {
+      "minecraft": "1.21.1",
+      "loader": "fabric",
+      "loader_minimum": "0.20.1",
+      "java": 21,
+      "jar": "files/birdsandflocks-fabric-1.21.1-0.1.0.jar",
+      "sources": "files/birdsandflocks-fabric-1.21.1-0.1.0-sources.jar",
+      "runtime_dependencies": [
+        "fabric-api"
+      ],
+      "fabric_api_tested": "0.116.17+1.21.1",
+      "native_validation": "six-species lifecycle passed"
+    },
+    {
+      "minecraft": "26.1.2",
+      "loader": "neoforge",
+      "loader_minimum": "26.1.2.126",
+      "java": 25,
+      "jar": "files/birdsandflocks-neoforge-26.1.2-0.1.0.jar",
+      "sources": "files/birdsandflocks-neoforge-26.1.2-0.1.0-sources.jar",
+      "runtime_dependencies": [],
+      "fabric_api_tested": null,
+      "native_validation": "six-species lifecycle passed"
+    },
+    {
+      "minecraft": "26.1.2",
+      "loader": "fabric",
+      "loader_minimum": "0.20.1",
+      "java": 25,
+      "jar": "files/birdsandflocks-fabric-26.1.2-0.1.0.jar",
+      "sources": "files/birdsandflocks-fabric-26.1.2-0.1.0-sources.jar",
+      "runtime_dependencies": [
+        "fabric-api"
+      ],
+      "fabric_api_tested": "0.155.3+26.1.2",
+      "native_validation": "six-species lifecycle passed"
+    }
+  ],
+  "files": [
+    {
+      "path": "files/birdsandflocks-neoforge-1.21.1-0.1.0.jar",
+      "bytes": 99652,
+      "sha256": "6d9674477026d4403ddc3382ad19c12163254ffec354df779997b683ca3d866b"
+    },
+    {
+      "path": "files/birdsandflocks-neoforge-1.21.1-0.1.0-sources.jar",
+      "bytes": 72072,
+      "sha256": "733c1b4596009051ca304f36174e00b839cb50dbff91c71c2c6dbf408fce7e4f"
+    },
+    {
+      "path": "files/birdsandflocks-fabric-1.21.1-0.1.0.jar",
+      "bytes": 98094,
+      "sha256": "67e3e9ba5893b624c0b65160c9d8358300551c33a33d1d294c506bc3e0fdf935"
+    },
+    {
+      "path": "files/birdsandflocks-fabric-1.21.1-0.1.0-sources.jar",
+      "bytes": 70626,
+      "sha256": "6bfe44c241de9d21f1ff29f2086ef9d787ce8360f6486f1aa1469afb5aaed520"
+    },
+    {
+      "path": "files/birdsandflocks-neoforge-26.1.2-0.1.0.jar",
+      "bytes": 105942,
+      "sha256": "d7e6d71669720ff0c591a675183a78de14fcddad471ecc3f332fa69a49df4059"
+    },
+    {
+      "path": "files/birdsandflocks-neoforge-26.1.2-0.1.0-sources.jar",
+      "bytes": 77292,
+      "sha256": "826adf8e12b549b9178f59632fb6caceb0f7af2fbdd9d09d1de96d7189189ca9"
+    },
+    {
+      "path": "files/birdsandflocks-fabric-26.1.2-0.1.0.jar",
+      "bytes": 105729,
+      "sha256": "00303d73321ee06448fa3f95e8f2cbb9acb4e79abde23c28cfdb1a3de907ba1b"
+    },
+    {
+      "path": "files/birdsandflocks-fabric-26.1.2-0.1.0-sources.jar",
+      "bytes": 76081,
+      "sha256": "6817d60f44a04ff5f8362fab48e0aa597154e1bf23b4a971633b2f050bd358b3"
+    },
+    {
+      "path": "files/SHA256SUMS",
+      "bytes": 880,
+      "sha256": "1d13d332c58382deae3dc2c0138d2ba3c287a9d0906345db06f5a2290e7e9d93"
+    },
+    {
+      "path": "birdsandflocks-512.png",
+      "bytes": 57040,
+      "sha256": "7b457c4a15183401c07d3c29ebb4519cbef0384a492cabc9912f56025f5dc6af"
+    },
+    {
+      "path": "summary.txt",
+      "bytes": 110,
+      "sha256": "79e6ced6f5096215752c9459d5f69ad2f21e271b2fdd31b662272b679baddaef"
+    },
+    {
+      "path": "description.md",
+      "bytes": 1466,
+      "sha256": "1daede44e8cf01d7b239e45cd2e44e090efcb1c1f7f4d1b17ec5fd21e0a40fb7"
+    },
+    {
+      "path": "changelog.md",
+      "bytes": 414,
+      "sha256": "494fdd5502eb5a39e0f548f3ac2ea9a87513c3ee5ce54c6aaf7d92b30adae205"
+    },
+    {
+      "path": "gallery/README.md",
+      "bytes": 725,
+      "sha256": "62138f4ceab60462744266a3ac11bf61777fca7677a04c66ccb127d6c0770ce6"
+    },
+    {
+      "path": "gallery/release-01-six-species.png",
+      "bytes": 638567,
+      "sha256": "98c090196e16edd17a5cc9645ecce50aca5dd4f6b41b94874cbcbea7a675f33d"
+    },
+    {
+      "path": "gallery/release-02-flock-flight.png",
+      "bytes": 353739,
+      "sha256": "f9643a4663c9d7869c3b0245bec11e18d8a9ca024680a1256db5edfc5bf1a763"
+    },
+    {
+      "path": "gallery/release-03-ground-life.png",
+      "bytes": 485341,
+      "sha256": "c0f0695a285de00229b903a051ece59841de580d9f9f1c5be1d6209ac175c148"
+    }
+  ]
+}

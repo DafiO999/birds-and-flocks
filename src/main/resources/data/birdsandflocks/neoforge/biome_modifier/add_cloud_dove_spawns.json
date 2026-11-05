@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_cloud_dove",
+  "spawners": {
+    "type": "birdsandflocks:cloud_dove",
+    "weight": 10,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

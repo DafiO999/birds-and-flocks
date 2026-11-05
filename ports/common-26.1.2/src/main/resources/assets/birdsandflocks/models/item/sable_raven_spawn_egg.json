@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "birdsandflocks:item/sable_raven_spawn_egg"
+  }
+}

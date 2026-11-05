@@ -25,6 +25,9 @@ public final class SmallBirdModel extends HierarchicalModel<SmallBird> {
             case GROVE_FINCH -> finch(bird);
             case AZURE_SWIFT -> swift(bird);
             case DUSK_OWL -> owl(bird);
+            case VERDANT_PARAKEET -> parakeet(bird);
+            case CLOUD_DOVE -> dove(bird);
+            case SABLE_RAVEN -> raven(bird);
         }
         return LayerDefinition.create(mesh,64,64);
     }
@@ -60,6 +63,43 @@ public final class SmallBirdModel extends HierarchicalModel<SmallBird> {
             .addBox(-1,-.3f,1.5f,2,1,1.5f),PartPose.offset(0,-2.8f,2.1f));
         legs(bird,1,-1.5f,1);
     }
+    private static void parakeet(PartDefinition bird) {
+        bird.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-2,-2,-2.5f,4,4,5),PartPose.offset(0,-4.2f,.2f));
+        chest(bird,0,-4.6f,-2.4f,3,2.5f);
+        var head=bird.addOrReplaceChild("head",CubeListBuilder.create().texOffs(0,16).addBox(-1.5f,-2.7f,-1.5f,3,3,3),PartPose.offset(0,-6.4f,-1.9f));
+        head.addOrReplaceChild("beak",CubeListBuilder.create().texOffs(48,0).addBox(-.55f,-.55f,-1.45f,1.1f,1,1.5f)
+            .texOffs(48,4).addBox(-.35f,.15f,-1.5f,.7f,.65f,.65f),PartPose.offset(0,-.2f,-1.5f));
+        head.addOrReplaceChild("crest",CubeListBuilder.create().texOffs(36,12).addBox(-.8f,-3.55f,.1f,.7f,1,1.4f)
+            .addBox(.1f,-3.3f,.4f,.7f,.8f,1.4f),PartPose.ZERO);
+        wings(bird,1.8f,-5.5f,.3f,3.5f,4.5f,true);
+        bird.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(24,20).addBox(-1,-.4f,0,2,1,3)
+            .addBox(-.75f,-.3f,2,1.5f,1,3).addBox(-.45f,-.2f,4.5f,.9f,.7f,2),PartPose.offset(0,-3.9f,2.2f));
+        legs(bird,.8f,-2,1.5f);
+    }
+    private static void dove(PartDefinition bird) {
+        bird.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-2,-2,-3,4,4,6),PartPose.offset(0,-3.9f,.4f));
+        chest(bird,0,-4.2f,-2.65f,3,2.8f);
+        var head=bird.addOrReplaceChild("head",CubeListBuilder.create().texOffs(0,16).addBox(-1.5f,-2.5f,-1.5f,3,3,3),PartPose.offset(0,-5.9f,-1.9f));
+        head.addOrReplaceChild("beak",CubeListBuilder.create().texOffs(48,0).addBox(-.4f,-.3f,-1.25f,.8f,.7f,1.3f),PartPose.offset(0,-.1f,-1.5f));
+        wings(bird,1.85f,-5.2f,.5f,3.5f,4.5f,false);
+        bird.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(24,20).addBox(-1,-.4f,0,2,1,3)
+            .addBox(-1.6f,-.3f,1,1,1,2.5f).addBox(.6f,-.3f,1,1,1,2.5f)
+            .addBox(-2,-.2f,2.1f,.8f,.8f,1).addBox(1.2f,-.2f,2.1f,.8f,.8f,1),PartPose.offset(0,-3.5f,2.6f));
+        legs(bird,.85f,-1.5f,1);
+    }
+    private static void raven(PartDefinition bird) {
+        bird.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-2.5f,-2.5f,-3,5,5,6),PartPose.offset(0,-4.8f,.4f));
+        chest(bird,0,-5.2f,-2.65f,3.5f,3);
+        var head=bird.addOrReplaceChild("head",CubeListBuilder.create().texOffs(0,16).addBox(-2,-3,-2,4,3.5f,4),PartPose.offset(0,-7.3f,-2.1f));
+        head.addOrReplaceChild("beak",CubeListBuilder.create().texOffs(48,0).addBox(-.65f,-.55f,-2.2f,1.3f,1,2.3f)
+            .addBox(-.45f,.1f,-1.9f,.9f,.55f,1.8f),PartPose.offset(0,-.2f,-2));
+        head.addOrReplaceChild("ruff",CubeListBuilder.create().texOffs(40,24).addBox(-1.2f,0,-.5f,2.4f,1.1f,1.5f)
+            .addBox(-.65f,.7f,-.25f,1.3f,.8f,1),PartPose.offset(0,.1f,-1.1f));
+        wings(bird,2.35f,-6.4f,.5f,4.5f,5.5f,false);
+        bird.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(24,20).addBox(-1.5f,-.4f,0,3,1,4)
+            .addBox(-2,-.25f,2,1,1,2).addBox(1,-.25f,2,1,1,2),PartPose.offset(0,-3.7f,2.8f));
+        legs(bird,1,-2,1.5f);
+    }
     private static void chest(PartDefinition bird,float x,float y,float z,float width,float height) {
         bird.addOrReplaceChild("chest",CubeListBuilder.create().texOffs(40,24).addBox(-width/2,-height/2,-.15f,width,height,.3f),PartPose.offset(x,y,z));
     }
@@ -84,7 +124,9 @@ public final class SmallBirdModel extends HierarchicalModel<SmallBird> {
         head.xRot=Mth.clamp(pitch,-25,25)*Mth.DEG_TO_RAD;
         if(flying) {
             float partial=Mth.clamp(age-entity.tickCount,0,1),glide=entity.flightGlide(partial),bank=entity.flightBank(partial);
-            float frequency=switch(kind){case GROVE_FINCH -> .27f;case AZURE_SWIFT -> .23f;case DUSK_OWL -> .14f;};
+            float frequency=switch(kind){
+                case GROVE_FINCH -> .27f;case AZURE_SWIFT -> .23f;case DUSK_OWL -> .14f;
+                case VERDANT_PARAKEET -> .25f;case CLOUD_DOVE -> .21f;case SABLE_RAVEN -> .16f;};
             float phase=(age*frequency+(entity.getUUID().getLeastSignificantBits()&255)/256f)%1;
             // Quick power stroke, softer recovery; individuals keep their own beat phase.
             float lift=phase<.4f?1-smooth(phase/.4f):smooth((phase-.4f)/.6f);
@@ -94,7 +136,8 @@ public final class SmallBirdModel extends HierarchicalModel<SmallBird> {
             leftTip.zRot=-fold*.5f;rightTip.zRot=fold*.5f;
             leftTip.yRot=.12f+fold*.25f;rightTip.yRot=-leftTip.yRot;
             leftWing.xRot=rightWing.xRot=.10f*(1-glide)*Mth.sin(phase*Mth.TWO_PI);
-            bird.xRot=(kind==BirdKind.AZURE_SWIFT?.52f:kind==BirdKind.DUSK_OWL?.30f:.38f)+entity.flightPitch(partial)*.8f;
+            float lean=switch(kind){case AZURE_SWIFT -> .52f;case DUSK_OWL -> .30f;case GROVE_FINCH -> .38f;case VERDANT_PARAKEET -> .40f;case CLOUD_DOVE -> .35f;case SABLE_RAVEN -> .45f;};
+            bird.xRot=lean+entity.flightPitch(partial)*.8f;
             bird.zRot=bank;
             // Rotate around the breast, so pitching and banking do not swing the whole bird around its feet.
             bird.x-=4*Mth.cos(bird.xRot)*Mth.sin(bank);
@@ -105,6 +148,8 @@ public final class SmallBirdModel extends HierarchicalModel<SmallBird> {
             leftLeg.xRot=rightLeg.xRot=1.15f;
             leftLeg.y-=.4f;rightLeg.y-=.4f;leftLeg.z+=.3f;rightLeg.z+=.3f;
         } else {
+            float peck=entity.groundPeck(Mth.clamp(age-entity.tickCount,0,1));
+            head.xRot+=peck*1.05f;head.y+=peck*.65f;bird.xRot=peck*.08f;
             leftWing.zRot=-.08f;rightWing.zRot=.08f;tail.xRot=.10f+.025f*Mth.sin(age*.12f);
             leftLeg.xRot=Mth.cos(limbSwing*1.4f)*limbSwingAmount*.8f;rightLeg.xRot=Mth.cos(limbSwing*1.4f+Mth.PI)*limbSwingAmount*.8f;
         }

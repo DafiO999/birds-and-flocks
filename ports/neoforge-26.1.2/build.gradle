@@ -1,0 +1,19 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.148' }
+apply from: '../shared.gradle'
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+neoForge {
+    version = '26.1.2.126'
+    runs { client { client(); gameDirectory = file('run') }; server { server(); programArgument '--nogui'; gameDirectory = file('run-server') } }
+    mods { birdsandflocks { sourceSet sourceSets.main } }
+}
+sourceSets.main.java.srcDir '../common-26.1.2/src/main/java'
+processResources {
+    from('../../src/main/templates') {
+        expand(mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license, mod_author: mod_author, mod_description: mod_description,
+            loader_version_range: '[10,)', minecraft_version_range: '[26.1.2]', neo_version: '26.1.2.126')
+    }
+}
+
+if (providers.gradleProperty('portQa').getOrElse('false').toBoolean()) {
+    sourceSets.main.java.srcDirs '../qa-26.1.2', 'src/qa/java'
+}

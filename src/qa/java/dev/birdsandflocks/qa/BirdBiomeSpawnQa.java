@@ -1,0 +1,80 @@
+package dev.birdsandflocks.qa;
+
+import com.mojang.logging.LogUtils;
+import dev.birdsandflocks.bird.*;
+import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+
+/** Focused native generation/placement checks for each species' configured habitat and surfaces. */
+final class BirdBiomeSpawnQa {
+    private static boolean started,finished;
+    private static volatile boolean done;
+    private static volatile String failure;
+    private static final AABB AREA=new AABB(-48,100,-48,48,250,48);
+    static void tick(Minecraft mc) {
+        if(!started && mc.getSingleplayerServer()!=null) {
+            started=true;mc.getSingleplayerServer().execute(() -> {
+                try {
+                    var level=mc.getSingleplayerServer().overworld();level.setDayTime(6000);level.setWeatherParameters(6000,0,false,false);
+                    level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false,level.getServer());
+                    level.getEntitiesOfClass(SmallBird.class,new AABB(-80,-64,-80,80,320,80)).forEach(Entity::discard);
+                    var registry=level.registryAccess().registryOrThrow(Registries.BIOME);
+                    var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA,Biomes.JUNGLE,Biomes.MEADOW,Biomes.TAIGA);
+                    var surfaces=List.of(Blocks.OAK_LEAVES,Blocks.GRASS_BLOCK,Blocks.PODZOL,Blocks.JUNGLE_LEAVES,Blocks.MOSS_BLOCK,Blocks.SNOW_BLOCK);
+                    for(int i=0;i<Birds.ALL.size();i++) {
+                        var entry=Birds.ALL.get(i);var chunk=new ChunkPos(i%3-1,i/3-1);var surface=surfaces.get(i);
+                        for(int x=chunk.getMinBlockX();x<=chunk.getMaxBlockX();x++)for(int z=chunk.getMinBlockZ();z<=chunk.getMaxBlockZ();z++)
+                            level.setBlock(new BlockPos(x,159,z),surface.defaultBlockState(),2);
+                        require(SpawnPlacements.getHeightmapType(entry.type().get())==Heightmap.Types.MOTION_BLOCKING,"Bird spawning must use canopy height");
+                        var habitat=registry.getHolderOrThrow(habitats.get(i)).value();
+                        var spawn=habitat.getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().filter(s -> s.type==entry.type().get()).findFirst().orElseThrow();
+                        require(spawn.minCount==4 && spawn.maxCount==6,"Every habitat entry must request a 4–6-bird flock");
+                        var settings=new MobSpawnSettings.Builder().creatureGenerationProbability(.01f).addSpawn(MobCategory.CREATURE,spawn).build();
+                        var testBiome=new Biome.BiomeBuilder().temperature(.7f).downfall(.5f).specialEffects(habitat.getSpecialEffects())
+                            .generationSettings(habitat.getGenerationSettings()).mobSpawnSettings(settings).build();
+                        long seed=0;while(RandomSource.create(seed).nextFloat()>=.01f)seed++;
+                        NaturalSpawner.spawnMobsForChunkGeneration(level,Holder.direct(testBiome),chunk,RandomSource.create(seed));
+                        var pack=level.getEntitiesOfClass(SmallBird.class,AREA);
+                        require(pack.size()>=4 && pack.size()<=6,"Native generation must make a flock on "+surface+": count="+pack.size());
+                        require(pack.stream().allMatch(b -> b.kind()==entry.kind() && b.getY()==160),"Flock must use the selected species and top surface");
+                        require(pack.stream().map(b -> b.flockLeader().getUUID()).distinct().count()==1,"Native pack must share one leader immediately");
+                        LogUtils.getLogger().info("BIRD BIOME SPAWN QA PASS: {} pack of {} on {} in {}",entry.kind(),pack.size(),surface,habitats.get(i).location());
+                        pack.forEach(Entity::discard);
+                    }
+                    for(var excluded:List.of(Biomes.DESERT,Biomes.OCEAN,Biomes.NETHER_WASTES,Biomes.THE_END))
+                        require(registry.getHolderOrThrow(excluded).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
+                            .noneMatch(s -> Birds.ALL.stream().anyMatch(b -> b.type().get()==s.type)),"No bird packs in excluded biome "+excluded.location());
+                    checkInvalidPositions(level);done=true;
+                }catch(Throwable error){failure=error.toString();done=true;}
+            });
+        }
+        if(!done || finished)return;finished=true;
+        require(failure==null,failure);
+        LogUtils.getLogger().info("BIRD BIOME SPAWN QA PASS: all six habitats, native 4–6 packs, shared leaders, canopy/forest-floor placement, exclusions and unsafe-space rejection");mc.stop();
+    }
+    private static void checkInvalidPositions(ServerLevel level) {
+        var pos=new BlockPos(0,160,0);var type=Birds.FINCH.type().get();
+        level.setBlock(pos,Blocks.AIR.defaultBlockState(),2);level.setBlock(pos.above(2),Blocks.AIR.defaultBlockState(),2);
+        for(var block:List.of(Blocks.STONE,Blocks.WATER,Blocks.LAVA,Blocks.AIR)) {
+            level.setBlock(pos.below(),block.defaultBlockState(),2);
+            require(!SpawnPlacements.checkSpawnRules(type,level,MobSpawnType.NATURAL,pos,level.random),"Unsafe support must not spawn birds: "+block);
+        }
+        level.setBlock(pos.below(),Blocks.GRASS_BLOCK.defaultBlockState(),2);
+        level.setBlock(pos.above(2),Blocks.STONE.defaultBlockState(),2);
+        require(!SpawnPlacements.checkSpawnRules(type,level,MobSpawnType.NATURAL,pos,level.random),"Covered places must not create sky flocks");
+        level.setBlock(pos.above(2),Blocks.AIR.defaultBlockState(),2);level.setBlock(pos,Blocks.WATER.defaultBlockState(),2);
+        require(!SpawnPlacements.checkSpawnRules(type,level,MobSpawnType.NATURAL,pos,level.random),"Bird spawn space must not be underwater");
+    }
+    private static void require(boolean value,String message){if(!value)throw new IllegalStateException("BIRD BIOME SPAWN QA FAIL: "+message);}
+    private BirdBiomeSpawnQa() {}
+}

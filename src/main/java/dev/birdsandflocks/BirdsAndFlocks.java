@@ -19,7 +19,6 @@ public final class BirdsAndFlocks {
             .icon(() -> new ItemStack(Birds.FINCH.egg().get()))
             .displayItems((parameters,output) -> {
                 Birds.ALL.forEach(entry -> output.accept(entry.egg().get()));
-                Birds.ALL.forEach(entry -> output.accept(entry.feather().get()));
             }).build());
     }
     public BirdsAndFlocks(IEventBus bus){Birds.register(bus);TABS.register(bus);}

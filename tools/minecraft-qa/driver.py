@@ -17,13 +17,14 @@ import time
 PROJECT = Path(base64.b64decode(sys.argv[1]).decode()).resolve()
 ACTION = sys.argv[2]
 ARGS = json.loads(base64.b64decode(sys.argv[3]).decode())
-BASE = Path.home() / '.local/share/witchcraft-qa' / hashlib.sha256(str(PROJECT).encode()).hexdigest()[:16]
-BASE.mkdir(parents=True, exist_ok=True, mode=0o700)
 ART = PROJECT / '.minecraft-qa'
+CONFIG = json.loads((ART / 'native-config.json').read_text()) if (ART / 'native-config.json').exists() else {}
+BASE = Path(CONFIG.get('infrastructureBase', Path.home() / '.local/share/witchcraft-qa' / hashlib.sha256(str(PROJECT).encode()).hexdigest()[:16]))
+BASE.mkdir(parents=True, exist_ok=True, mode=0o700)
 ART.mkdir(exist_ok=True)
 SHOTS = ART / 'screenshots'
 SHOTS.mkdir(exist_ok=True)
-MIRROR = BASE / 'project'
+MIRROR = Path(CONFIG.get('mirror', BASE / 'project'))
 AUTH = BASE / 'Xauthority'
 DISPLAY = ':99'
 ENV = dict(os.environ)
@@ -34,12 +35,12 @@ ENV.update(DISPLAY=DISPLAY, XAUTHORITY=str(AUTH), GDK_BACKEND='x11', SDL_VIDEODR
            GRADLE_USER_HOME=str(Path.home() / '.gradle'), QA_PROJECT=str(PROJECT))
 Path(ENV['XDG_RUNTIME_DIR']).mkdir(exist_ok=True, mode=0o700)
 # Explicit Linux toolchain: Windows PATH and java.exe can never supply the client.
-LOCAL_TOOLS = ART / 'tools'
+LOCAL_TOOLS = Path(CONFIG.get('toolsRoot', ART / 'tools'))
 ENV['PATH'] = os.pathsep.join((str(LOCAL_TOOLS / 'usr/bin'), '/usr/local/sbin',
                              '/usr/local/bin', '/usr/sbin', '/usr/bin', '/sbin', '/bin'))
 local_java = LOCAL_TOOLS / 'usr/lib/jvm/java-21-openjdk'
-ENV['JAVA_HOME'] = str(local_java if (local_java / 'bin/javac').exists()
-                       else Path('/usr/bin/javac').resolve().parent.parent)
+ENV['JAVA_HOME'] = str(CONFIG.get('javaHome', local_java if (local_java / 'bin/javac').exists()
+                       else Path('/usr/bin/javac').resolve().parent.parent))
 ENV['PATH'] = ENV['JAVA_HOME'] + '/bin:' + ENV['PATH']
 if (LOCAL_TOOLS / 'usr/lib').exists():
     ENV['LD_LIBRARY_PATH'] = str(LOCAL_TOOLS / 'usr/lib')
@@ -164,7 +165,8 @@ def sync():
 
 def gradle_args(args):
     # Run existing project tasks with Linux caches, natives, build and game directories.
-    return ['bash', 'gradlew', '--no-daemon', '--console=plain', '--max-workers=2', *args]
+    homes = ['-Porg.gradle.java.installations.paths=' + ','.join(CONFIG['javaHomes'])] if CONFIG.get('javaHomes') else []
+    return ['bash', 'gradlew', '--no-daemon', '--console=plain', '--max-workers=2', *homes, *args]
 
 def launch():
     require_display()
@@ -174,7 +176,13 @@ def launch():
     if not (BASE / 'renderer.json').exists():
         doctor()
     sync()
-    for run_dir in ('run', 'run-m1-client-host', 'run-m1-client-guest', 'particlefxlib/run'):
+    run_dirs = ['run']
+    if '--project-dir' in ARGS:
+        target = (MIRROR / ARGS[ARGS.index('--project-dir') + 1]).resolve()
+        if not target.is_relative_to(MIRROR.resolve()):
+            raise RuntimeError('The selected Gradle project must stay inside the source mirror.')
+        run_dirs.append(str((target / 'run').relative_to(MIRROR)))
+    for run_dir in run_dirs:
         folder = MIRROR / run_dir
         folder.mkdir(parents=True, exist_ok=True)
         options = folder / 'options.txt'

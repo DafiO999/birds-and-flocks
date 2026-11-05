@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "birdsandflocks:item/verdant_parakeet_spawn_egg"
+  }
+}

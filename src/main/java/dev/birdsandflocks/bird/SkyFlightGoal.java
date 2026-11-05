@@ -20,7 +20,7 @@ final class SkyFlightGoal extends Goal {
     SkyFlightGoal(SmallBird bird) {this.bird=bird;setFlags(EnumSet.of(Flag.MOVE));}
 
     private boolean allowed() {
-        return !bird.level().dimensionType().hasCeiling() && !bird.isPassenger()
+        return !bird.isGroundActivity() && !bird.level().dimensionType().hasCeiling() && !bird.isPassenger()
             && !bird.isLeashed() && !bird.isInLiquid();
     }
 

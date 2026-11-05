@@ -1,0 +1,26 @@
+plugins { id 'java-library'; id 'net.fabricmc.fabric-loom' version '1.15.5' }
+apply from: '../shared.gradle'
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+repositories { maven { url = 'https://maven.fabricmc.net/' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:26.1.2'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.155.3+26.1.2'
+}
+loom { runs { client { client(); runDir 'run' }; server { server(); programArg '--nogui'; runDir 'run-server' } } }
+sourceSets.main.java.srcDir '../common-26.1.2/src/main/java'
+processResources { inputs.property 'version',project.version; filesMatching('fabric.mod.json') { expand(version:project.version) } }
+
+if (providers.gradleProperty('portQa').getOrElse('false').toBoolean()) {
+    sourceSets { qa {
+        java.srcDirs '../qa-26.1.2', 'src/qa/java'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    } }
+    def qaMod = tasks.register('qaMod', Jar) {
+        archiveClassifier = 'qa'
+        from sourceSets.qa.output
+    }
+    tasks.named('runClient') { dependsOn qaMod }
+    loom.runs.client { vmArg '-Dfabric.addMods=' + qaMod.get().archiveFile.get().asFile.absolutePath }
+}

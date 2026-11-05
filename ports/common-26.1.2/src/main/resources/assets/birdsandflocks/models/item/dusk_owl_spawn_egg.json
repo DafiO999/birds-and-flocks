@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "birdsandflocks:item/dusk_owl_spawn_egg"
+  }
+}

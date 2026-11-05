@@ -1,0 +1,32 @@
+plugins { id 'java-library'; id 'net.fabricmc.fabric-loom-remap' version '1.15.5' }
+apply from: '../shared.gradle'
+java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
+repositories { maven { url = 'https://maven.fabricmc.net/' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.17+1.21.1'
+}
+loom { runs { client { client(); runDir 'run' }; server { server(); programArg '--nogui'; runDir 'run-server' } } }
+def sharedJava = tasks.register('prepareSharedJava', Sync) {
+    from('../../src/main/java') { exclude 'dev/birdsandflocks/BirdsAndFlocks.java', 'dev/birdsandflocks/bird/Birds.java', 'dev/birdsandflocks/client/BirdClient.java' }
+    into layout.buildDirectory.dir('generated/sources/shared')
+}
+sourceSets.main.java.srcDir sharedJava
+
+processResources { inputs.property 'version',project.version; filesMatching('fabric.mod.json') { expand(version:project.version) } }
+
+if (providers.gradleProperty('portQa').getOrElse('false').toBoolean()) {
+    sourceSets { qa {
+        java.srcDirs '../qa-1.21.1', 'src/qa/java'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    } }
+    def qaMod = tasks.register('qaMod', Jar) {
+        archiveClassifier = 'qa'
+        from sourceSets.qa.output
+    }
+    tasks.named('runClient') { dependsOn qaMod }
+    loom.runs.client { vmArg '-Dfabric.addMods=' + qaMod.get().archiveFile.get().asFile.absolutePath }
+}

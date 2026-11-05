@@ -9,6 +9,7 @@ import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** Native group spawning and social AI, including reunion and leader loss, with no posed birds. */
 @EventBusSubscriber(modid=BirdsAndFlocks.ID,value=Dist.CLIENT)
 final class BirdFlockClientQa {
-    private static boolean started;
+    private static boolean started,checked;
     private static volatile boolean ready,done;
     private static volatile boolean viewingFlight;
     private static volatile String failure;
@@ -49,8 +50,8 @@ final class BirdFlockClientQa {
                     level.getEntitiesOfClass(SmallBird.class,AREA).forEach(Entity::discard);
                     for(int x=-40;x<=40;x++)for(int z=-40;z<=40;z++)level.setBlock(new BlockPos(x,159,z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
                     checkNaturalSpawns(level);
-                    for(int i=0;i<3;i++) {
-                        var floor=new BlockPos(i*8-8,159,0);var egg=new ItemStack(Birds.ALL.get(i).egg().get());
+                    for(int i=0;i<Birds.ALL.size();i++) {
+                        var floor=new BlockPos((i%3-1)*10,159,(i/3)*16-8);var egg=new ItemStack(Birds.ALL.get(i).egg().get());
                         player.setItemInHand(InteractionHand.MAIN_HAND,egg);
                         require(egg.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false))).consumesAction(),"Real flock egg must be accepted");
                     }
@@ -60,21 +61,24 @@ final class BirdFlockClientQa {
             });
         }
         require(failure==null,failure);
-        if(Boolean.getBoolean("birdsandflocks.birdsMotionQa") && ready && mc.screen==null)BirdFlightVisualQa.sample(mc,viewingFlight);
+        if(!checked && Boolean.getBoolean("birdsandflocks.birdsMotionQa") && ready && mc.screen==null)BirdFlightVisualQa.sample(mc,viewingFlight);
         if(!done || mc.screen!=null)return;
         var alive=FLOCKS.stream().flatMap(Collection::stream).filter(Entity::isAlive).filter(b -> !b.isRemoved()).toList();
         var ids=alive.stream().map(Entity::getUUID).toList();
         int received=0;for(var entity:mc.level.entitiesForRendering())if(entity instanceof SmallBird && ids.contains(entity.getUUID()))received++;
         if(received!=alive.size()){require(++clientWait<100,"Client must track each surviving flock member");return;}
-        if(Boolean.getBoolean("birdsandflocks.birdsMotionQa"))BirdFlightVisualQa.finishClient();
-        LogUtils.getLogger().info("BIRD FLOCK QA PASS: native habitat packs, real flock eggs, same-species sky cohesion, separation/reunion, leader replacement and client tracking");
+        if(!checked) {
+            if(Boolean.getBoolean("birdsandflocks.birdsMotionQa"))BirdFlightVisualQa.finishClient();
+            LogUtils.getLogger().info("BIRD FLOCK QA PASS: all {} species, native packs, real eggs, same-species sky cohesion, reunion, leader replacement, persistence and client tracking",Birds.ALL.size());checked=true;
+        }
+        if(ClientQa.captureEnabled("variants")){BirdVariantsGalleryQa.tick(mc);return;}
         mc.stop();
     }
 
     private static void checkNaturalSpawns(ServerLevel level) {
         var registry=level.registryAccess().registryOrThrow(Registries.BIOME);
-        var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA);
-        for(int i=0;i<3;i++) {
+        var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA,Biomes.JUNGLE,Biomes.PLAINS,Biomes.TAIGA);
+        for(int i=0;i<Birds.ALL.size();i++) {
             var entry=Birds.ALL.get(i);var habitat=registry.getHolderOrThrow(habitats.get(i)).value();
             var spawn=habitat.getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().filter(s -> s.type==entry.type().get()).findFirst().orElseThrow();
             require(spawn.minCount==4 && spawn.maxCount==6,"Habitat must request an instant 4–6-bird pack");
@@ -82,7 +86,7 @@ final class BirdFlockClientQa {
             var biome=new Biome.BiomeBuilder().temperature(.7f).downfall(.5f).specialEffects(habitat.getSpecialEffects())
                 .generationSettings(habitat.getGenerationSettings()).mobSpawnSettings(settings).build();
             long seed=0;while(RandomSource.create(seed).nextFloat()>=.01f)seed++;
-            NaturalSpawner.spawnMobsForChunkGeneration(level,Holder.direct(biome),new ChunkPos(i-1,-1),RandomSource.create(seed));
+            NaturalSpawner.spawnMobsForChunkGeneration(level,Holder.direct(biome),new ChunkPos(i%3-1,i/3-1),RandomSource.create(seed));
             var pack=level.getEntitiesOfClass(SmallBird.class,AREA);
             require(pack.size()>=4 && pack.size()<=6,"Native chunk-generation spawning must make one flock: "+entry.kind()+" count="+pack.size());
             require(pack.stream().allMatch(b -> b.kind()==entry.kind() && b.getSpawnType()==MobSpawnType.CHUNK_GENERATION),"Native pack must contain its selected species only");
@@ -104,6 +108,9 @@ final class BirdFlockClientQa {
                 for(var entry:Birds.ALL) {
                     var group=level.getEntitiesOfClass(SmallBird.class,AREA,b -> b.kind()==entry.kind());
                     require(group.size()>=4 && group.size()<=6,"One egg must create 4–6 birds, with no recursive multiplication");
+                    var bird=group.getFirst();var tag=new CompoundTag();require(bird.save(tag),"Bird must save");
+                    var restored=EntityType.loadEntityRecursive(tag,level,e -> e);
+                    require(restored instanceof SmallBird other && other.kind()==entry.kind(),"Every species must survive save/load");restored.discard();
                     FLOCKS.add(new ArrayList<>(group));
                 }
                 require(sharedLeaders(),"Flock eggs must immediately have same-species leaders");stage=1;stageTicks=0;

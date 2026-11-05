@@ -24,6 +24,10 @@ neoForge {
             systemProperty 'birdsandflocks.birdsFlockQa', providers.gradleProperty('birdsFlockQa').getOrElse('false')
             systemProperty 'birdsandflocks.birdsMotionQa', providers.gradleProperty('birdsMotionQa').getOrElse('false')
             systemProperty 'birdsandflocks.birdsSkyQa', providers.gradleProperty('birdsSkyQa').getOrElse('false')
+            systemProperty 'birdsandflocks.birdsSpawnQa', providers.gradleProperty('birdsSpawnQa').getOrElse('false')
+            systemProperty 'birdsandflocks.birdsGroundQa', providers.gradleProperty('birdsGroundQa').getOrElse('false')
+            systemProperty 'birdsandflocks.birdsIconQa', providers.gradleProperty('birdsIconQa').getOrElse('false')
+            systemProperty 'birdsandflocks.birdsReleaseGallery', providers.gradleProperty('birdsReleaseGallery').getOrElse('false')
             systemProperty 'birdsandflocks.qaCapture', providers.gradleProperty('qaCapture').getOrElse('none')
             jvmArgument '-Xmx2G'
         }
@@ -40,7 +44,7 @@ neoForge {
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     def values = [minecraft_version_range: minecraft_version_range, neo_version: neo_version,
         loader_version_range: loader_version_range, mod_id: mod_id, mod_name: mod_name,
-        mod_license: mod_license, mod_version: mod_version]
+        mod_license: mod_license, mod_author: mod_author, mod_description: mod_description, mod_version: mod_version]
     inputs.properties values
     expand values
     from 'src/main/templates'
@@ -49,6 +53,11 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('processResources') {
+    doFirst {
+        delete fileTree(destinationDir) { include 'assets/birdsandflocks/**/*_feather.*' }
+    }
+}
 tasks.named('jar', Jar) { exclude 'dev/birdsandflocks/qa/**'; from('LICENSE') }
 tasks.named('sourcesJar', Jar) { exclude 'dev/birdsandflocks/qa/**'; from('LICENSE') }
 tasks.named('runClient') {
@@ -70,18 +79,29 @@ def verifyStandaloneJar = tasks.register('verifyStandaloneJar') {
         new java.util.zip.ZipFile(file).withCloseable { jar ->
             def entries = jar.entries().toList()*.name
             def metadata = jar.getInputStream(jar.getEntry('META-INF/neoforge.mods.toml')).getText('UTF-8')
+            def license = jar.getInputStream(jar.getEntry('LICENSE')).getText('UTF-8')
+            if (!metadata.contains('license="MIT"') || !metadata.contains('authors="BuildWithoutReason"')
+                || !metadata.contains(project.mod_description) || !license.startsWith('MIT License')
+                || !license.contains('Copyright (c) 2026 BuildWithoutReason')
+                || project.file('curseforge/summary.txt').text.trim() != project.mod_description)
+                throw new GradleException('Release author, MIT license and shared summary must match.')
+            if (!entries.contains('birdsandflocks.png') || !metadata.contains('logoFile="birdsandflocks.png"'))
+                throw new GradleException('The native bird icon must ship and be registered as the mod logo.')
+            if (!entries.contains('data/birdsandflocks/tags/block/bird_spawnable_on.json'))
+                throw new GradleException('The bird spawning surface tag must ship.')
             if ((metadata =~ /(?m)^modId="(witchcraft|particlefxlib|terrablender)"/).find())
                 throw new GradleException('Standalone metadata must not load or depend on Witchcraft, ParticleFXLib or TerraBlender.')
             if (entries.any { it.startsWith('META-INF/jarjar/') || it.startsWith('dev/birdsandflocks/qa/') })
                 throw new GradleException('The release JAR must exclude bundled mods and development probes.')
+            if (entries.any { it.contains('_feather.') }) throw new GradleException('Removed feather assets must not ship.')
             for (def entry : entries.findAll { it.endsWith('.class') }) {
                 def symbols = new String(jar.getInputStream(jar.getEntry(entry)).bytes, java.nio.charset.StandardCharsets.ISO_8859_1)
                 if (symbols.contains('dev/witchcraft/') || symbols.contains('dev/particlefxlib/'))
                     throw new GradleException("Original-mod dependency in class: $entry")
             }
-            for (def species : ['grove_finch','azure_swift','dusk_owl']) {
+            for (def species : ['grove_finch','azure_swift','dusk_owl','verdant_parakeet','cloud_dove','sable_raven']) {
                 for (def resource : ["assets/birdsandflocks/textures/entity/${species}.png",
-                    "assets/birdsandflocks/textures/item/${species}_feather.png",
+                    "assets/birdsandflocks/models/item/${species}_spawn_egg.json",
                     "data/birdsandflocks/neoforge/biome_modifier/add_${species}_spawns.json"])
                     if (!entries.contains(resource.toString())) throw new GradleException("Missing bird resource: $resource")
             }

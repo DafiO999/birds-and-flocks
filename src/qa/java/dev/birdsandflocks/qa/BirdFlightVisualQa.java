@@ -14,8 +14,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** Samples real moving birds over time; captures at most one actual banked glide. */
 final class BirdFlightVisualQa {
-    private static final int[] glides=new int[3],beats=new int[3],clientGlides=new int[3],clientBeats=new int[3];
-    private static final float[] wingMin={9,9,9},wingMax={-9,-9,-9},bankMax=new float[3];
+    private static final int COUNT=Birds.ALL.size();
+    private static final int[] glides=new int[COUNT],beats=new int[COUNT],clientGlides=new int[COUNT],clientBeats=new int[COUNT];
+    private static final float[] wingMin=new float[COUNT],wingMax=new float[COUNT],bankMax=new float[COUNT];
+    static {Arrays.fill(wingMin,9);Arrays.fill(wingMax,-9);}
     private static float maxYawStep,tipFold;
     private static ArmorStand camera;
     private static UUID subject;
@@ -49,7 +51,7 @@ final class BirdFlightVisualQa {
             }
             require(root.getChild("left_leg").xRot>1,"Flight must tuck feet behind the body");
         }
-        if(!cruising)return;
+        if(!cruising || !ClientQa.captureEnabled("bird-flight"))return;
         if(subject==null)subject=birds.stream().filter(b -> b.kind()==BirdKind.AZURE_SWIFT).map(SmallBird::getUUID).findFirst().orElse(null);
         var bird=birds.stream().filter(b -> b.getUUID().equals(subject)).findFirst().orElse(null);
         if(bird==null)return;
@@ -64,12 +66,12 @@ final class BirdFlightVisualQa {
         }
     }
     static void finishServer() {
-        for(int i=0;i<3;i++)require(glides[i]>20 && beats[i]>20,"Every species must alternate powered flight and actual gliding: "+Arrays.toString(glides));
+        for(int i=0;i<COUNT;i++)require(glides[i]>20 && beats[i]>20,"Every species must alternate powered flight and actual gliding: "+Arrays.toString(glides));
         LogUtils.getLogger().info("BIRD FLIGHT QA server PASS: glide ticks={}, powered ticks={}, maximum yaw step={}",Arrays.toString(glides),Arrays.toString(beats),maxYawStep);
     }
     static void finishClient() {
         LogUtils.getLogger().info("BIRD FLIGHT QA poses: wing min={}, max={}, powered samples={}, glide samples={}, bank={}",Arrays.toString(wingMin),Arrays.toString(wingMax),Arrays.toString(clientBeats),Arrays.toString(clientGlides),Arrays.toString(bankMax));
-        for(int i=0;i<3;i++) {
+        for(int i=0;i<COUNT;i++) {
             require(wingMax[i]-wingMin[i]>1.6,"Every bird needs a wide visible power stroke: species="+i+" min="+wingMin[i]+" max="+wingMax[i]);
             require(clientGlides[i]>5 && bankMax[i]>.08,"Every bird needs held glides and visible banking");
         }

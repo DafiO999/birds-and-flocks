@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_sable_raven",
+  "spawners": {
+    "type": "birdsandflocks:sable_raven",
+    "weight": 8,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}
