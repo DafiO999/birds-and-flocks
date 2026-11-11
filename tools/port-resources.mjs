@@ -18,4 +18,4 @@ for(const line of fs.readFileSync('src/main/java/dev/birdsandflocks/bird/BirdKin
   fs.writeFileSync(`${root}/models/item/${id}_spawn_egg.json`,JSON.stringify({parent:'minecraft:item/generated',textures:{layer0:`birdsandflocks:item/${id}_spawn_egg`}},null,2)+'\n');
   fs.writeFileSync(`${root}/items/${id}_spawn_egg.json`,JSON.stringify({model:{type:'minecraft:model',model:`birdsandflocks:item/${id}_spawn_egg`}},null,2)+'\n');
 }
-console.log('Generated modern definitions and colored egg icons for six species.');
+console.log('Generated modern definitions and colored egg icons for every species.');

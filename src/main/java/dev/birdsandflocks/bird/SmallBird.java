@@ -97,10 +97,12 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
                 boolean next=!entityData.get(GLIDING);entityData.set(GLIDING,next);
                 flightPhaseTicks=next?switch(kind){
                     case GROVE_FINCH -> 25+random.nextInt(25);case AZURE_SWIFT -> 90+random.nextInt(70);case DUSK_OWL -> 60+random.nextInt(60);
-                    case VERDANT_PARAKEET -> 35+random.nextInt(35);case CLOUD_DOVE -> 70+random.nextInt(60);case SABLE_RAVEN -> 100+random.nextInt(70);}
+                    case VERDANT_PARAKEET -> 35+random.nextInt(35);case CLOUD_DOVE -> 70+random.nextInt(60);case SABLE_RAVEN -> 100+random.nextInt(70);
+                    case MARSH_HERON -> 80+random.nextInt(60);case DUNE_HOOPOE -> 18+random.nextInt(16);case FROST_PUFFIN -> 12+random.nextInt(10);}
                     :switch(kind){
                     case GROVE_FINCH -> 20+random.nextInt(18);case AZURE_SWIFT -> 14+random.nextInt(14);case DUSK_OWL -> 22+random.nextInt(20);
-                    case VERDANT_PARAKEET -> 22+random.nextInt(16);case CLOUD_DOVE -> 20+random.nextInt(20);case SABLE_RAVEN -> 22+random.nextInt(20);};
+                    case VERDANT_PARAKEET -> 22+random.nextInt(16);case CLOUD_DOVE -> 20+random.nextInt(20);case SABLE_RAVEN -> 22+random.nextInt(20);
+                    case MARSH_HERON -> 26+random.nextInt(20);case DUNE_HOOPOE -> 16+random.nextInt(12);case FROST_PUFFIN -> 40+random.nextInt(30);};
             }
         }
         boolean airborne=isFlying() && !isInLiquid();

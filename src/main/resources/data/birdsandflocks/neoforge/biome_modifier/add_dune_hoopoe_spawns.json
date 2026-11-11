@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_dune_hoopoe",
+  "spawners": {
+    "type": "birdsandflocks:dune_hoopoe",
+    "weight": 8,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

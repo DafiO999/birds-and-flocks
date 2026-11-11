@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "birdsandflocks:item/dune_hoopoe_spawn_egg"
+  }
+}

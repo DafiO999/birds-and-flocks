@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.flat.*;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.*;
 
-/** Opt-in native load, asset, egg, persistence and six-species ground/air lifecycle probe. */
+/** Opt-in native load, asset, egg, persistence and all-species ground/air lifecycle probe. */
 public final class PortQa {
     private static boolean boot,created,started,checked;
     private static volatile boolean done;
@@ -64,7 +64,7 @@ public final class PortQa {
                 require(!stack.getHoverName().getString().startsWith("item.birdsandflocks."),"Egg translation");
                 PortQaBridge.checkEgg(mc,stack);
             }
-            LogUtils.getLogger().info("PORT QA assets PASS: all six entities, egg names/models and renderers; no feathers");
+            LogUtils.getLogger().info("PORT QA assets PASS: all entities, egg names/models and renderers; no feathers");
         }
         if(!started){started=true;mc.getSingleplayerServer().execute(() -> {try{setup(mc);}catch(Throwable t){failure=t.toString();}});}
         if(done){
@@ -82,7 +82,7 @@ public final class PortQa {
         base=p.blockPosition().offset(0,0,12);startTime=level.getGameTime();
         level.getEntitiesOfClass(SmallBird.class,new AABB(base).inflate(100,256,100)).forEach(Entity::discard);
         for(int x=-40;x<=40;x++)for(int z=-40;z<=40;z++)level.setBlock(base.offset(x,-1,z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
-        for(int i=0;i<6;i++){
+        for(int i=0;i<Birds.ALL.size();i++){
             var floor=base.offset((i%3-1)*10,-1,i/3*16-8);var egg=new ItemStack(Birds.ALL.get(i).egg().get());p.setItemInHand(InteractionHand.MAIN_HAND,egg);
             require(egg.useOn(new UseOnContext(p,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false))).consumesAction(),"Real flock egg must spawn");
         }
@@ -129,8 +129,8 @@ public final class PortQa {
             }
         }
         if(++callbacks%160==0)LogUtils.getLogger().info("PORT QA progress: ticks={} phases={}",elapsed,cases.stream().map(c -> c.phase).toList());
-        if(cases.size()==6 && cases.stream().allMatch(c -> c.phase==4)){
-            done=true;level.getServer().tickRateManager().setTickRate(20);LogUtils.getLogger().info("PORT QA server PASS: six egg flocks, habitats, ground/air cycles, pecking, persistence and alarm in {} ticks",elapsed);
+        if(cases.size()==Birds.ALL.size() && cases.stream().allMatch(c -> c.phase==4)){
+            done=true;level.getServer().tickRateManager().setTickRate(20);LogUtils.getLogger().info("PORT QA server PASS: all egg flocks, habitats, ground/air cycles, pecking, persistence and alarm in {} ticks",elapsed);
         }
     }
     private static void require(boolean ok,String message){if(!ok)throw new IllegalStateException(message);}

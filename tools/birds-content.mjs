@@ -12,6 +12,9 @@ const species=[
   {id:'verdant_parakeet',name:'Verdant Parakeet',body:0x39934C,light:0x89CD64,shade:0x246B3D,wing:0x2D7845,tip:0x165B3A,head:0x4AAA56,tail:0x26764A,belly:0xD1DC73,beak:0xD9B15A,feet:0x837A68},
   {id:'cloud_dove',name:'Cloud Dove',body:0xF2F1E9,light:0xFFFFFF,shade:0xC2CAD3,wing:0xDEE3E8,tip:0xA6B4C3,head:0xFAF7F0,tail:0xD8E0E7,belly:0xFFF7E5,beak:0x8D8790,feet:0xCE9996},
   {id:'sable_raven',name:'Sable Raven',body:0x252A35,light:0x566278,shade:0x131822,wing:0x202735,tip:0x3E4C64,head:0x3A404E,tail:0x1D2531,belly:0x343B49,beak:0x626873,feet:0x393D47},
+  {id:'marsh_heron',name:'Marsh Heron',body:0x6F8496,light:0xA9BBC8,shade:0x4C5D6E,wing:0x5E7285,tip:0x2F3A48,head:0xEDEFF0,tail:0x566878,belly:0xE9EEF0,beak:0xE0B33C,feet:0xB9A04A},
+  {id:'dune_hoopoe',name:'Dune Hoopoe',body:0xD9925A,light:0xF0B983,shade:0xA9643A,wing:0x2B2622,tip:0x2B2622,head:0xE09A5E,tail:0x2B2622,belly:0xEBC49A,beak:0x4A3B33,feet:0x6E6259},
+  {id:'frost_puffin',name:'Frost Puffin',body:0x23272E,light:0x4A5362,shade:0x12151A,wing:0x1E2229,tip:0x15181D,head:0x23272E,tail:0x1A1D23,belly:0xF4F3EE,beak:0xE8662E,feet:0xF08A2C},
 ];
 const rgba=color=>[color>>16&255,color>>8&255,color&255,255];
 const mix=(a,b,t)=>((Math.round((a>>16&255)*(1-t)+(b>>16&255)*t)<<16)
@@ -29,7 +32,7 @@ function skin(s) {
   };
   feathers(0,0,22,12,s.body,s.shade,s.light);
   feathers(0,16,22,12,s.head,mix(s.head,s.shade,.45),s.light);
-  feathers(24,0,14,s.id==='sable_raven'?10:9,s.wing,mix(s.wing,s.tip,.7),s.light);
+  feathers(24,0,14,s.id==='sable_raven' || s.id==='marsh_heron'?10:9,s.wing,mix(s.wing,s.tip,.7),s.light);
   feathers(24,10,11,8,s.tip,mix(s.tip,0x202735,.25),s.wing);
   feathers(24,20,15,9,s.tail,s.tip,s.light);
   feathers(40,24,8,8,s.belly,mix(s.belly,s.body,.15),0xFFF2D5);
@@ -67,7 +70,35 @@ function skin(s) {
     pixels[20][1]=mix(s.head,s.light,.4);pixels[20][10]=mix(s.head,s.light,.4);
     pixels[21][1]=0x202020;pixels[21][10]=0x202020;
     for(let y=4;y<9;y+=3)fill(24,y,14,1,mix(s.wing,s.tip,.4));
+  } else if(s.id==='marsh_heron') {
+    // Narrow 2x3x3 skull: side faces begin at (0,19) and (5,19). A black cap and
+    // brow stripe run back into the trailing plume; the neck reuses the pale breast UVs.
+    const cap=0x2A3038,white=s.head;
+    fill(0,16,10,6,white);fill(3,16,2,3,cap);
+    fill(0,19,2,1,cap);fill(6,19,4,1,cap);
+    pixels[20][1]=0x202020;pixels[20][6]=0x202020;
+    fill(36,12,7,5,cap);
+    fill(40,24,8,8,s.belly);
+    for(let y=26;y<30;y+=2)pixels[y][42]=s.shade;
+    for(let y=4;y<10;y+=3)fill(24,y,14,1,mix(s.wing,s.tip,.55));
   } else {
+    if(s.id==='dune_hoopoe') {
+      // Bold black-and-white bars on wings and tail; cinnamon crest with black tips.
+      const white=0xF3EEE2,black=s.wing;
+      for(const y of [1,3,5,7])fill(24,y,14,1,white);
+      for(const y of [11,13,15])fill(24,y,11,1,white);
+      fill(24,22,15,1,white);fill(24,26,15,1,white);
+      fill(36,12,7,5,0xE8A566);fill(36,12,7,2,black);
+      for(let x=41;x<47;x+=2)pixels[25][x]=mix(s.belly,s.shade,.35);
+    }
+    if(s.id==='frost_puffin') {
+      // White cheeks under a black cap; slate-based orange bill with a plain red tip.
+      fill(0,20,9,2,0xECEBE6);fill(3,22,3,1,0xECEBE6);
+      fill(48,0,8,5,s.beak);fill(48,2,1,3,0x5B6B82);fill(52,2,2,3,0x5B6B82);
+      fill(50,0,1,2,0xF2C14B);
+      fill(48,5,8,3,0xD9482B);
+      fill(40,24,8,8,s.belly);
+    }
     if(s.id==='verdant_parakeet') {
       fill(0,21,3,1,mix(s.head,s.belly,.45));fill(6,21,3,1,mix(s.head,s.belly,.45));
       fill(48,4,8,4,0x8D6F2F);
@@ -103,9 +134,14 @@ const habitats={
   grove_finch:{weight:12,biomes:['#minecraft:is_forest','minecraft:flower_forest','minecraft:meadow']},
   azure_swift:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','#minecraft:is_savanna','#minecraft:is_hill']},
   dusk_owl:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','minecraft:grove']},
+  marsh_heron:{weight:8,biomes:['minecraft:swamp','minecraft:mangrove_swamp']},
+  dune_hoopoe:{weight:8,biomes:['minecraft:desert','#minecraft:is_badlands']},
+  frost_puffin:{weight:8,biomes:['minecraft:snowy_plains','minecraft:ice_spikes','minecraft:snowy_beach','minecraft:frozen_ocean']},
 };
 write('data/birdsandflocks/tags/block/bird_spawnable_on.json',{
-  replace:false,values:['#minecraft:dirt','#minecraft:leaves','minecraft:moss_block','minecraft:snow_block'],
+  replace:false,values:['#minecraft:dirt','#minecraft:leaves','minecraft:moss_block','minecraft:snow_block',
+    // Wetland, desert/badlands and frozen-coast supports for the heron, hoopoe and puffin.
+    'minecraft:mud','#minecraft:sand','#minecraft:terracotta','minecraft:snow','#minecraft:ice'],
 });
 // Integration is activated by mod presence, without linking to Witchcraft classes.
 const witchcraft={grove_finch:'gilded_grove',azure_swift:'sorblands',dusk_owl:null};
@@ -129,4 +165,4 @@ for(const [id,habitat] of Object.entries(habitats)) {
   }
 }
 fs.writeFileSync(langPath,JSON.stringify(lang,null,2)+'\n');
-console.log('Wrote six bird skins, flock eggs, habitats, empty death loot tables and names; removed retired feather resources.');
+console.log('Wrote nine bird skins, flock eggs, habitats, empty death loot tables and names; removed retired feather resources.');

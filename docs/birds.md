@@ -10,9 +10,11 @@ the MIT license on 2026-11-05. Witchcraft's metadata and license are separate.
 
 ## Implemented scope
 
-Six small cuboid species: Grove Finch (gold/cream), Azure Swift (blue/teal),
-Dusk Owl (violet/cream), Verdant Parakeet (green), Cloud Dove (white) and Sable
-Raven (black). Each has a separate entity type, distinct model, 6 HP,
+Nine small cuboid species: Grove Finch (gold/cream), Azure Swift (blue/teal),
+Dusk Owl (violet/cream), Verdant Parakeet (green), Cloud Dove (white), Sable
+Raven (black), and — added on 2026-11-11 — Marsh Heron (slate/white), Dune
+Hoopoe (cinnamon with black-and-white bars) and Frost Puffin (black/white with
+an orange bill). Each has a separate entity type, distinct model, 6 HP,
 flock spawn egg and native 64×64 skin. The Creative tab and all entity,
 item, model and resource IDs use `birdsandflocks`.
 
@@ -24,11 +26,18 @@ item, model and resource IDs use `birdsandflocks`.
 | Verdant Parakeet | 0.38 × 0.57 | 32–52 blocks | Jungles, bamboo jungles, forests | 10 |
 | Cloud Dove | 0.40 × 0.54 | 40–60 blocks | Plains, sunflower plains, meadows, flower forests, cherry groves | 10 |
 | Sable Raven | 0.46 × 0.68 | 48–72 blocks | Forests, taigas, hills | 8 |
+| Marsh Heron | 0.46 × 0.88 | 24–40 blocks | Swamps, mangrove swamps | 8 |
+| Dune Hoopoe | 0.38 × 0.60 | 28–44 blocks | Deserts, badlands | 8 |
+| Frost Puffin | 0.40 × 0.58 | 36–56 blocks | Snowy plains, ice spikes, snowy beaches, frozen oceans | 8 |
 
 The table describes standalone habitats. With Witchcraft installed, finches
 spawn **only** in `witchcraft:gilded_grove`, swifts **only** in
 `witchcraft:sorblands`, and owls do not spawn naturally. Eggs and commands remain
-available; the other three species keep their habitats. Conditional NeoForge
+available; the other six species keep their habitats. The heron, hoopoe and
+puffin habitats are exclusive to them and unaffected by the integration.
+Witchcraft's feather set was written for the original six species; it derives
+one feather per `BirdKind`, so it needs matching assets for the three new kinds
+(a change in the Witchcraft repository, not here). Conditional NeoForge
 modifiers and Fabric habitat selection enable this without Witchcraft class
 references or a required dependency. Optional biome references are safe when
 Witchcraft is absent. Matching-loader/game integration currently exists on
@@ -38,8 +47,9 @@ NeoForge 1.21.1, where Witchcraft is available.
 
 Natural packs request 4–6 birds through ordinary creature spawning and population
 caps. Bird-specific placement accepts exposed dirt-family blocks (including
-grass and podzol), leaves, moss and snow blocks, with light, fluid and collision
-checks. The canopy-aware heightmap chooses the top surface instead of ignoring
+grass and podzol), leaves, moss, snow blocks and layers, mud, sand, terracotta
+and ice, with light, fluid and collision checks. The last five supports were
+added for the swamp, desert/badlands and frozen-coast habitats. The canopy-aware heightmap chooses the top surface instead of ignoring
 leaves. Covered spaces and unsupported air are rejected. The data-pack tag
 `birdsandflocks:bird_spawnable_on` controls valid supports. Spawn-group data shares
 a leader immediately. Each egg creates its first bird plus safe nearby
@@ -63,7 +73,10 @@ client setting; the tracking range is 12 chunks.
 Finches have quick beats and short coasts, swifts brief bursts and long glides,
 and owls slower deep strokes. Parakeets use quick strokes and medium coasts;
 doves have measured beats and longer glides; ravens use slower strong strokes
-and sustained soaring. Climbing and obstacle recovery call for wingbeats.
+and sustained soaring. Herons use very slow deep strokes and long glides with
+the neck drawn back; hoopoes alternate short flaps and short coasts for an
+undulating, butterfly-like flight; puffins whirr quickly and rarely glide.
+Climbing and obstacle recovery call for wingbeats.
 Powered wings have a quick downstroke, softer recovery and articulated tips.
 Glides hold a shallow upward V. The body banks and follows the flight pitch,
 the head partly stabilizes, the tail steers and the feet tuck backward.
@@ -103,7 +116,7 @@ The approved 1024×1024 PNG ships unchanged inside the JAR; the matching
 512×512 CurseForge upload copy is `curseforge/birdsandflocks-512.png`.
 
 As requested on 2026-11-05, feather items and passive shedding are removed from
-this mod. The Creative tab contains only the six flock eggs. Death loot tables
+this mod. The Creative tab contains only the nine flock eggs. Death loot tables
 are empty, and birds have no passive item rewards when this mod runs alone. Witchcraft
 optionally adds six of its own feather items and rare harmless shedding through
 a server tick listener. Birds and flocks! never registers feathers itself. Removed item models, textures
@@ -123,6 +136,16 @@ wedge-like tail and restrained slate-blue plumage highlights. These are separate
 models rather than recolors of the original birds. All retain small flat eyes
 and articulated wing tips.
 
+The Marsh Heron is the tallest bird: long stilt legs, a slate body with dark
+flight feathers, and a white neck and narrow head whose pivot sits at the base
+of the neck, so looking and pecking swing the whole neck. It has a black cap
+and trailing plume and a yellow dagger bill, and its legs trail in flight. The
+Dune Hoopoe is finch-sized and cinnamon, with a tall black-tipped crown fan, a
+long thin down-curved bill, and black wings and square tail crossed by white
+bars. The Frost Puffin stands upright and stocky: black back and cap, white
+cheeks and belly plate, short wings, stub tail, orange feet and a deep narrow
+bill with a slate base, orange middle and red tip.
+
 Custom calls, breeding, taming and familiar/ritual
 integration are future concepts. No other Witchcraft gameplay is included.
 
@@ -131,7 +154,7 @@ integration are future concepts. No other Witchcraft gameplay is included.
 Fabric 1.21.1 reuses the root's behavior/model sources with loader-specific
 registration. The 26.1.2 builds share a separate API-adapted core, including
 render-state extraction and ValueInput/ValueOutput persistence with the same
-activity keys. All versions keep the six species, habitat tags, 4–6-member
+activity keys. All versions keep the nine species, habitat tags, 4–6-member
 packs, flight profiles, ground cycle and no-drop behavior. Shared skins, names,
 license and the selected icon come from the root resources. Modern spawn eggs
 use per-species colored 16px textures and current item definitions. Keep both

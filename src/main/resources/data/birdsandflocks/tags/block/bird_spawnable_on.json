@@ -4,6 +4,11 @@
     "#minecraft:dirt",
     "#minecraft:leaves",
     "minecraft:moss_block",
-    "minecraft:snow_block"
+    "minecraft:snow_block",
+    "minecraft:mud",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "minecraft:snow",
+    "#minecraft:ice"
   ]
 }

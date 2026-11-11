@@ -20,21 +20,22 @@ configured cache; builds never touch the classes of a running client. Close
 before syncing changes. Keep logs and disposable worlds out of Git.
 
 The bootstrap asserts that Witchcraft, ParticleFXLib and TerraBlender are absent,
-then checks all six species' entity/egg namespaces, renderers, skins, flat pixel
+then checks all nine species' entity/egg namespaces, renderers, skins, flat pixel
 eyes, egg models and translations, and verifies that feather items are absent.
 The flock probe exercises native habitat packs, actual spawn
 eggs, same-species cohesion at altitude, separation/reunion, leader replacement,
 bounded counts and client tracking. `-PbirdsMotionQa=true` also samples wingbeats,
 glides, wing-tip folding, tucked feet and banking at normal 20 TPS; ordinary
 flock checks use an accelerated server tick rate. Screenshots default to none.
-Use `-PqaCapture=variants` to inspect one final posed gallery of the green
-parakeet, white dove and black raven after the live flock/flight checks finish.
+Use `-PqaCapture=variants` to inspect one final posed gallery of the newest
+models (currently the Marsh Heron, Dune Hoopoe and Frost Puffin); without the
+flock flag the gallery runs directly after the bootstrap checks.
 The gallery specimens are separate NoAI fixtures; the movement checks use live AI.
 
 For a focused habitat/placement check, use `-PbirdsSpawnQa=true` instead of the
-flock/motion flags. It checks all six configured habitats and native generation
-of shared-leader packs on grass, podzol, moss, snow blocks and oak/jungle leaf
-canopies, plus excluded biomes and rejection of unsafe or covered positions.
+flock/motion flags. It checks all nine configured habitats and native generation
+of shared-leader packs on grass, podzol, moss, snow blocks, mud, sand, packed
+ice and oak/jungle leaf canopies, plus excluded biomes and rejection of unsafe or covered positions.
 This check requires no screenshot or full flight regression run.
 
 For the ground/air lifecycle, use `-PbirdsGroundQa=true` instead. It exercises
@@ -53,6 +54,25 @@ take over another project's display or run concurrent clients on `:99`.
 
 `verifyStandaloneJar` is part of `check`. Development fixtures live in `src/qa`
 and are excluded from both release and sources JARs, even when QA is enabled.
+
+## Heron, hoopoe and puffin: 2026-11-11
+
+NeoForge 1.21.1, hidden Xvfb `:99`, standalone (no Witchcraft):
+
+- Bootstrap: `STANDALONE QA PASS: 9 species` (IDs, names, renderers, skins,
+  flat eyes, eggs; no feathers). `verifyStandaloneJar` passed in the same run.
+- `-PbirdsSpawnQa=true`: all nine habitats passed, including Marsh Heron on mud
+  in swamp, Dune Hoopoe on sand in desert and Frost Puffin on packed ice in
+  snowy plains. The excluded-biome check now uses mushroom fields in place of
+  desert, which is a hoopoe habitat.
+- `-PqaCapture=variants`: one posed gallery screenshot of the three new models,
+  inspected once; silhouettes and skins render as designed.
+- Ports: `build` (compile plus `verifyPortJar`) passed for Fabric 1.21.1,
+  NeoForge 26.1.2 and Fabric 26.1.2.
+
+Not run: the flock, motion and ground/air lifecycle probes and the native port
+probes for the new species, so their flight, landing and pecking animation has
+not been observed in game. The paired Witchcraft build was not run either.
 
 ## Optional Witchcraft integration: 0.1.1 (2026-11-05)
 

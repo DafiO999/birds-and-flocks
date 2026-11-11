@@ -73,7 +73,7 @@ final class ClientQa {
             try(var input=mc.getResourceManager().getResource(renderer.getTextureLocation(bird)).orElseThrow().open();var image=NativeImage.read(input)) {
                 require(image.getWidth()==64 && image.getHeight()==64,"Standalone skin missing or wrong dimensions");
                 int[] eyes=switch(entry.kind()){
-                    case DUSK_OWL -> new int[]{5,21,7,21};case SABLE_RAVEN -> new int[]{1,21,10,21};default -> new int[]{1,20,7,20};};
+                    case DUSK_OWL -> new int[]{5,21,7,21};case SABLE_RAVEN -> new int[]{1,21,10,21};case MARSH_HERON -> new int[]{1,20,6,20};default -> new int[]{1,20,7,20};};
                 for(int i=0;i<eyes.length;i+=2)require((image.getPixelRGBA(eyes[i],eyes[i+1])&0xFFFFFF)==0x202020,"Each species needs small flat pixel eyes");
             }catch(Exception error){throw new IllegalStateException("Standalone skin binding failed",error);}
             for(var item:List.of(entry.egg().get())) {

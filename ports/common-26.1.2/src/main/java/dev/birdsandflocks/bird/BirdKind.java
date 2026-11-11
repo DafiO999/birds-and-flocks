@@ -7,7 +7,10 @@ public enum BirdKind {
     DUSK_OWL("dusk_owl",.44f,.60f,0x79618C,0xEADCC2,40,56),
     VERDANT_PARAKEET("verdant_parakeet",.38f,.57f,0x39934C,0xD1DC73,32,52),
     CLOUD_DOVE("cloud_dove",.40f,.54f,0xF2F1E9,0xABB8C8,40,60),
-    SABLE_RAVEN("sable_raven",.46f,.68f,0x252A35,0x66758B,48,72);
+    SABLE_RAVEN("sable_raven",.46f,.68f,0x252A35,0x66758B,48,72),
+    MARSH_HERON("marsh_heron",.46f,.88f,0x6F8496,0xE9EEF0,24,40),
+    DUNE_HOOPOE("dune_hoopoe",.38f,.60f,0xD9925A,0x2B2622,28,44),
+    FROST_PUFFIN("frost_puffin",.40f,.58f,0x23272E,0xF0763A,36,56);
 
     public final String id;
     public final float width,height;

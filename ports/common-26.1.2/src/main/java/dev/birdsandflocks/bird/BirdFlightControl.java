@@ -22,7 +22,8 @@ final class BirdFlightControl extends FlyingMoveControl {
             yaw=rotlerp(yaw,wanted,Mth.lerp(glide,7,4));bird.setYRot(yaw);
         }
         double cruise=switch(bird.kind()){
-            case AZURE_SWIFT -> .25;case GROVE_FINCH,VERDANT_PARAKEET,CLOUD_DOVE -> .22;case DUSK_OWL -> .20;case SABLE_RAVEN -> .24;};
+            case AZURE_SWIFT -> .25;case GROVE_FINCH,VERDANT_PARAKEET,CLOUD_DOVE -> .22;case DUSK_OWL -> .20;case SABLE_RAVEN -> .24;
+            case MARSH_HERON,DUNE_HOOPOE -> .21;case FROST_PUFFIN -> .26;};
         double speed=cruise*(moving?speedModifier:.8);
         // Slow for a tight waypoint so a gentle turn can still clear obstacles and reach it.
         if(moving) {

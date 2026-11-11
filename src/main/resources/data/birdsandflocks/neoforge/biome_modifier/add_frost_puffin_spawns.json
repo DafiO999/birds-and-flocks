@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_frost_puffin",
+  "spawners": {
+    "type": "birdsandflocks:frost_puffin",
+    "weight": 8,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

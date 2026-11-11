@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_marsh_heron",
+  "spawners": {
+    "type": "birdsandflocks:marsh_heron",
+    "weight": 8,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

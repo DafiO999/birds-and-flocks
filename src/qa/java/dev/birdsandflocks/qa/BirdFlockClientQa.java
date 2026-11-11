@@ -77,7 +77,7 @@ final class BirdFlockClientQa {
 
     private static void checkNaturalSpawns(ServerLevel level) {
         var registry=level.registryAccess().registryOrThrow(Registries.BIOME);
-        var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA,Biomes.JUNGLE,Biomes.PLAINS,Biomes.TAIGA);
+        var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA,Biomes.JUNGLE,Biomes.PLAINS,Biomes.TAIGA,Biomes.SWAMP,Biomes.DESERT,Biomes.SNOWY_PLAINS);
         for(int i=0;i<Birds.ALL.size();i++) {
             var entry=Birds.ALL.get(i);var habitat=registry.getHolderOrThrow(habitats.get(i)).value();
             var spawn=habitat.getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().filter(s -> s.type==entry.type().get()).findFirst().orElseThrow();
@@ -93,8 +93,8 @@ final class BirdFlockClientQa {
             require(pack.stream().map(b -> b.flockLeader().getUUID()).distinct().count()==1,"Native spawn data must immediately share a leader");
             LogUtils.getLogger().info("BIRD FLOCK QA natural PASS: {} pack of {}",entry.kind(),pack.size());pack.forEach(Entity::discard);
         }
-        require(registry.getHolderOrThrow(Biomes.DESERT).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
-            .noneMatch(s -> Birds.ALL.stream().anyMatch(e -> e.type().get()==s.type)),"Bird habitats must not spill into deserts");
+        require(registry.getHolderOrThrow(Biomes.MUSHROOM_FIELDS).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
+            .noneMatch(s -> Birds.ALL.stream().anyMatch(e -> e.type().get()==s.type)),"Bird habitats must not spill into mushroom fields");
         require(!SpawnPlacements.checkSpawnRules(Birds.FINCH.type().get(),level,MobSpawnType.NATURAL,new BlockPos(0,161,0),level.random),"Natural birds must require suitable ground");
     }
 

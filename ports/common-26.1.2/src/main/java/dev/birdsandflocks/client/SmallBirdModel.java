@@ -28,6 +28,9 @@ public final class SmallBirdModel extends EntityModel<SmallBirdRenderState> {
             case VERDANT_PARAKEET -> parakeet(bird);
             case CLOUD_DOVE -> dove(bird);
             case SABLE_RAVEN -> raven(bird);
+            case MARSH_HERON -> heron(bird);
+            case DUNE_HOOPOE -> hoopoe(bird);
+            case FROST_PUFFIN -> puffin(bird);
         }
         return LayerDefinition.create(mesh,64,64);
     }
@@ -100,6 +103,42 @@ public final class SmallBirdModel extends EntityModel<SmallBirdRenderState> {
             .addBox(-2,-.25f,2,1,1,2).addBox(1,-.25f,2,1,1,2),PartPose.offset(0,-3.7f,2.8f));
         legs(bird,1,-2,1.5f);
     }
+    private static void heron(PartDefinition bird) {
+        bird.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-2,-2,-3,4,4,6),PartPose.offset(0,-6,.5f));
+        chest(bird,0,-6.3f,-2.65f,3,2.5f);
+        // The head pivots at the base of the neck, so looking and pecking swing the whole neck.
+        var head=bird.addOrReplaceChild("head",CubeListBuilder.create().texOffs(0,16).addBox(-1,-6.5f,-2,2,3,3)
+            .texOffs(40,24).addBox(-.75f,-4,-.75f,1.5f,4,1.5f),PartPose.offset(0,-7.5f,-2.2f));
+        head.addOrReplaceChild("beak",CubeListBuilder.create().texOffs(48,0).addBox(-.4f,-.4f,-3,.8f,.8f,3.2f),PartPose.offset(0,-4.7f,-2));
+        head.addOrReplaceChild("plume",CubeListBuilder.create().texOffs(36,12).addBox(-.4f,-6.3f,.8f,.8f,.7f,2.2f),PartPose.ZERO);
+        wings(bird,1.9f,-7.6f,.5f,4,5.5f,false);
+        bird.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(24,20).addBox(-1.5f,-.4f,0,3,1,2),PartPose.offset(0,-6.2f,3.3f));
+        legs(bird,.9f,-4,3.5f);
+    }
+    private static void hoopoe(PartDefinition bird) {
+        bird.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-2,-2,-2.5f,4,4,5),PartPose.offset(0,-4,0));
+        chest(bird,0,-4.3f,-2.55f,3,2.2f);
+        var head=bird.addOrReplaceChild("head",CubeListBuilder.create().texOffs(0,16).addBox(-1.5f,-2.5f,-1.5f,3,3,3),PartPose.offset(0,-6.4f,-1.8f));
+        head.addOrReplaceChild("beak",CubeListBuilder.create().texOffs(48,0).addBox(-.3f,-.3f,-2.6f,.6f,.6f,2.8f)
+            .addBox(-.3f,0,-3.4f,.6f,.6f,1),PartPose.offset(0,-.6f,-1.5f));
+        // A tall black-tipped fan along the crown gives the hoopoe its silhouette.
+        head.addOrReplaceChild("crest",CubeListBuilder.create().texOffs(36,12).addBox(-.4f,-4.5f,-1.3f,.8f,2,.8f)
+            .addBox(-.4f,-5.1f,-.4f,.8f,2.6f,.8f).addBox(-.4f,-4.7f,.5f,.8f,2.2f,.8f).addBox(-.4f,-3.9f,1.3f,.8f,1.4f,.8f),PartPose.ZERO);
+        wings(bird,1.85f,-5.4f,.1f,3.5f,4.5f,false);
+        bird.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(24,20).addBox(-1.5f,-.4f,0,3,1,3.5f),PartPose.offset(0,-3.8f,2.1f));
+        legs(bird,.85f,-2,1.5f);
+    }
+    private static void puffin(PartDefinition bird) {
+        bird.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-2,-2.5f,-2,4,5,4),PartPose.offset(0,-3.75f,.3f));
+        chest(bird,0,-3.6f,-1.86f,3.4f,4.4f);
+        var head=bird.addOrReplaceChild("head",CubeListBuilder.create().texOffs(0,16).addBox(-1.5f,-2.75f,-1.5f,3,3,3),PartPose.offset(0,-6.25f,-.3f));
+        // Deep, narrow, banded bill; the tip uses the plain lower half of the beak texture.
+        head.addOrReplaceChild("beak",CubeListBuilder.create().texOffs(48,0).addBox(-.5f,-1.25f,-1.8f,1,2.2f,2)
+            .texOffs(48,5).addBox(-.4f,-.9f,-2.5f,.8f,1.5f,.8f),PartPose.offset(0,-.9f,-1.5f));
+        wings(bird,1.9f,-5.6f,.3f,3.5f,3,false);
+        bird.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(24,20).addBox(-1.25f,-.4f,0,2.5f,1,1.5f),PartPose.offset(0,-2,2.2f));
+        legs(bird,.9f,-1.5f,1);
+    }
     private static void chest(PartDefinition bird,float x,float y,float z,float width,float height) {
         bird.addOrReplaceChild("chest",CubeListBuilder.create().texOffs(40,24).addBox(-width/2,-height/2,-.15f,width,height,.3f),PartPose.offset(x,y,z));
     }
@@ -127,7 +166,8 @@ public final class SmallBirdModel extends EntityModel<SmallBirdRenderState> {
             float glide=state.glide,bank=state.bank;
             float frequency=switch(kind){
                 case GROVE_FINCH -> .27f;case AZURE_SWIFT -> .23f;case DUSK_OWL -> .14f;
-                case VERDANT_PARAKEET -> .25f;case CLOUD_DOVE -> .21f;case SABLE_RAVEN -> .16f;};
+                case VERDANT_PARAKEET -> .25f;case CLOUD_DOVE -> .21f;case SABLE_RAVEN -> .16f;
+                case MARSH_HERON -> .12f;case DUNE_HOOPOE -> .24f;case FROST_PUFFIN -> .34f;};
             float phase=(age*frequency+state.beatOffset)%1;
             // Quick power stroke, softer recovery; individuals keep their own beat phase.
             float lift=phase<.4f?1-smooth(phase/.4f):smooth((phase-.4f)/.6f);
@@ -137,7 +177,8 @@ public final class SmallBirdModel extends EntityModel<SmallBirdRenderState> {
             leftTip.zRot=-fold*.5f;rightTip.zRot=fold*.5f;
             leftTip.yRot=.12f+fold*.25f;rightTip.yRot=-leftTip.yRot;
             leftWing.xRot=rightWing.xRot=.10f*(1-glide)*Mth.sin(phase*Mth.TWO_PI);
-            float lean=switch(kind){case AZURE_SWIFT -> .52f;case DUSK_OWL -> .30f;case GROVE_FINCH -> .38f;case VERDANT_PARAKEET -> .40f;case CLOUD_DOVE -> .35f;case SABLE_RAVEN -> .45f;};
+            float lean=switch(kind){case AZURE_SWIFT -> .52f;case DUSK_OWL -> .30f;case GROVE_FINCH -> .38f;case VERDANT_PARAKEET -> .40f;case CLOUD_DOVE -> .35f;case SABLE_RAVEN -> .45f;
+                case MARSH_HERON -> .50f;case DUNE_HOOPOE -> .38f;case FROST_PUFFIN -> .55f;};
             bird.xRot=lean+state.flightPitch*.8f;
             bird.zRot=bank;
             // Rotate around the breast, so pitching and banking do not swing the whole bird around its feet.
@@ -145,6 +186,8 @@ public final class SmallBirdModel extends EntityModel<SmallBirdRenderState> {
             bird.y-=4*(1-Mth.cos(bird.xRot)*Mth.cos(bank));bird.z+=4*Mth.sin(bird.xRot);
             bird.y+=.06f*(1-glide)*Mth.sin(phase*Mth.TWO_PI);
             head.xRot=head.xRot*.35f-bird.xRot*.65f;head.zRot=-bank*.55f;
+            // Herons fly with the long neck drawn back over the shoulders rather than held upright.
+            if(kind==BirdKind.MARSH_HERON)head.xRot=head.xRot*.2f-bird.xRot-.3f;
             tail.xRot=-.05f-state.flightPitch*.25f;tail.yRot=-bank*.25f;
             leftLeg.xRot=rightLeg.xRot=1.15f;
             leftLeg.y-=.4f;rightLeg.y-=.4f;leftLeg.z+=.3f;rightLeg.z+=.3f;

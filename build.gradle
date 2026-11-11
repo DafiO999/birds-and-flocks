@@ -109,7 +109,7 @@ def verifyStandaloneJar = tasks.register('verifyStandaloneJar') {
                 if (symbols.contains('dev/witchcraft/') || symbols.contains('dev/particlefxlib/'))
                     throw new GradleException("Original-mod dependency in class: $entry")
             }
-            for (def species : ['grove_finch','azure_swift','dusk_owl','verdant_parakeet','cloud_dove','sable_raven']) {
+            for (def species : ['grove_finch','azure_swift','dusk_owl','verdant_parakeet','cloud_dove','sable_raven','marsh_heron','dune_hoopoe','frost_puffin']) {
                 for (def resource : ["assets/birdsandflocks/textures/entity/${species}.png",
                     "assets/birdsandflocks/models/item/${species}_spawn_egg.json",
                     "data/birdsandflocks/neoforge/biome_modifier/add_${species}_spawns.json"])

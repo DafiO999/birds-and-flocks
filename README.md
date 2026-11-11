@@ -12,12 +12,15 @@ namespace. It runs independently, and Witchcraft retains its original birds.
 - **Verdant Parakeet:** green plumage, a small crest, hooked beak and long tapered tail; jungle and forest flocks.
 - **Cloud Dove:** pearl-white plumage, a rounded breast and broad fan tail; meadows, plains and flower groves.
 - **Sable Raven:** black plumage with slate highlights, a longer beak, throat ruff and broad wings; forest, taiga and hill flocks.
+- **Marsh Heron:** tall slate-and-white wader with stilt legs, a long neck and a dagger bill; slow deep strokes; swamps and mangrove swamps.
+- **Dune Hoopoe:** cinnamon plumage, a black-tipped crown fan, a curved bill and black-and-white barred wings; deserts and badlands.
+- **Frost Puffin:** stocky black-and-white seabird with a banded orange bill and whirring wings; snowy plains, ice spikes, snowy beaches and frozen oceans.
 - Same-species birds share a course, keep space, reunite after separation and replace missing leaders.
 - Flocks sometimes land together to walk, rest and peck, then return to the sky; disturbances trigger a shared takeoff.
 - Natural spawning requests **4–6 birds** per group. Each spawn egg also creates a flock where there is room.
-- Habitat flocks can appear on exposed ground, podzol, moss, snow blocks and treetop canopies.
+- Habitat flocks can appear on exposed ground, podzol, moss, mud, sand, terracotta, snow, ice and treetop canopies.
 - Birds climb along rising arcs, glide with raised wings, bank into turns and tuck their feet.
-- Six flock spawn eggs are available in the Creative tab. Birds have no passive item drops or feather items.
+- Nine flock spawn eggs are available in the Creative tab. Birds have no passive item drops or feather items.
 
 | Metadata | Value |
 | --- | --- |
@@ -51,6 +54,9 @@ Use the **Birds and flocks!** Creative tab, or for example:
 /give @s birdsandflocks:verdant_parakeet_spawn_egg
 /give @s birdsandflocks:cloud_dove_spawn_egg
 /give @s birdsandflocks:sable_raven_spawn_egg
+/give @s birdsandflocks:marsh_heron_spawn_egg
+/give @s birdsandflocks:dune_hoopoe_spawn_egg
+/give @s birdsandflocks:frost_puffin_spawn_egg
 ```
 
 `/summon birdsandflocks:grove_finch` creates one bird that seeks nearby companions.
