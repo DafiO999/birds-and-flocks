@@ -2,7 +2,7 @@
 
 Copied from the current Witchcraft bird implementation on 2026-11-05. This is
 now the sole owner of the bird mobs: Witchcraft requires this separate mod
-and adds feathers without retaining duplicate mobs. Version 0.1.2 supports
+and adds feathers without retaining duplicate mobs. Version 0.1.3 supports
 Minecraft 1.21.1 and 26.1.2 on Fabric and NeoForge.
 Minecraft 1.21.1 uses Java 21; 26.1.2 uses Java 25. The original root build
 remains NeoForge 1.21.1. See `ports/README.md` for the version-specific layout.
@@ -162,3 +162,16 @@ use per-species colored 16px textures and current item definitions. Keep both
 version cores aligned when changing behavior; loader glue should only handle
 registration, events and biome injection. Fabric API is a required dependency
 of the Fabric builds.
+
+## Performance notes
+
+In both cores, the ground-phase player alarm scans the level's player list.
+Flock distance checks, leader selection and spacing create fewer temporary
+objects. Flight goals reuse the loaded-chunk check when planning a path.
+Models reset their pose from a cached part list in 1.21.1 and use the vanilla
+pose reset in 26.1.2. Walking birds also have a quicker leg animation.
+
+Planned, behavior-affecting candidates (not implemented): a steady 20-tick
+landing-spot recheck in `GroundFlockGoal` (it currently reuses the frozen
+approach counter, so grounded birds check either every tick or never); fewer
+or cheaper flight path searches, the largest server cost.

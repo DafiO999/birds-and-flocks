@@ -3,27 +3,27 @@
 - **Project:** [Birds and Flocks!](https://www.curseforge.com/minecraft/mc-mods/birds-and-flocks) (1784954)
 - **Author:** BuildWithoutReason
 - **License:** MIT
-- **Release:** 0.1.2 — Herons, Hoopoes and Puffins
+- **Release:** 0.1.3 — Flock and animation polish
 - **Game:** Minecraft 1.21.1 and 26.1.2
 - **Loaders:** Fabric and NeoForge, with a separate JAR for each target
 - **Java:** 21 for 1.21.1; 25 for 26.1.2
 - **Environment:** client and server; Fabric builds require Fabric API
 
 Use `summary.txt` and `description.md` for the project page. The release ZIP
-contains the 0.1.2 section of `changelog.md`, ready to paste for each file.
+contains the 0.1.3 section of `changelog.md`, ready to paste for each file.
 Upload these four gameplay JARs individually as **Release** files and select
 the corresponding game version and loader:
 
 | Minecraft | Loader | Upload JAR | Required mod relation |
 | --- | --- | --- | --- |
-| 1.21.1 | NeoForge | `birdsandflocks-neoforge-1.21.1-0.1.2.jar` | None |
-| 1.21.1 | Fabric | `birdsandflocks-fabric-1.21.1-0.1.2.jar` | Fabric API |
-| 26.1.2 | NeoForge | `birdsandflocks-neoforge-26.1.2-0.1.2.jar` | None |
-| 26.1.2 | Fabric | `birdsandflocks-fabric-26.1.2-0.1.2.jar` | Fabric API |
+| 1.21.1 | NeoForge | `birdsandflocks-neoforge-1.21.1-0.1.3.jar` | None |
+| 1.21.1 | Fabric | `birdsandflocks-fabric-1.21.1-0.1.3.jar` | Fabric API |
+| 26.1.2 | NeoForge | `birdsandflocks-neoforge-26.1.2-0.1.3.jar` | None |
+| 26.1.2 | Fabric | `birdsandflocks-fabric-26.1.2-0.1.3.jar` | Fabric API |
 
-The ZIP is for transferring the package. It contains separate `files/` and
-`sources/` folders; upload the gameplay JARs from `files/`. The manifest
-records targets, dependencies and checksums. Previous release ZIPs are kept.
+The release ZIP includes the gameplay JARs in `files/`, sources in `sources/`,
+and the gallery. The [manifest and checksums](birdsandflocks-0.1.3-release/)
+record the exact files to upload.
 
 The gallery includes the three new species and the ten-swift flock against a
 clear sky. See `gallery/README.md` for captions and `../ports/README.md` for
@@ -40,5 +40,4 @@ ImageMagick installation:
 magick src/main/resources/birdsandflocks.png -filter Lanczos -resize 512x512 -strip -define png:color-type=2 curseforge/birdsandflocks-512.png
 ```
 
-The original NeoForge build also produces `build/libs/birdsandflocks-0.1.2.jar`.
-The release package is prepared locally. Nothing is published automatically.
+The original NeoForge build also produces `build/libs/birdsandflocks-0.1.3.jar`.

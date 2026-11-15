@@ -1,0 +1,195 @@
+{
+  "project": "Birds and Flocks!",
+  "project_id": 1784954,
+  "project_url": "https://www.curseforge.com/minecraft/mc-mods/birds-and-flocks",
+  "version": "0.1.3",
+  "author": "BuildWithoutReason",
+  "license": "MIT",
+  "summary": "Adds nine colorful bird species that flock together, soar through the sky, and land to wander, rest, and peck.",
+  "release_type": "release",
+  "gameplay_commit": "38c69a7726458eff7d1925646f9359e5c09130ac",
+  "validation": "Release and sources JARs verified for all four targets. The NeoForge 1.21.1 ground lifecycle probe passed for all nine species on 0.1.3. The earlier nine-species flock probe covers the same gameplay changes. Port checks were compile and packaging only.",
+  "targets": [
+    {
+      "minecraft": "1.21.1",
+      "loader": "neoforge",
+      "loader_minimum": "21.1.256",
+      "java": 21,
+      "display_name": "Birds and Flocks! 0.1.3 (1.21.1, NeoForge)",
+      "release_type": "release",
+      "environment": [
+        "client",
+        "server"
+      ],
+      "jar": "files/birdsandflocks-neoforge-1.21.1-0.1.3.jar",
+      "sources": "sources/birdsandflocks-neoforge-1.21.1-0.1.3-sources.jar",
+      "runtime_dependencies": []
+    },
+    {
+      "minecraft": "1.21.1",
+      "loader": "fabric",
+      "loader_minimum": "0.20.1",
+      "java": 21,
+      "display_name": "Birds and Flocks! 0.1.3 (1.21.1, Fabric)",
+      "release_type": "release",
+      "environment": [
+        "client",
+        "server"
+      ],
+      "jar": "files/birdsandflocks-fabric-1.21.1-0.1.3.jar",
+      "sources": "sources/birdsandflocks-fabric-1.21.1-0.1.3-sources.jar",
+      "runtime_dependencies": [
+        {
+          "name": "Fabric API",
+          "slug": "fabric-api",
+          "relation": "required"
+        }
+      ],
+      "fabric_api_build_version": "0.116.17+1.21.1"
+    },
+    {
+      "minecraft": "26.1.2",
+      "loader": "neoforge",
+      "loader_minimum": "26.1.2.126",
+      "java": 25,
+      "display_name": "Birds and Flocks! 0.1.3 (26.1.2, NeoForge)",
+      "release_type": "release",
+      "environment": [
+        "client",
+        "server"
+      ],
+      "jar": "files/birdsandflocks-neoforge-26.1.2-0.1.3.jar",
+      "sources": "sources/birdsandflocks-neoforge-26.1.2-0.1.3-sources.jar",
+      "runtime_dependencies": []
+    },
+    {
+      "minecraft": "26.1.2",
+      "loader": "fabric",
+      "loader_minimum": "0.20.1",
+      "java": 25,
+      "display_name": "Birds and Flocks! 0.1.3 (26.1.2, Fabric)",
+      "release_type": "release",
+      "environment": [
+        "client",
+        "server"
+      ],
+      "jar": "files/birdsandflocks-fabric-26.1.2-0.1.3.jar",
+      "sources": "sources/birdsandflocks-fabric-26.1.2-0.1.3-sources.jar",
+      "runtime_dependencies": [
+        {
+          "name": "Fabric API",
+          "slug": "fabric-api",
+          "relation": "required"
+        }
+      ],
+      "fabric_api_build_version": "0.155.3+26.1.2"
+    }
+  ],
+  "files": [
+    {
+      "path": "files/birdsandflocks-neoforge-1.21.1-0.1.3.jar",
+      "bytes": 108383,
+      "sha256": "f8d63dfffbd9929f60fc793c4acb5b572777def6a9b861c24a4da366688b53c7"
+    },
+    {
+      "path": "sources/birdsandflocks-neoforge-1.21.1-0.1.3-sources.jar",
+      "bytes": 80657,
+      "sha256": "d986c380d5931e47f6abfbae9bc5ee991eefafbc21c9342496d35a3a04b763aa"
+    },
+    {
+      "path": "files/birdsandflocks-fabric-1.21.1-0.1.3.jar",
+      "bytes": 105289,
+      "sha256": "56439fd037e357cccb21b3d23bb359d4075b33d274788b6735e114a79a0fd691"
+    },
+    {
+      "path": "sources/birdsandflocks-fabric-1.21.1-0.1.3-sources.jar",
+      "bytes": 77018,
+      "sha256": "ec1aaa3a57a9f40fc8b00934c8d842ce17ef76097687048a0c91768825d461e7"
+    },
+    {
+      "path": "files/birdsandflocks-neoforge-26.1.2-0.1.3.jar",
+      "bytes": 116912,
+      "sha256": "118ab0e3215eb8865a7cf88dd7c53c297c55a7d323bbd14046ddb751aa95d1b8"
+    },
+    {
+      "path": "sources/birdsandflocks-neoforge-26.1.2-0.1.3-sources.jar",
+      "bytes": 88324,
+      "sha256": "54f30dd2605cb4ed9e0fe14c19f4c0569933ab2300d966c5230f09589aec5cc1"
+    },
+    {
+      "path": "files/birdsandflocks-fabric-26.1.2-0.1.3.jar",
+      "bytes": 115039,
+      "sha256": "5082ce4bdeb5041c7ed702904ec294a786529703c7fc7744eaa21daac7fe47ca"
+    },
+    {
+      "path": "sources/birdsandflocks-fabric-26.1.2-0.1.3-sources.jar",
+      "bytes": 85159,
+      "sha256": "b734cd743fe13ba4bb3670c6bf057a517ba285532c65bcb7b7ff047a26c26593"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2039,
+      "sha256": "021c57d2480755e9b9061591805d1ed994abc6a3b7af6b20cb078734e1f9ab6c"
+    },
+    {
+      "path": "summary.txt",
+      "bytes": 111,
+      "sha256": "82484ec0d6dcdbb4f2500c6c34516d319ff2e576be46ba5a195810fac8ba53e6"
+    },
+    {
+      "path": "description.md",
+      "bytes": 2244,
+      "sha256": "2a8a75118a3bd0a6bc791ddd33f2d7f8c07c9b13b0d2def22a117727dbe13692"
+    },
+    {
+      "path": "birdsandflocks-512.png",
+      "bytes": 57040,
+      "sha256": "7b457c4a15183401c07d3c29ebb4519cbef0384a492cabc9912f56025f5dc6af"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1075,
+      "sha256": "19388cc532f97613826771b672ba6326bb9366707ffb9e5b78cca45ed6324464"
+    },
+    {
+      "path": "changelog.md",
+      "bytes": 402,
+      "sha256": "aadcc6692ce1d0fe1ac6389072123f5a1b97679ae676f1e5bd138f644ad510fe"
+    },
+    {
+      "path": "gallery/README.md",
+      "bytes": 927,
+      "sha256": "ac4d70dbbb7f58a2d99e180d87121e098ed3f2fe2ea111228e66b09739b5865f"
+    },
+    {
+      "path": "gallery/release-01-six-species.png",
+      "bytes": 638567,
+      "sha256": "98c090196e16edd17a5cc9645ecce50aca5dd4f6b41b94874cbcbea7a675f33d"
+    },
+    {
+      "path": "gallery/release-02-flock-flight.png",
+      "bytes": 353739,
+      "sha256": "f9643a4663c9d7869c3b0245bec11e18d8a9ca024680a1256db5edfc5bf1a763"
+    },
+    {
+      "path": "gallery/release-03-ground-life.png",
+      "bytes": 485341,
+      "sha256": "c0f0695a285de00229b903a051ece59841de580d9f9f1c5be1d6209ac175c148"
+    },
+    {
+      "path": "gallery/release-04-sky-flock.png",
+      "bytes": 78486,
+      "sha256": "c18f8622393df5c6b839105d281774504a7b6517b13b478cde932316890d7ac6"
+    },
+    {
+      "path": "gallery/release-05-new-species.png",
+      "bytes": 118611,
+      "sha256": "f913966f54e136b5d9474fedbea52cefeeb9983f0c7c878c1aa19b935513ec29"
+    },
+    {
+      "path": "SHA256SUMS",
+      "bytes": 936,
+      "sha256": "ed539e0fff188978eb4efc9e1b65729c1994cde776e48fe27fcfa9c0412115f0"
+    }
+  ]
+}

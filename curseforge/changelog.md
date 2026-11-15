@@ -1,3 +1,10 @@
+# 0.1.3 — Flock and animation polish
+
+- Reduced the work birds do to choose flock leaders, keep their spacing, and plan flight paths.
+- Simplified nearby player checks for grounded birds that are ready to take flight.
+- Reduced repeated work in bird model animation and made walking steps quicker.
+- Available for Minecraft 1.21.1 and 26.1.2 on Fabric and NeoForge. Fabric builds require Fabric API.
+
 # 0.1.2 — Herons, Hoopoes and Puffins
 
 - **Marsh Heron** flocks appear in swamps and mangrove swamps. Look for their stilt legs, long bills, and slow glides.

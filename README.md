@@ -25,7 +25,7 @@ Witchcraft.
 | Metadata | Value |
 | --- | --- |
 | Mod ID | `birdsandflocks` |
-| Version | `0.1.2` |
+| Version | `0.1.3` |
 | Minecraft | `1.21.1` and `26.1.2` |
 | Loaders | Fabric and NeoForge; separate JARs |
 | Java | `21` for 1.21.1; `25` for 26.1.2 |

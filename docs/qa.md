@@ -39,7 +39,7 @@ ice and oak/jungle leaf canopies, plus excluded biomes and rejection of unsafe o
 This check requires no screenshot or full flight regression run.
 
 For the ground/air lifecycle, use `-PbirdsGroundQa=true` instead. It exercises
-real egg flocks for all six species through initial ground time, takeoff,
+real egg flocks for all nine species through initial ground time, takeoff,
 cruising, landing, ground walking/pecking and return to high flight. It also
 checks a pond, a flock-wide damage alarm, ground-phase save/load and leader
 loss during a rest. The probe shortens activity timers through saved NBT to
@@ -274,3 +274,22 @@ the original hashes. Local evidence is kept outside Git in
 `.minecraft-qa/standalone-client.log` and `.minecraft-qa/standalone-build.log`.
 The managed client is closed. No unrelated suite or separate dedicated-server
 session was run.
+
+## Performance pass: 2026-11-15
+
+Allocation and lookup optimizations and quicker walking animation in both
+cores (see `docs/birds.md`, Performance notes). Root `compileJava` and
+`verifyStandaloneJar` passed, and `build` with `verifyPortJar` passed for
+Fabric 1.21.1, NeoForge 26.1.2 and Fabric 26.1.2. NeoForge 1.21.1, hidden Xvfb
+`:99`, `-PbirdsQa=true -PbirdsFlockQa=true -PqaCapture=none`: bootstrap PASS
+for 9 species, natural packs, egg counts, reunion in 80 ticks and server PASS
+after 1661 ticks with `BIRD FLOCK QA PASS`.
+
+The 0.1.3 release run passed the NeoForge 1.21.1 ground lifecycle probe for
+all nine species in 4,922 server ticks, including walking, pecking, shared
+landing and return to flight. The client confirmed visible pecks and tracked
+returning flocks. The fixture exercises the damage alarm with a Creative
+observer, so player proximity was outside the runtime check. No screenshots
+were taken. Release and sources JAR checks cover all four targets. The three
+ports were compiled and checked without starting their clients. Evidence is in
+`.minecraft-qa/release-0.1.3/`.
