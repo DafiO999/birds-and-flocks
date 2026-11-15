@@ -1,6 +1,6 @@
 # Loader and Minecraft ports
 
-All targets use mod ID `birdsandflocks`, version `0.1.1`, author
+All targets use mod ID `birdsandflocks`, version `0.1.2`, author
 **BuildWithoutReason**, the **MIT** license and the same approved icon.
 
 | Minecraft | Loader | Java | Build directory | Runtime dependencies |

@@ -1,28 +1,33 @@
 # CurseForge release materials
 
-- **Project:** Birds and flocks!
+- **Project:** [Birds and Flocks!](https://www.curseforge.com/minecraft/mc-mods/birds-and-flocks) (1784954)
 - **Author:** BuildWithoutReason
 - **License:** MIT
-- **Release:** 0.1.1
+- **Release:** 0.1.2 — Herons, Hoopoes and Puffins
 - **Game:** Minecraft 1.21.1 and 26.1.2
 - **Loaders:** Fabric and NeoForge, with a separate JAR for each target
 - **Java:** 21 for 1.21.1; 25 for 26.1.2
 - **Environment:** client and server; Fabric builds require Fabric API
 
-Use `summary.txt` as the project summary. It matches the one-sentence JAR
-description in `gradle.properties`. Paste `description.md` into the project page
-and `changelog.md` into the release notes. The upload JAR and SHA-256 checksum
-are prepared in `files/`; `release-manifest.json` records every target,
-dependency, artifact and checksum. Filenames include loader and Minecraft
-version. Use the named target files for new uploads. The archived
-`birdsandflocks-0.1.0-release/` remains the unchanged previous release.
+Use `summary.txt` and `description.md` for the project page. The release ZIP
+contains the 0.1.2 section of `changelog.md`, ready to paste for each file.
+Upload these four gameplay JARs individually as **Release** files and select
+the corresponding game version and loader:
 
-The `gallery/` folder contains three native in-game screenshots and captions.
-They show the six models, live same-species flock flight and live ground life.
-The model comparison is posed; the other two scenes use active bird AI in a
-disposable normal world. They were captured on NeoForge 1.21.1; the models and
-skins are shared by the ports. See `../docs/qa.md` for the capture command and
-`../ports/README.md` for port build instructions.
+| Minecraft | Loader | Upload JAR | Required mod relation |
+| --- | --- | --- | --- |
+| 1.21.1 | NeoForge | `birdsandflocks-neoforge-1.21.1-0.1.2.jar` | None |
+| 1.21.1 | Fabric | `birdsandflocks-fabric-1.21.1-0.1.2.jar` | Fabric API |
+| 26.1.2 | NeoForge | `birdsandflocks-neoforge-26.1.2-0.1.2.jar` | None |
+| 26.1.2 | Fabric | `birdsandflocks-fabric-26.1.2-0.1.2.jar` | Fabric API |
+
+The ZIP is for transferring the package. It contains separate `files/` and
+`sources/` folders; upload the gameplay JARs from `files/`. The manifest
+records targets, dependencies and checksums. Previous release ZIPs are kept.
+
+The gallery includes the three new species and the ten-swift flock against a
+clear sky. See `gallery/README.md` for captions and `../ports/README.md` for
+port build instructions.
 
 `birdsandflocks-512.png` is the approved icon resized to 512×512 for upload.
 The original 1024×1024 image remains at `src/main/resources/birdsandflocks.png`
@@ -35,6 +40,5 @@ ImageMagick installation:
 magick src/main/resources/birdsandflocks.png -filter Lanczos -resize 512x512 -strip -define png:color-type=2 curseforge/birdsandflocks-512.png
 ```
 
-The release JAR also remains available at `build/libs/birdsandflocks-0.1.1.jar`.
-Materials are prepared locally for upload; no project or file is published by
-the preparation process.
+The original NeoForge build also produces `build/libs/birdsandflocks-0.1.2.jar`.
+The release package is prepared locally. Nothing is published automatically.

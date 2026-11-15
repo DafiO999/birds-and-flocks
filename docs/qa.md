@@ -74,6 +74,12 @@ Not run: the flock, motion and ground/air lifecycle probes and the native port
 probes for the new species, so their flight, landing and pecking animation has
 not been observed in game. The paired Witchcraft build was not run either.
 
+For the 0.1.2 release, `verifyStandaloneJar` and `verifyPortJar` passed for
+all four targets, with separate sources JARs. The NeoForge 26.1.2 resource
+task now tracks the metadata values it expands, so version bumps refresh the
+TOML inside the JAR. No new game session was needed for the release packaging.
+Build logs: `.minecraft-qa/release-0.1.2/`.
+
 ## Optional Witchcraft integration: 0.1.1 (2026-11-05)
 
 The NeoForge 1.21.1 standalone client/integrated server passed the six-species

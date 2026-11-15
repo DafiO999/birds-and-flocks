@@ -3,8 +3,8 @@
 <img src="src/main/resources/birdsandflocks.png" width="192" alt="Grove Finch and Azure Swift flying against a sky background">
 
 Small, social birds that gather in flocks and fly high above the landscape.
-This standalone mod copies the bird feature from Witchcraft into its own
-namespace. It runs independently, and Witchcraft retains its original birds.
+Birds and flocks! runs independently and also supplies the birds used by
+Witchcraft.
 
 - **Grove Finch:** golden plumage; fast wingbeats and short coasts; forest and meadow flocks.
 - **Azure Swift:** blue/teal plumage; swept wings, a forked tail and long glides; open grasslands and hills.
@@ -25,7 +25,7 @@ namespace. It runs independently, and Witchcraft retains its original birds.
 | Metadata | Value |
 | --- | --- |
 | Mod ID | `birdsandflocks` |
-| Version | `0.1.1` |
+| Version | `0.1.2` |
 | Minecraft | `1.21.1` and `26.1.2` |
 | Loaders | Fabric and NeoForge; separate JARs |
 | Java | `21` for 1.21.1; `25` for 26.1.2 |
