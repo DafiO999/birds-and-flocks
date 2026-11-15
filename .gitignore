@@ -21,6 +21,7 @@ replay_pid*
 /curseforge/files/
 /curseforge/release-manifest.json
 /curseforge/*-release.zip
+/curseforge/*.mp4
 
 # Local IDE and machine configuration
 .idea/

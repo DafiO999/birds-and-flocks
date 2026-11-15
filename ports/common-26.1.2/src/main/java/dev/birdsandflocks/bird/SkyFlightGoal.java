@@ -49,7 +49,7 @@ final class SkyFlightGoal extends Goal {
         double cruise=Mth.clamp(height+Math.sin(angle*.75)*2,bird.kind().minFlightHeight,bird.kind().maxFlightHeight);
         double y=Mth.clamp(surface+cruise,level.getMinY()+2,(level.getMaxY()+1)-4);
         destination=new Vec3(destination.x,y,destination.z);
-        path=pathToward(bird,destination);
+        path=planPath(bird,destination);
         if(path==null) {
             // Let ordinary local flight search for an exit from shelter before trying the sky again.
             destination=null;retry=20;return false;
@@ -66,8 +66,9 @@ final class SkyFlightGoal extends Goal {
         int radius=Mth.ceil(bird.getAttributeValue(Attributes.FOLLOW_RANGE))+8;
         return bird.level().hasChunksAt(pos.offset(-radius,0,-radius),pos.offset(radius,0,radius));
     }
-    static Path pathToward(SmallBird bird,Vec3 destination) {
-        if(!canPlan(bird))return null;
+    static Path pathToward(SmallBird bird,Vec3 destination){return canPlan(bird)?planPath(bird,destination):null;}
+    /** For callers that have already passed {@link #canPlan} in this tick. */
+    static Path planPath(SmallBird bird,Vec3 destination) {
         var offset=destination.subtract(bird.position());
         double scale=Math.min(1,8/Math.max(1,offset.horizontalDistance()));
         // Gain height along the circuit instead of aiming nearly straight up at the final sky band.

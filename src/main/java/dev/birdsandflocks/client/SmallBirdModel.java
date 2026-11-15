@@ -12,8 +12,9 @@ import net.minecraft.util.Mth;
 public final class SmallBirdModel extends HierarchicalModel<SmallBird> {
     private final ModelPart root,bird,head,leftWing,rightWing,leftTip,rightTip,tail,leftLeg,rightLeg;
     private final BirdKind kind;
+    private final ModelPart[] parts;
     public SmallBirdModel(ModelPart root,BirdKind kind) {
-        this.root=root;this.kind=kind;bird=root.getChild("bird");head=bird.getChild("head");
+        this.root=root;this.kind=kind;parts=root.getAllParts().toArray(ModelPart[]::new);bird=root.getChild("bird");head=bird.getChild("head");
         leftWing=bird.getChild("left_wing");rightWing=bird.getChild("right_wing");tail=bird.getChild("tail");
         leftTip=leftWing.getChild("wingtip");rightTip=rightWing.getChild("wingtip");
         leftLeg=bird.getChild("left_leg");rightLeg=bird.getChild("right_leg");
@@ -157,7 +158,7 @@ public final class SmallBirdModel extends HierarchicalModel<SmallBird> {
     }
     @Override public ModelPart root(){return root;}
     @Override public void setupAnim(SmallBird entity,float limbSwing,float limbSwingAmount,float age,float yaw,float pitch) {
-        root.getAllParts().forEach(ModelPart::resetPose);
+        for(var part:parts)part.resetPose();
         boolean flying=entity.isFlying();
         head.yRot=Mth.clamp(yaw,kind==BirdKind.DUSK_OWL?-65:-40,kind==BirdKind.DUSK_OWL?65:40)*Mth.DEG_TO_RAD;
         head.xRot=Mth.clamp(pitch,-25,25)*Mth.DEG_TO_RAD;
@@ -194,7 +195,7 @@ public final class SmallBirdModel extends HierarchicalModel<SmallBird> {
             float peck=entity.groundPeck(Mth.clamp(age-entity.tickCount,0,1));
             head.xRot+=peck*1.05f;head.y+=peck*.65f;bird.xRot=peck*.08f;
             leftWing.zRot=-.08f;rightWing.zRot=.08f;tail.xRot=.10f+.025f*Mth.sin(age*.12f);
-            leftLeg.xRot=Mth.cos(limbSwing*1.4f)*limbSwingAmount*.8f;rightLeg.xRot=Mth.cos(limbSwing*1.4f+Mth.PI)*limbSwingAmount*.8f;
+            leftLeg.xRot=Mth.cos(limbSwing*1.75f)*limbSwingAmount*.8f;rightLeg.xRot=Mth.cos(limbSwing*1.75f+Mth.PI)*limbSwingAmount*.8f;
         }
     }
     private static float smooth(float t){return t*t*(3-2*t);}

@@ -36,7 +36,7 @@ final class FlockFollowGoal extends Goal {
         double y=Mth.clamp(Math.max(surface+bird.kind().minFlightHeight,target.y+(slot>>>5&3)-1),level.getMinY()+2,(level.getMaxY()+1)-4);
         target=new Vec3(target.x,y,target.z);
         if(bird.position().distanceToSqr(target)<2.25){bird.getNavigation().stop();failures=0;return;}
-        var path=SkyFlightGoal.pathToward(bird,target);
+        var path=SkyFlightGoal.planPath(bird,target);
         if(path==null){failures++;return;}
         failures=0;bird.getNavigation().moveTo(path,bird.distanceToSqr(leader)>100?1.2:1.05);
     }

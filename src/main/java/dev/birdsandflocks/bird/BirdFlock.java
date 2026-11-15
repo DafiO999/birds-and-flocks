@@ -17,7 +17,10 @@ final class BirdFlock {
     static boolean social(SmallBird bird){return bird.isAlive() && !bird.isRemoved() && !bird.isNoAi() && !bird.isLeashed() && !bird.isPassenger();}
     private boolean nearby(SmallBird other) {
         return other!=null && other.level()==bird.level() && other.kind()==bird.kind() && social(other)
-            && other.position().subtract(bird.position()).horizontalDistanceSqr()<=64*64 && Math.abs(other.getY()-bird.getY())<=112;
+            && horizontalDistanceSqr(other)<=64*64 && Math.abs(other.getY()-bird.getY())<=112;
+    }
+    private double horizontalDistanceSqr(SmallBird other) {
+        double dx=other.getX()-bird.getX(),dz=other.getZ()-bird.getZ();return dx*dx+dz*dz;
     }
     SmallBird leader(){return nearby(leader)?leader:bird;}
     void join(SmallBird leader){this.leader=leader;scan=20;}
@@ -26,15 +29,19 @@ final class BirdFlock {
         if(--scan>0 && nearby(leader))return;
         scan=20;
         neighbors=bird.level().getEntitiesOfClass(SmallBird.class,bird.getBoundingBox().inflate(48,96,48),other ->
-            other.kind()==bird.kind() && social(other) && other.position().subtract(bird.position()).horizontalDistanceSqr()<=48*48);
-        leader=neighbors.stream().min(Comparator.comparing(SmallBird::getUUID)).orElse(bird);
+            other.kind()==bird.kind() && social(other) && horizontalDistanceSqr(other)<=48*48);
+        SmallBird lowest=bird;boolean found=false;
+        for(var other:neighbors)if(!found || other.getUUID().compareTo(lowest.getUUID())<0){lowest=other;found=true;}
+        leader=lowest;
     }
     Vec3 separation() {
-        var push=Vec3.ZERO;
+        double x=0,y=0,z=0;
         for(var other:neighbors)if(other!=bird && nearby(other)) {
-            var delta=bird.position().subtract(other.position());double distance=delta.length();
-            if(distance>.01 && distance<2.5)push=push.add(delta.scale((2.5-distance)/(distance*2.5)));
+            double dx=bird.getX()-other.getX(),dy=bird.getY()-other.getY(),dz=bird.getZ()-other.getZ();
+            double distance=Math.sqrt(dx*dx+dy*dy+dz*dz);
+            if(distance>.01 && distance<2.5){double scale=(2.5-distance)/(distance*2.5);x+=dx*scale;y+=dy*scale;z+=dz*scale;}
         }
+        var push=new Vec3(x,y,z);
         return push.lengthSqr()>4?push.normalize().scale(2):push;
     }
     static final class SpawnData implements SpawnGroupData {

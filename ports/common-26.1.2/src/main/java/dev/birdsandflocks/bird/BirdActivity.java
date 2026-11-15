@@ -29,8 +29,11 @@ final class BirdActivity {
         bird.setPecking(false);bird.useGroundMovement(false);
     }
     private boolean disturbed() {
-        return bird.hurtTime>0 || !bird.level().getEntitiesOfClass(Player.class,bird.getBoundingBox().inflate(3),p ->
-            !p.isCreative() && !p.isSpectator() && !p.isShiftKeyDown() && p.distanceToSqr(bird)<9).isEmpty();
+        if(bird.hurtTime>0)return true;
+        // Same result as a 3-block box query: any player within 3 blocks overlaps that box.
+        for(Player p:bird.level().players())
+            if(!p.isCreative() && !p.isSpectator() && !p.isShiftKeyDown() && p.distanceToSqr(bird)<9)return true;
+        return false;
     }
     void tick() {
         if(!BirdFlock.social(bird)){bird.setPecking(false);return;}

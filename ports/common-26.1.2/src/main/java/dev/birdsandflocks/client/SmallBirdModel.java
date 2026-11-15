@@ -158,7 +158,6 @@ public final class SmallBirdModel extends EntityModel<SmallBirdRenderState> {
     @Override public void setupAnim(SmallBirdRenderState state) {
         super.setupAnim(state);
         float limbSwing=state.walkAnimationPos,limbSwingAmount=state.walkAnimationSpeed,age=state.ageInTicks,yaw=state.yRot,pitch=state.xRot;
-        root.getAllParts().forEach(ModelPart::resetPose);
         boolean flying=state.flying;
         head.yRot=Mth.clamp(yaw,kind==BirdKind.DUSK_OWL?-65:-40,kind==BirdKind.DUSK_OWL?65:40)*Mth.DEG_TO_RAD;
         head.xRot=Mth.clamp(pitch,-25,25)*Mth.DEG_TO_RAD;
@@ -195,7 +194,7 @@ public final class SmallBirdModel extends EntityModel<SmallBirdRenderState> {
             float peck=state.peck;
             head.xRot+=peck*1.05f;head.y+=peck*.65f;bird.xRot=peck*.08f;
             leftWing.zRot=-.08f;rightWing.zRot=.08f;tail.xRot=.10f+.025f*Mth.sin(age*.12f);
-            leftLeg.xRot=Mth.cos(limbSwing*1.4f)*limbSwingAmount*.8f;rightLeg.xRot=Mth.cos(limbSwing*1.4f+Mth.PI)*limbSwingAmount*.8f;
+            leftLeg.xRot=Mth.cos(limbSwing*1.75f)*limbSwingAmount*.8f;rightLeg.xRot=Mth.cos(limbSwing*1.75f+Mth.PI)*limbSwingAmount*.8f;
         }
     }
     private static float smooth(float t){return t*t*(3-2*t);}
