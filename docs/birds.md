@@ -2,10 +2,10 @@
 
 Copied from the current Witchcraft bird implementation on 2026-11-05. This is
 now the sole owner of the bird mobs: Witchcraft requires this separate mod
-and adds feathers without retaining duplicate mobs. Version 0.1.3 supports
-Minecraft 1.21.1 and 26.1.2 on Fabric and NeoForge.
-Minecraft 1.21.1 uses Java 21; 26.1.2 uses Java 25. The original root build
-remains NeoForge 1.21.1. See `ports/README.md` for the version-specific layout.
+and adds feathers without retaining duplicate mobs. Version 0.1.4 supports
+Minecraft 1.21.1 through 1.21.11 and 26.1, 26.1.1, 26.1.2, 26.2 and 26.3 on
+Fabric and NeoForge through four release JARs. The 1.21.x builds use Java 21
+and 26.x uses Java 25. See `ports/README.md` for the version-specific layout.
 For this standalone release, the user selected author BuildWithoutReason and
 the MIT license on 2026-11-05. Witchcraft's metadata and license are separate.
 
@@ -29,13 +29,12 @@ item, model and resource IDs use `birdsandflocks`.
 | Sable Raven | 0.46 × 0.68 | 48–72 blocks | Forests, taigas, hills | 8 |
 | Marsh Heron | 0.46 × 0.88 | 24–40 blocks | Swamps, mangrove swamps | 8 |
 | Dune Hoopoe | 0.38 × 0.60 | 28–44 blocks | Deserts, badlands | 8 |
-| Frost Puffin | 0.40 × 0.58 | 36–56 blocks | Snowy plains, ice spikes, snowy beaches, frozen oceans | 8 |
+| Frost Puffin | 0.40 × 0.58 | 36–56 blocks | Snowy plains, icy terrain, snowy beaches, frozen waterways | 8 |
 
 The table describes standalone habitats. With Witchcraft installed, finches
 spawn **only** in `witchcraft:gilded_grove`, swifts **only** in
 `witchcraft:sorblands`, and owls do not spawn naturally. Eggs and commands remain
-available; the other six species keep their habitats. The heron, hoopoe and
-puffin habitats are exclusive to them and unaffected by the integration.
+available, and the other six species use their standalone habitat rules.
 Witchcraft's feather set was written for the original six species; it derives
 one feather per `BirdKind`, so it needs matching assets for the three new kinds
 (a change in the Witchcraft repository, not here). Conditional NeoForge
@@ -46,14 +45,23 @@ NeoForge 1.21.1, where Witchcraft is available.
 
 ## Social flight
 
-Natural packs request 4–6 birds through ordinary creature spawning and population
-caps. Bird-specific placement accepts exposed dirt-family blocks (including
-grass and podzol), leaves, moss, snow blocks and layers, mud, sand, terracotta
-and ice, with light, fluid and collision checks. The last five supports were
-added for the swamp, desert/badlands and frozen-coast habitats. The canopy-aware heightmap chooses the top surface instead of ignoring
-leaves. Covered spaces and unsupported air are rejected. The data-pack tag
-`birdsandflocks:bird_spawnable_on` controls valid supports. Spawn-group data shares
-a leader immediately. Each egg creates its first bird plus safe nearby
+Natural packs request 4–6 birds through Minecraft's creature spawn lists.
+Habitat tags include eligible vanilla biomes and optional shared `c:` tags,
+such as `c:is_plains` and `c:is_swamp`. A datapack can extend
+`birdsandflocks:spawns_<species>` for biomes without matching tags.
+
+Every 400 ticks, a player without birds nearby can get an extra surface spawn
+attempt in a ticking chunk. It uses the live spawn lists and ordinary spawn
+checks, respects the mob-spawning gamerule, and lets only birds through this
+attempt. It can spawn a flock when the shared creature cap is full and works
+in already-generated chunks.
+
+Bird-specific placement accepts exposed dirt-family blocks (including grass and
+podzol), leaves, moss, snow blocks and layers, mud, sand, terracotta and ice,
+with light, fluid and collision checks. The canopy-aware heightmap finds the
+top surface, including leaves. The `birdsandflocks:bird_spawnable_on` tag
+controls valid supports and includes the shared `c:sands` tag. Spawn-group data
+shares a leader immediately. Each egg creates its first bird plus safe nearby
 companions on the first server tick, totaling 4–6 when space permits. Companion
 spawning is bounded and does not recurse. Commands create one bird.
 

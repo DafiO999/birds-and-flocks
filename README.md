@@ -18,6 +18,7 @@ Witchcraft.
 - Same-species birds share a course, keep space, reunite after separation and replace missing leaders.
 - Flocks sometimes land together to walk, rest and peck, then return to the sky; disturbances trigger a shared takeoff.
 - Natural spawning requests **4–6 birds** per group. Each spawn egg also creates a flock where there is room.
+- Birds use shared biome tags to find matching modded habitats. Suitable areas can gain flocks in existing worlds when other animals fill the passive-mob cap.
 - Habitat flocks can appear on exposed ground, podzol, moss, mud, sand, terracotta, snow, ice and treetop canopies.
 - Birds climb along rising arcs, glide with raised wings, bank into turns and tuck their feet.
 - Nine flock spawn eggs are available in the Creative tab. Birds have no passive item drops or feather items.
@@ -25,17 +26,21 @@ Witchcraft.
 | Metadata | Value |
 | --- | --- |
 | Mod ID | `birdsandflocks` |
-| Version | `0.1.3` |
-| Minecraft | `1.21.1` and `26.1.2` |
-| Loaders | Fabric and NeoForge; separate JARs |
-| Java | `21` for 1.21.1; `25` for 26.1.2 |
+| Version | `0.1.4` |
+| Minecraft | 1.21.1–1.21.11 and stable 26.1–26.3 |
+| Loaders | Fabric and NeoForge, with one JAR per loader and Minecraft family |
+| Java | 21 for 1.21.x, 25 for 26.x |
 | Author | BuildWithoutReason |
 | License | [MIT](LICENSE) |
 
-Install the JAR for your Minecraft version and loader on both client and server.
+Install the JAR for your Minecraft family and loader on both client and server.
 Fabric builds also require Fabric API for that Minecraft version. NeoForge
 builds require no additional library mods. Witchcraft, ParticleFXLib
 and TerraBlender are not dependencies.
+
+Modpacks can add a biome to `birdsandflocks:spawns_<species>` or a ground
+block to `birdsandflocks:bird_spawnable_on` with a datapack. The habitat tags
+automatically include matching shared `c:` biome tags where those are available.
 
 **Optional Witchcraft integration (0.1.1):** When Witchcraft is present, Azure
 Swifts spawn only in Sorblands, Grove Finches only in the Gilded Grove (gildwood),

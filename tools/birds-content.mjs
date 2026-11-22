@@ -128,27 +128,30 @@ for(const s of species) {
   lang[`item.birdsandflocks.${s.id}_spawn_egg`]=`${s.name} Spawn Egg`;
 }
 const habitats={
-  verdant_parakeet:{weight:10,biomes:['#minecraft:is_jungle','minecraft:bamboo_jungle','minecraft:forest']},
-  cloud_dove:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','minecraft:flower_forest','minecraft:cherry_grove']},
-  sable_raven:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','#minecraft:is_hill']},
-  grove_finch:{weight:12,biomes:['#minecraft:is_forest','minecraft:flower_forest','minecraft:meadow']},
-  azure_swift:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','#minecraft:is_savanna','#minecraft:is_hill']},
-  dusk_owl:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','minecraft:grove']},
-  marsh_heron:{weight:8,biomes:['minecraft:swamp','minecraft:mangrove_swamp']},
-  dune_hoopoe:{weight:8,biomes:['minecraft:desert','#minecraft:is_badlands']},
-  frost_puffin:{weight:8,biomes:['minecraft:snowy_plains','minecraft:ice_spikes','minecraft:snowy_beach','minecraft:frozen_ocean']},
+  verdant_parakeet:{weight:10,biomes:['#minecraft:is_jungle','minecraft:bamboo_jungle','minecraft:forest'],common:['is_jungle']},
+  cloud_dove:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','minecraft:flower_forest','minecraft:cherry_grove'],common:['is_plains','is_floral']},
+  sable_raven:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','#minecraft:is_hill'],common:['is_forest','is_taiga','is_hill']},
+  grove_finch:{weight:12,biomes:['#minecraft:is_forest','minecraft:flower_forest','minecraft:meadow'],common:['is_forest','is_flower_forest']},
+  azure_swift:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','#minecraft:is_savanna','#minecraft:is_hill'],common:['is_plains','is_savanna','is_hill']},
+  dusk_owl:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','minecraft:grove'],common:['is_forest','is_taiga']},
+  marsh_heron:{weight:8,biomes:['minecraft:swamp','minecraft:mangrove_swamp'],common:['is_swamp']},
+  dune_hoopoe:{weight:8,biomes:['minecraft:desert','#minecraft:is_badlands'],common:['is_desert','is_badlands']},
+  frost_puffin:{weight:8,biomes:['minecraft:snowy_plains','minecraft:ice_spikes','minecraft:snowy_beach','minecraft:frozen_ocean'],common:['is_snowy_plains','is_icy','is_aquatic_icy']},
 };
+const commonTag=id => ({id:`#c:${id}`,required:false});
 write('data/birdsandflocks/tags/block/bird_spawnable_on.json',{
   replace:false,values:['#minecraft:dirt','#minecraft:leaves','minecraft:moss_block','minecraft:snow_block',
     // Wetland, desert/badlands and frozen-coast supports for the heron, hoopoe and puffin.
-    'minecraft:mud','#minecraft:sand','#minecraft:terracotta','minecraft:snow','#minecraft:ice'],
+    'minecraft:mud','#minecraft:sand','#minecraft:terracotta','minecraft:snow','#minecraft:ice',commonTag('sands')],
 });
 // Integration is activated by mod presence, without linking to Witchcraft classes.
 const witchcraft={grove_finch:'gilded_grove',azure_swift:'sorblands',dusk_owl:null};
 const loaded={type:'neoforge:mod_loaded',modid:'witchcraft'};
 for(const [id,habitat] of Object.entries(habitats)) {
   const integrated=Object.hasOwn(witchcraft,id);
-  write(`data/birdsandflocks/tags/worldgen/biome/spawns_${id}.json`,{replace:false,values:habitat.biomes});
+  write(`data/birdsandflocks/tags/worldgen/biome/spawns_${id}.json`,{
+    replace:false,values:[...habitat.biomes,...habitat.common.map(commonTag)],
+  });
   const modifier={type:'neoforge:add_spawns',biomes:`#birdsandflocks:spawns_${id}`,
     spawners:{type:`birdsandflocks:${id}`,weight:habitat.weight,minCount:4,maxCount:6}};
   if(integrated)modifier['neoforge:conditions']=[{type:'neoforge:not',value:loaded}];

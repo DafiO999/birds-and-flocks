@@ -4,6 +4,18 @@
     "minecraft:snowy_plains",
     "minecraft:ice_spikes",
     "minecraft:snowy_beach",
-    "minecraft:frozen_ocean"
+    "minecraft:frozen_ocean",
+    {
+      "id": "#c:is_snowy_plains",
+      "required": false
+    },
+    {
+      "id": "#c:is_icy",
+      "required": false
+    },
+    {
+      "id": "#c:is_aquatic_icy",
+      "required": false
+    }
   ]
 }

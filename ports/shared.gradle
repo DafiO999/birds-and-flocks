@@ -33,6 +33,7 @@ def portResources = tasks.register('preparePortResources', Sync) {
     }
 }
 sourceSets.main.resources.srcDir portResources
+sourceSets.main.java.srcDir '../../src/shared/java'
 if (modern) sourceSets.main.resources.srcDir '../common-26.1.2/src/main/resources'
 
 def releaseArchive = tasks.named(fabric && !modern ? 'remapJar' : 'jar')

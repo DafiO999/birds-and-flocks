@@ -3,6 +3,14 @@
   "values": [
     "#minecraft:is_forest",
     "minecraft:flower_forest",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    {
+      "id": "#c:is_forest",
+      "required": false
+    },
+    {
+      "id": "#c:is_flower_forest",
+      "required": false
+    }
   ]
 }

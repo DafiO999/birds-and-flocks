@@ -6,6 +6,8 @@ import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
@@ -17,7 +19,9 @@ import net.minecraft.world.phys.AABB;
 
 /** Focused native generation/placement checks for each species' configured habitat and surfaces. */
 final class BirdBiomeSpawnQa {
+    static final ResourceKey<Biome> ARID_FLATS=ResourceKey.create(Registries.BIOME,ResourceLocation.fromNamespaceAndPath("birds_spawn_qa","arid_flats"));
     private static boolean started,finished;
+    private static long liveTestStart=-1;
     private static volatile boolean done;
     private static volatile String failure;
     private static final AABB AREA=new AABB(-48,100,-48,48,250,48);
@@ -54,13 +58,54 @@ final class BirdBiomeSpawnQa {
                     for(var excluded:List.of(Biomes.MUSHROOM_FIELDS,Biomes.OCEAN,Biomes.NETHER_WASTES,Biomes.THE_END))
                         require(registry.getHolderOrThrow(excluded).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
                             .noneMatch(s -> Birds.ALL.stream().anyMatch(b -> b.type().get()==s.type)),"No bird packs in excluded biome "+excluded.location());
-                    checkInvalidPositions(level);done=true;
+                    checkInvalidPositions(level);
+                    var aridFlats=registry.getHolderOrThrow(ARID_FLATS).value();
+                    var spawns=aridFlats.getMobSettings().getMobs(MobCategory.CREATURE).unwrap();
+                    require(spawns.size()==1 && spawns.getFirst().type==Birds.HOOPOE.type().get(),"Shared desert tag must add hoopoes to the modded biome");
+                    level.setBlock(new BlockPos(0,159,0),Blocks.WHITE_CONCRETE_POWDER.defaultBlockState(),2);
+                    level.setBlock(new BlockPos(0,160,0),Blocks.AIR.defaultBlockState(),2);
+                    require(SpawnPlacements.checkSpawnRules(Birds.HOOPOE.type().get(),level,MobSpawnType.NATURAL,new BlockPos(0,160,0),level.random),
+                        "Shared sand tag must allow the modded surface");
+                    startLiveTest(level);
                 }catch(Throwable error){failure=error.toString();done=true;}
+            });
+        }
+        if(started && !done && mc.getSingleplayerServer()!=null) {
+            mc.getSingleplayerServer().execute(() -> {
+                if(done || liveTestStart<0)return;
+                try {checkLiveTest(mc.getSingleplayerServer().overworld());}
+                catch(Throwable error){failure=error.toString();done=true;}
             });
         }
         if(!done || finished)return;finished=true;
         require(failure==null,failure);
         LogUtils.getLogger().info("BIRD BIOME SPAWN QA PASS: all nine habitats, native 4–6 packs, shared leaders, canopy/forest-floor placement, exclusions and unsafe-space rejection");mc.stop();
+    }
+
+    private static void startLiveTest(ServerLevel level) {
+        var player=level.players().getFirst();
+        for(int i=0;i<32;i++) {
+            var cow=EntityType.COW.create(level);
+            cow.moveTo(player.getX()+i%8,player.getY(),player.getZ()+i/8,0,0);
+            level.addFreshEntity(cow);
+        }
+        liveTestStart=level.getGameTime();
+        level.tickRateManager().setTickRate(80);
+        level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(true,level.getServer());
+    }
+
+    private static void checkLiveTest(ServerLevel level) {
+        var pack=level.getEntitiesOfClass(SmallBird.class,level.players().getFirst().getBoundingBox().inflate(112,160,112));
+        if(pack.isEmpty()) {
+            require(level.getGameTime()-liveTestStart<3200,"No live flock appeared in the modded biome with the creature cap full");
+            return;
+        }
+        var spawnState=level.getChunkSource().getLastSpawnState();
+        int cap=MobCategory.CREATURE.getMaxInstancesPerChunk()*spawnState.getSpawnableChunkCount()/(17*17);
+        require(spawnState.getMobCategoryCounts().getInt(MobCategory.CREATURE)-pack.size()>=cap,"Other animals must fill the creature cap");
+        require(pack.size()<=6 && pack.stream().allMatch(bird -> bird.kind()==BirdKind.DUNE_HOOPOE),"Live spawn must use the modded habitat and flock size");
+        LogUtils.getLogger().info("BIRD BIOME SPAWN QA PASS: shared desert and sand tags; {} live hoopoes with the creature cap full",pack.size());
+        done=true;
     }
     private static void checkInvalidPositions(ServerLevel level) {
         var pos=new BlockPos(0,160,0);var type=Birds.FINCH.type().get();

@@ -1,0 +1,24 @@
+import groovy.json.JsonSlurper
+
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'birdsandflocks-universal'
+def available = new JsonSlurper().parse(file('versions.json')).keySet()
+def games = providers.gradleProperty('targets').map { it.tokenize(',') }.getOrElse(available.toList())
+def loaders = providers.gradleProperty('loaders').map { it.tokenize(',') }.getOrElse(['fabric', 'neoforge'])
+for (String loader : loaders) {
+    if (!(loader in ['fabric', 'neoforge'])) throw new GradleException("Unknown loader ${loader}")
+    for (String game : games) {
+        if (!available.contains(game)) throw new GradleException("Unknown Minecraft release ${game}")
+        include ":${loader}:${game}"
+        project(":${loader}").projectDir = file("build/projects/${loader}")
+        project(":${loader}:${game}").projectDir = file("build/projects/${loader}/${game}")
+        project(":${loader}:${game}").projectDir.mkdirs()
+    }
+}

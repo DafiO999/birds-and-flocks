@@ -1,7 +1,35 @@
 # Loader and Minecraft ports
 
-All targets use mod ID `birdsandflocks`, version `0.1.3`, author
+All targets use mod ID `birdsandflocks`, version `0.1.4`, author
 **BuildWithoutReason**, the **MIT** license and the same approved icon.
+
+## Multi-version release build
+
+`ports/universal` compiles each listed game and loader against its pinned API.
+The packaging task places the compiled implementations in distinct packages.
+Each JAR selects its implementation at startup, and Fabric selects the spawn
+placement mixin for that version. NeoForge 1.21.1 keeps the public bird class
+names used by Witchcraft. Every implementation keeps the `birdsandflocks`
+registry IDs and save keys. The `versions.json` file in this build lists the
+toolchain and loader pins for the 16 Minecraft versions.
+
+Build using the project QA wrapper, then package from the isolated mirror:
+
+```powershell
+pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('releaseBundles','--project-dir','ports/universal')
+```
+
+```sh
+python3 tools/package-curseforge.py --build-root /path/to/isolated/qa/mirror
+```
+
+The universal build uses its own Gradle 9.9.1 wrapper and Loom 1.19.4. Outputs
+are under `ports/universal/build/release/` inside the mirror. The packager
+checks every compiled implementation and the JAR's loader metadata before
+copying the four files into the upload folder. `-Ptargets=1.21.11,26.3` and
+`-Ploaders=fabric` can limit an individual port build while iterating.
+
+## Standalone development builds
 
 | Minecraft | Loader | Java | Build directory | Runtime dependencies |
 | --- | --- | --- | --- | --- |

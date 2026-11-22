@@ -6,6 +6,7 @@ bin/
 *.class
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+!/ports/universal/gradle/wrapper/gradle-wrapper.jar
 
 # Minecraft development runs, worlds, logs and isolated QA state
 run/

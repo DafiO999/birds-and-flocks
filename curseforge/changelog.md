@@ -1,9 +1,14 @@
+# 0.1.4 — Modded biome spawning
+
+- Birds can now spawn naturally in matching modded biomes through shared habitat tags.
+- Flocks can appear in existing worlds even when other animals fill the passive-mob cap.
+
 # 0.1.3 — Flock and animation polish
 
 - Reduced the work birds do to choose flock leaders, keep their spacing, and plan flight paths.
 - Simplified nearby player checks for grounded birds that are ready to take flight.
 - Reduced repeated work in bird model animation and made walking steps quicker.
-- Available for Minecraft 1.21.1 and 26.1.2 on Fabric and NeoForge. Fabric builds require Fabric API.
+- Four multi-version JARs cover Minecraft 1.21.1–1.21.11 and 26.1–26.3 on Fabric and NeoForge. Fabric builds require Fabric API.
 
 # 0.1.2 — Herons, Hoopoes and Puffins
 

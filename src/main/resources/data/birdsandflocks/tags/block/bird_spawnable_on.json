@@ -9,6 +9,10 @@
     "#minecraft:sand",
     "#minecraft:terracotta",
     "minecraft:snow",
-    "#minecraft:ice"
+    "#minecraft:ice",
+    {
+      "id": "#c:sands",
+      "required": false
+    }
   ]
 }

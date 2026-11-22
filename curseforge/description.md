@@ -29,10 +29,11 @@ Witchcraft handles feather items and shedding separately. Birds and flocks!
 alone has no feather items. Witchcraft currently runs on Minecraft 1.21.1 with
 NeoForge.
 
-**Minecraft 1.21.1 and 26.1.2 · Fabric and NeoForge**  
-Choose the file matching your Minecraft version and loader, and install it on
+**Minecraft 1.21.1–1.21.11 and 26.1–26.3 · Fabric and NeoForge**
+
+Choose the file matching your Minecraft family and loader, and install it on
 both the client and server. Fabric builds require **Fabric API**. NeoForge
-builds need no additional library mods. Use **Java 21** for 1.21.1 or **Java 25**
-for 26.1.2.
+builds need no additional library mods. Use **Java 21** for 1.21.x or **Java 25**
+for 26.x.
 
 **Author:** BuildWithoutReason · **License:** MIT

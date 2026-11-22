@@ -1,0 +1,155 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'base'
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.4' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.4' apply false
+    id 'net.neoforged.moddev' version '2.0.148' apply false
+}
+
+def repository = file('../..')
+def versions = new JsonSlurper().parse(file('versions.json'))
+def mod = new Properties()
+new File(repository, 'gradle.properties').withInputStream { mod.load(it) }
+def targets = subprojects.findAll { it.parent != rootProject }
+
+configure(targets) { Project target ->
+    def game = target.name
+    def loader = target.parent.name
+    def pins = versions[game]
+    def fabric = loader == 'fabric'
+    def modern = game.startsWith('26.')
+    def bundleQa = providers.gradleProperty('bundleQa').orNull
+    apply plugin: fabric ? (modern ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap') : 'net.neoforged.moddev'
+
+    version = mod.mod_version
+    group = mod.mod_group_id
+    base.archivesName = "birdsandflocks-${loader}-${game}"
+    java { toolchain.languageVersion = JavaLanguageVersion.of(pins.java_version as int) }
+    repositories {
+        if (fabric) maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+    }
+
+    def script = rootProject.file('prepare_sources.py')
+    def generated = layout.buildDirectory.dir('generated/variant')
+    def sources = tasks.register('prepareVariant', Exec) {
+        inputs.files script
+        inputs.dir(new File(repository, 'src/main'))
+        inputs.dir(new File(repository, 'src/shared/java'))
+        for (def port : ['common-26.1.2', 'fabric-1.21.1', 'fabric-26.1.2', 'neoforge-26.1.2']) {
+            inputs.dir(new File(repository, "ports/${port}/src/main"))
+        }
+        inputs.properties game: game, loader: loader
+        outputs.dir generated
+        commandLine 'python3', script, repository, game, loader, generated.get().asFile
+    }
+    if (!bundleQa) {
+        sourceSets.main.java.srcDir files(generated.map { it.dir('java') }).builtBy(sources)
+        sourceSets.main.resources.srcDir files(generated.map { it.dir('resources') }).builtBy(sources)
+    }
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    tasks.named('jar') { from new File(repository, 'LICENSE') }
+    tasks.named('processResources') {
+        def values = [version: version, mod_version: version, minecraft: game, mod_id: mod.mod_id,
+            mod_name: mod.mod_name, mod_license: mod.mod_license, mod_author: mod.mod_author,
+            mod_description: mod.mod_description, minecraft_version_range: "[${game}]",
+            loader_version_range: modern ? '[10,)' : '[4,)', neo_version: pins.neoforge_version]
+        inputs.properties values
+        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand values }
+    }
+
+    if (fabric) {
+        dependencies {
+            minecraft "com.mojang:minecraft:${game}"
+            if (modern) {
+                implementation 'net.fabricmc:fabric-loader:0.20.1'
+                implementation "net.fabricmc.fabric-api:fabric-api:${pins.fabric_api_version}"
+            } else {
+                mappings loom.officialMojangMappings()
+                modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+                modImplementation "net.fabricmc.fabric-api:fabric-api:${pins.fabric_api_version}"
+            }
+        }
+        loom.runs.client { client(); runDir bundleQa ? 'run-bundle' : 'run' }
+    } else {
+        neoForge {
+            version = pins.neoforge_version
+            if (!bundleQa) mods { birdsandflocks { sourceSet sourceSets.main } }
+            runs { client { client(); gameDirectory = file(bundleQa ? 'run-bundle' : 'run') } }
+        }
+    }
+    if (bundleQa) {
+        def stageBundle = tasks.register('stageBundle', Sync) {
+            from rootProject.file(bundleQa)
+            into 'run-bundle/mods'
+        }
+        stageBundle.configure {
+            doLast {
+                def optionsFile = file('run-bundle/options.txt')
+                if (!optionsFile.exists()) {
+                    optionsFile.text = 'overrideWidth:1280\noverrideHeight:720\nfullscreen:true\nmaxFps:30\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\nrawMouseInput:false\npauseOnLostFocus:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\n'
+                }
+            }
+        }
+        tasks.named('runClient') { dependsOn stageBundle }
+        def world = providers.gradleProperty('bundleWorld').orNull
+        if (world) {
+            def stageWorld = tasks.register('stageBundleWorld', Sync) {
+                from rootProject.file(world)
+                exclude 'session.lock'
+                into 'run-bundle/saves/BundleQA'
+            }
+            tasks.named('runClient') { dependsOn stageWorld }
+            if (fabric) loom.runs.client { programArgs '--quickPlaySingleplayer', 'BundleQA' }
+            else neoForge.runs.client { programArguments.addAll('--quickPlaySingleplayer', 'BundleQA') }
+        }
+    }
+}
+
+def releaseBundles = tasks.register('releaseBundles') {
+    group = 'build'
+    description = 'Builds the Fabric and NeoForge JARs for Minecraft 1.21.x and 26.x.'
+    doFirst {
+        if (targets.size() != 2 * versions.size()) {
+            throw new GradleException('Build all versions and loaders when preparing a release')
+        }
+    }
+}
+
+targets.groupBy { project -> [project.parent.name, project.name.startsWith('26.') ? '26.x' : '1.21.x'] }.each { slot, builds ->
+    def (loader, family) = slot
+    def games = versions.keySet().findAll { it.startsWith(family == '26.x' ? '26.' : '1.21.') }
+    if (builds.collect { it.name }.toSet() != games.toSet()) return
+
+    def oldest = builds.find { it.name == games.first() }
+    def fabric = loader == 'fabric'
+    def bundleClass = fabric ? 'FabricBundle.java' : 'NeoForgeBundle.java'
+    def suffix = loader.capitalize() + (family == '26.x' ? '26' : '121')
+    def bootstrap = tasks.register("bootstrap${suffix}", JavaCompile) {
+        source = fileTree('bootstrap') { include '**/Variant.java', "**/${bundleClass}" }
+        classpath = oldest.sourceSets.main.compileClasspath
+        javaCompiler = oldest.tasks.named('compileJava', JavaCompile).flatMap { it.javaCompiler }
+        destinationDirectory = layout.buildDirectory.dir("bootstrap/${loader}/${family}")
+        sourceCompatibility = '21'
+        targetCompatibility = '21'
+        options.release = 21
+        options.compilerArgs.add('-proc:none')
+    }
+    def bundle = tasks.register("bundle${suffix}", FamilyJar) {
+        it.loader.set(loader)
+        it.family.set(family)
+        it.bootstrap.set(bootstrap.flatMap { it.destinationDirectory })
+        archive.set(layout.buildDirectory.file("release/birdsandflocks-${loader}-${family}-${mod.mod_version}.jar"))
+        games.each { game ->
+            def project = builds.find { it.name == game }
+            def jar = project.tasks.named(fabric && family == '1.21.x' ? 'remapJar' : 'jar')
+            dependsOn jar
+            def path = jar.flatMap { it.archiveFile }
+            variants.from path
+            archiveNames.put(game, path.map { it.asFile.name })
+            neoForgeRanges.put(game, versions[game].neoforge_range)
+        }
+    }
+    releaseBundles.configure { dependsOn bundle }
+}

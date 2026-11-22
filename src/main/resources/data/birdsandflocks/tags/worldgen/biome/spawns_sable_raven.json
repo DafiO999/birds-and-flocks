@@ -3,6 +3,18 @@
   "values": [
     "#minecraft:is_forest",
     "#minecraft:is_taiga",
-    "#minecraft:is_hill"
+    "#minecraft:is_hill",
+    {
+      "id": "#c:is_forest",
+      "required": false
+    },
+    {
+      "id": "#c:is_taiga",
+      "required": false
+    },
+    {
+      "id": "#c:is_hill",
+      "required": false
+    }
   ]
 }

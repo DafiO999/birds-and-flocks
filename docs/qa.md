@@ -36,6 +36,8 @@ For a focused habitat/placement check, use `-PbirdsSpawnQa=true` instead of the
 flock/motion flags. It checks all nine configured habitats and native generation
 of shared-leader packs on grass, podzol, moss, snow blocks, mud, sand, packed
 ice and oak/jungle leaf canopies, plus excluded biomes and rejection of unsafe or covered positions.
+It also checks shared biome and ground tags and waits for hoopoes to spawn in
+a datapack biome with other animals filling the passive-mob cap.
 This check requires no screenshot or full flight regression run.
 
 For the ground/air lifecycle, use `-PbirdsGroundQa=true` instead. It exercises
@@ -54,6 +56,15 @@ take over another project's display or run concurrent clients on `:99`.
 
 `verifyStandaloneJar` is part of `check`. Development fixtures live in `src/qa`
 and are excluded from both release and sources JARs, even when QA is enabled.
+
+## Modded habitats and live spawning
+
+The NeoForge 1.21.1 spawn probe passed all nine native generation checks.
+It spawned six hoopoes in the datapack desert with the creature cap already
+filled by other animals. The shared sand tag accepted the fixture's ground
+block. The universal `compileJava` task passed for all 32 game/loader targets.
+The 0.1.4 release packager verified all four family JARs, including the new
+spawn implementation for every supported version and the absence of QA files.
 
 ## Heron, hoopoe and puffin: 2026-11-11
 
@@ -293,3 +304,17 @@ observer, so player proximity was outside the runtime check. No screenshots
 were taken. Release and sources JAR checks cover all four targets. The three
 ports were compiled and checked without starting their clients. Evidence is in
 `.minecraft-qa/release-0.1.3/`.
+
+## Multi-version 0.1.3 release
+
+`releaseBundles` compiled all 32 Minecraft and loader combinations in the
+isolated mirror. The package check confirmed all 16 Minecraft versions are
+listed under both loaders and have their own compiled implementations. It
+also checked archive integrity and excluded QA classes and feather assets.
+
+The actual bundled JARs reached client resource loading in hidden Xvfb on
+Fabric 1.21.11, Fabric 26.3, NeoForge 1.21.1 and NeoForge 26.3. NeoForge
+1.21.1 also loaded a disposable world and spawned a Marsh Heron using the
+bundled entity registration. These are representative runtime checks. The
+other combinations were compiled and checked in the archive. Logs are in
+`.minecraft-qa/compat-client-*.log` and `.minecraft-qa/compat-universal-*.log`.

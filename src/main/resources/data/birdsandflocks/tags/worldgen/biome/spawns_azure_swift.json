@@ -5,6 +5,18 @@
     "minecraft:sunflower_plains",
     "minecraft:meadow",
     "#minecraft:is_savanna",
-    "#minecraft:is_hill"
+    "#minecraft:is_hill",
+    {
+      "id": "#c:is_plains",
+      "required": false
+    },
+    {
+      "id": "#c:is_savanna",
+      "required": false
+    },
+    {
+      "id": "#c:is_hill",
+      "required": false
+    }
   ]
 }

@@ -3,6 +3,10 @@
   "values": [
     "#minecraft:is_jungle",
     "minecraft:bamboo_jungle",
-    "minecraft:forest"
+    "minecraft:forest",
+    {
+      "id": "#c:is_jungle",
+      "required": false
+    }
   ]
 }

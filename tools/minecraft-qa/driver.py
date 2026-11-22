@@ -159,14 +159,18 @@ def sync():
     excludes = ['.git/', '.gradle/', 'build/', 'run/', 'run-*/', '.minecraft-qa/', '.idea/']
     run(['rsync', '-a', '--delete', *['--exclude=' + x for x in excludes], str(PROJECT) + '/', str(MIRROR) + '/'])
     # A Windows checkout can have CRLF wrapper scripts. Only normalize the Linux copy.
-    wrapper = MIRROR / 'gradlew'
-    wrapper.write_bytes(wrapper.read_bytes().replace(b'\r\n', b'\n'))
+    for relative in ('gradlew', 'ports/universal/gradlew'):
+        wrapper = MIRROR / relative
+        if wrapper.is_file():
+            wrapper.write_bytes(wrapper.read_bytes().replace(b'\r\n', b'\n'))
     print('Synced sources into ' + str(MIRROR))
 
 def gradle_args(args):
     # Run existing project tasks with Linux caches, natives, build and game directories.
     homes = ['-Porg.gradle.java.installations.paths=' + ','.join(CONFIG['javaHomes'])] if CONFIG.get('javaHomes') else []
-    return ['bash', 'gradlew', '--no-daemon', '--console=plain', '--max-workers=2', *homes, *args]
+    project_dir = args[args.index('--project-dir') + 1] if '--project-dir' in args else None
+    wrapper = 'ports/universal/gradlew' if project_dir == 'ports/universal' else 'gradlew'
+    return ['bash', wrapper, '--no-daemon', '--console=plain', '--max-workers=2', *homes, *args]
 
 def launch():
     require_display()

@@ -20,7 +20,11 @@ java {
 }
 
 def birdsQa = rootProject == project && providers.gradleProperty('birdsQa').getOrElse('false').toBoolean()
-if (birdsQa) sourceSets.main.java.srcDir 'src/qa/java'
+sourceSets.main.java.srcDir 'src/shared/java'
+if (birdsQa) {
+    sourceSets.main.java.srcDir 'src/qa/java'
+    sourceSets.main.resources.srcDir 'src/qa/resources'
+}
 
 neoForge {
     version = project.neo_version
@@ -66,8 +70,10 @@ tasks.named('processResources') {
         delete fileTree(destinationDir) { include 'assets/birdsandflocks/**/*_feather.*' }
     }
 }
-tasks.named('jar', Jar) { exclude 'dev/birdsandflocks/qa/**'; from('LICENSE') }
-tasks.named('sourcesJar', Jar) { exclude 'dev/birdsandflocks/qa/**'; from('LICENSE') }
+def qaFiles = ['dev/birdsandflocks/qa/**', 'data/birds_spawn_qa/**',
+    'data/c/tags/worldgen/biome/is_desert.json', 'data/c/tags/block/sands.json']
+tasks.named('jar', Jar) { exclude qaFiles; from('LICENSE') }
+tasks.named('sourcesJar', Jar) { exclude qaFiles; from('LICENSE') }
 tasks.named('runClient') {
     doFirst {
         if (birdsQa) {

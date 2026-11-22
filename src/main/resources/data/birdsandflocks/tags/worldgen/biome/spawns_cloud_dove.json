@@ -5,6 +5,14 @@
     "minecraft:sunflower_plains",
     "minecraft:meadow",
     "minecraft:flower_forest",
-    "minecraft:cherry_grove"
+    "minecraft:cherry_grove",
+    {
+      "id": "#c:is_plains",
+      "required": false
+    },
+    {
+      "id": "#c:is_floral",
+      "required": false
+    }
   ]
 }
