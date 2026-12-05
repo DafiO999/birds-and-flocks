@@ -105,7 +105,9 @@ public final class PortQa {
             for(var b:c.birds)require(b.isAlive() && b.getHealth()==6,"Healthy birds through flight/landing");
             if(c.phase==0){
                 if(c.birds.stream().allMatch(b -> b.onGround() && b.isGroundActivity()))c.initialRest=true;
-                if(c.birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>base.getY()+b.kind().minFlightHeight-6)){
+                // Flightless flocks skip the climb: after resting they move straight on to a relocation on foot.
+                if(c.initialRest && !c.birds.getFirst().kind().flies()){PortQaBridge.expire(c.birds.getFirst().flockLeader());c.phase=1;}
+                else if(c.birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>base.getY()+b.kind().minFlightHeight-6)){
                     require(c.initialRest,"Initial resting phase");PortQaBridge.expire(c.birds.getFirst().flockLeader());c.phase=1;
                 }
             }else if(c.phase==1 && c.birds.stream().allMatch(b -> b.onGround() && b.getNavigation() instanceof GroundPathNavigation)){
@@ -122,7 +124,14 @@ public final class PortQa {
                     var leader=c.birds.getFirst().flockLeader();
                     if(c.birds.getFirst().kind()==BirdKind.GROVE_FINCH)PortQaBridge.alarm(c.birds.stream().filter(b -> b!=leader).findFirst().orElseThrow());
                     else PortQaBridge.expire(leader);
-                    c.phase=3;
+                    c.phase=3;c.since=level.getGameTime();for(var b:c.birds)c.positions.put(b.getUUID(),b.position());
+                }
+            }else if(c.phase==3 && !c.birds.getFirst().kind().flies()){
+                // A relocation keeps penguins grounded and together while the flock waddles to its new spot.
+                for(var b:c.birds)require(b.isGroundActivity() && !b.isFlying(),"Flightless birds stay on foot");
+                double moved=c.birds.stream().mapToDouble(b -> b.position().subtract(c.positions.get(b.getUUID())).horizontalDistance()).average().orElse(0);
+                if(moved>3 && c.birds.stream().allMatch(b -> b.distanceToSqr(b.flockLeader())<256)){
+                    c.phase=4;LogUtils.getLogger().info("PORT QA cycle PASS: {}, members={}, walked={}, pecks={}, relocated={}",c.birds.getFirst().kind(),c.birds.size(),c.walked,c.pecks,moved);
                 }
             }else if(c.phase==3 && c.birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>base.getY()+b.kind().minFlightHeight-6 && b.distanceToSqr(b.flockLeader())<256)){
                 c.phase=4;LogUtils.getLogger().info("PORT QA cycle PASS: {}, members={}, walked={}, pecks={}",c.birds.getFirst().kind(),c.birds.size(),c.walked,c.pecks);

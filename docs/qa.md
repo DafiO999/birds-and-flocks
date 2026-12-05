@@ -20,28 +20,30 @@ configured cache; builds never touch the classes of a running client. Close
 before syncing changes. Keep logs and disposable worlds out of Git.
 
 The bootstrap asserts that Witchcraft, ParticleFXLib and TerraBlender are absent,
-then checks all nine species' entity/egg namespaces, renderers, skins, flat pixel
+then checks all twelve species' entity/egg namespaces, renderers, skins, flat pixel
 eyes, egg models and translations, and verifies that feather items are absent.
+The flock, sky and flight-motion probes cover the flying species (the
+flightless penguin is covered by the spawn, asset and port lifecycle probes).
 The flock probe exercises native habitat packs, actual spawn
 eggs, same-species cohesion at altitude, separation/reunion, leader replacement,
 bounded counts and client tracking. `-PbirdsMotionQa=true` also samples wingbeats,
 glides, wing-tip folding, tucked feet and banking at normal 20 TPS; ordinary
 flock checks use an accelerated server tick rate. Screenshots default to none.
 Use `-PqaCapture=variants` to inspect one final posed gallery of the newest
-models (currently the Marsh Heron, Dune Hoopoe and Frost Puffin); without the
+models (currently the River Mallard, Glacier Penguin and Shore Gull); without the
 flock flag the gallery runs directly after the bootstrap checks.
 The gallery specimens are separate NoAI fixtures; the movement checks use live AI.
 
 For a focused habitat/placement check, use `-PbirdsSpawnQa=true` instead of the
-flock/motion flags. It checks all nine configured habitats and native generation
+flock/motion flags. It checks all twelve configured habitats and native generation
 of shared-leader packs on grass, podzol, moss, snow blocks, mud, sand, packed
-ice and oak/jungle leaf canopies, plus excluded biomes and rejection of unsafe or covered positions.
+ice, gravel, ice, stone and oak/jungle leaf canopies, plus excluded biomes and rejection of unsafe or covered positions.
 It also checks shared biome and ground tags and waits for hoopoes to spawn in
 a datapack biome with other animals filling the passive-mob cap.
 This check requires no screenshot or full flight regression run.
 
 For the ground/air lifecycle, use `-PbirdsGroundQa=true` instead. It exercises
-real egg flocks for all nine species through initial ground time, takeoff,
+real egg flocks for every flying species through initial ground time, takeoff,
 cruising, landing, ground walking/pecking and return to high flight. It also
 checks a pond, a flock-wide damage alarm, ground-phase save/load and leader
 loss during a rest. The probe shortens activity timers through saved NBT to
@@ -318,3 +320,31 @@ Fabric 1.21.11, Fabric 26.3, NeoForge 1.21.1 and NeoForge 26.3. NeoForge
 bundled entity registration. These are representative runtime checks. The
 other combinations were compiled and checked in the archive. Logs are in
 `.minecraft-qa/compat-client-*.log` and `.minecraft-qa/compat-universal-*.log`.
+
+## Mallard, penguin and gull: 2026-12-04
+
+Hidden Xvfb `:99`, standalone (no Witchcraft):
+
+- NeoForge 1.21.1 bootstrap: `STANDALONE QA PASS: 12 species`.
+  `verifyStandaloneJar` passed in the first run.
+- NeoForge 1.21.1 `-PbirdsSpawnQa=true`: all twelve habitats passed, including
+  River Mallard on gravel in a river, Glacier Penguin on ice on a snowy beach and
+  Shore Gull on stone on a stony shore. Stone is now a valid support, so the
+  unsafe-support fixture uses cobblestone instead.
+- Fabric 26.1.2 `-PportQa=true`: all twelve egg flocks passed in 2,072 ticks. The
+  penguin passed by resting, walking, pecking and relocating together on foot;
+  the mallard and gull completed full ground/air cycles.
+- NeoForge 26.1.2 and Fabric 1.21.1 `compileJava` passed.
+- `-PqaCapture=variants`: the first gallery showed an oversized mallard
+  speculum and a fin-like penguin wing tip; after the fixes, one recapture
+  showed the intended silhouettes.
+- Not run this round: root flock, sky, ground and motion probes; the paired
+  Witchcraft probe; the universal 32-target compile and release packaging.
+
+## Larger penguin: 2026-12-05
+
+The penguin model has 9 cubes; its hitbox is now 0.52 × 0.74. The NeoForge
+1.21.1 bootstrap passed for 12 species, including the moved penguin eye texels.
+One variants recapture confirmed the new size. The Fabric 26.1.2 port probe
+passed all twelve egg flocks in 2,123 ticks. A five-penguin flock walked about
+41 blocks, pecked and relocated together on foot.

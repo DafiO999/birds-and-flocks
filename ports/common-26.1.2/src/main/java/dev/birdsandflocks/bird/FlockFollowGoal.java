@@ -12,7 +12,7 @@ final class FlockFollowGoal extends Goal {
     private SmallBird leader;
     private int repath,failures,retry;
     FlockFollowGoal(SmallBird bird){this.bird=bird;setFlags(EnumSet.of(Flag.MOVE));}
-    private boolean allowed(){return !bird.isGroundActivity() && BirdFlock.social(bird) && !bird.isInLiquid() && !bird.level().dimensionType().hasCeiling();}
+    private boolean allowed(){return bird.kind().flies() && !bird.isGroundActivity() && BirdFlock.social(bird) && !bird.unsafeLiquid() && !bird.level().dimensionType().hasCeiling();}
     @Override public boolean canUse() {
         if(retry>0){retry--;return false;}
         leader=bird.flockLeader();return allowed() && leader!=bird;

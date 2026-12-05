@@ -1,6 +1,7 @@
 package dev.birdsandflocks.bird;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.player.Player;
@@ -11,7 +12,7 @@ final class BirdActivity {
     private final SmallBird bird;
     private Phase phase=Phase.AIRBORNE;
     private BlockPos center;
-    private int remaining;
+    private int remaining,calm;
     private boolean initialized;
     BirdActivity(SmallBird bird){this.bird=bird;}
     boolean wantsGround(){return phase!=Phase.AIRBORNE;}
@@ -24,24 +25,39 @@ final class BirdActivity {
         } else takeOff();
     }
     void takeOff() {
+        if(!bird.kind().flies()){relocate(null);return;}
         initialized=true;phase=Phase.AIRBORNE;center=null;
         remaining=2400+bird.getRandom().nextInt(2401);
         bird.setPecking(false);bird.useGroundMovement(false);
     }
-    private boolean disturbed() {
-        if(bird.hurtTime>0)return true;
+    /** Flightless flocks keep the same rest cycle, but shuffle on foot to a new spot instead of flying. */
+    private void relocate(Entity threat) {
+        initialized=true;phase=Phase.GROUNDED;calm=60;
+        var spot=BirdLandingSites.wander(bird,threat);
+        if(spot!=null)center=spot;else if(center==null)center=bird.blockPosition();
+        remaining=400+bird.getRandom().nextInt(501);
+        bird.setPecking(false);
+    }
+    private void alarm(Entity threat) {
+        if(bird.kind().flies())takeOff();
+        else if(calm<=0)relocate(threat);
+    }
+    private Entity disturbance() {
+        if(bird.hurtTime>0)return bird.getLastHurtByMob()!=null?bird.getLastHurtByMob():bird;
         // Same result as a 3-block box query: any player within 3 blocks overlaps that box.
         for(Player p:bird.level().players())
-            if(!p.isCreative() && !p.isSpectator() && !p.isShiftKeyDown() && p.distanceToSqr(bird)<9)return true;
-        return false;
+            if(!p.isCreative() && !p.isSpectator() && !p.isShiftKeyDown() && p.distanceToSqr(bird)<9)return p;
+        return null;
     }
     void tick() {
         if(!BirdFlock.social(bird)){bird.setPecking(false);return;}
         var leader=bird.flockLeader();var owner=leader.activity();owner.initialize();
-        if(bird.isInLiquid() || (owner.wantsGround() && disturbed()))owner.takeOff();
+        if(bird.unsafeLiquid())owner.alarm(bird);
+        else if(owner.wantsGround()){var threat=disturbance();if(threat!=null)owner.alarm(threat);}
         if(leader!=bird) {
             initialized=true;phase=owner.phase;remaining=owner.remaining;center=owner.center;
         } else {
+            if(calm>0)calm--;
             if(wantsGround() && (center==null || (remaining%20==0 && !BirdLandingSites.safe(bird,center))))takeOff();
             if(--remaining<=0) {
                 if(phase==Phase.AIRBORNE) {
@@ -50,7 +66,7 @@ final class BirdActivity {
                     else remaining=200;
                 } else takeOff();
             }
-            if(phase==Phase.LANDING && bird.onGround() && center!=null && bird.blockPosition().distSqr(center)<144) {
+            if(phase==Phase.LANDING && bird.settled() && center!=null && bird.blockPosition().distSqr(center)<144) {
                 phase=Phase.GROUNDED;remaining=400+bird.getRandom().nextInt(501);
             }
         }

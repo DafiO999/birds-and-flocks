@@ -40,16 +40,22 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
         groundNavigation=new GroundPathNavigation(this,level);groundNavigation.setCanFloat(true);
         moveControl=new BirdFlightControl(this);
         setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR,-1);setPathfindingMalus(PathType.FIRE,-1);
-        setPathfindingMalus(PathType.WATER,-1);
+        setPathfindingMalus(PathType.WATER,kind.swims()?0:-1);
+        if(!kind.flies())useGroundMovement(true);
     }
     public BirdKind kind(){return kind;}
     BirdFlock flock(){return flock;}
     BirdActivity activity(){return activity;}
     /** The server's shared flock schedule; animation uses onGround and synchronized pecking. */
     public boolean isGroundActivity(){return activity.wantsGround();}
+    /** Lava always counts; water only for birds that cannot swim. */
+    boolean unsafeLiquid(){return kind.swims()?isInLava():isInLiquid();}
+    /** Standing on a surface, or floating for waterbirds. */
+    boolean settled(){return onGround() || kind.swims() && isInWater();}
     public float groundPeck(float partial){return Mth.lerp(partial,peckO,peck);}
     void setPecking(boolean active){entityData.set(PECKING,active);peckTicks=active?12:0;}
     void useGroundMovement(boolean ground) {
+        if(!kind.flies())ground=true;
         if(groundMovement==ground)return;
         navigation.stop();groundMovement=ground;navigation=ground?groundNavigation:airNavigation;navigation.stop();
         moveControl=ground?new MoveControl(this):new BirdFlightControl(this);
@@ -70,7 +76,9 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
         goalSelector.addGoal(1,new GroundFlockGoal(this));
         goalSelector.addGoal(2,new FlockFollowGoal(this));
         goalSelector.addGoal(3,new SkyFlightGoal(this));
-        goalSelector.addGoal(4,new WaterAvoidingRandomFlyingGoal(this,1));
+        goalSelector.addGoal(4,new WaterAvoidingRandomFlyingGoal(this,1) {
+            @Override public boolean canUse(){return kind.flies() && super.canUse();}
+        });
         goalSelector.addGoal(5,new LookAtPlayerGoal(this,Player.class,5));
         goalSelector.addGoal(6,new RandomLookAroundGoal(this));
     }
@@ -81,7 +89,7 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
     }
     @Override public void aiStep() {
         super.aiStep();
-        if(!onGround() && !isNoGravity() && getDeltaMovement().y<0)setDeltaMovement(getDeltaMovement().multiply(1,.6,1));
+        if(kind.flies() && !onGround() && !isNoGravity() && getDeltaMovement().y<0)setDeltaMovement(getDeltaMovement().multiply(1,.6,1));
     }
     @Override public void tick() {
         glideO=glide;bankO=bank;flightPitchO=flightPitch;peckO=peck;float previousYaw=getYRot();
@@ -99,11 +107,13 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
                 flightPhaseTicks=next?switch(kind){
                     case GROVE_FINCH -> 25+random.nextInt(25);case AZURE_SWIFT -> 90+random.nextInt(70);case DUSK_OWL -> 60+random.nextInt(60);
                     case VERDANT_PARAKEET -> 35+random.nextInt(35);case CLOUD_DOVE -> 70+random.nextInt(60);case SABLE_RAVEN -> 100+random.nextInt(70);
-                    case MARSH_HERON -> 80+random.nextInt(60);case DUNE_HOOPOE -> 18+random.nextInt(16);case FROST_PUFFIN -> 12+random.nextInt(10);}
+                    case MARSH_HERON -> 80+random.nextInt(60);case DUNE_HOOPOE -> 18+random.nextInt(16);case FROST_PUFFIN -> 12+random.nextInt(10);
+                    case RIVER_MALLARD -> 14+random.nextInt(14);case SHORE_GULL -> 110+random.nextInt(80);case GLACIER_PENGUIN -> 0;}
                     :switch(kind){
                     case GROVE_FINCH -> 20+random.nextInt(18);case AZURE_SWIFT -> 14+random.nextInt(14);case DUSK_OWL -> 22+random.nextInt(20);
                     case VERDANT_PARAKEET -> 22+random.nextInt(16);case CLOUD_DOVE -> 20+random.nextInt(20);case SABLE_RAVEN -> 22+random.nextInt(20);
-                    case MARSH_HERON -> 26+random.nextInt(20);case DUNE_HOOPOE -> 16+random.nextInt(12);case FROST_PUFFIN -> 40+random.nextInt(30);};
+                    case MARSH_HERON -> 26+random.nextInt(20);case DUNE_HOOPOE -> 16+random.nextInt(12);case FROST_PUFFIN -> 40+random.nextInt(30);
+                    case RIVER_MALLARD -> 40+random.nextInt(30);case SHORE_GULL -> 18+random.nextInt(16);case GLACIER_PENGUIN -> 0;};
             }
         }
         boolean airborne=isFlying() && !isInLiquid();
@@ -126,7 +136,7 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
     @Override public void addAdditionalSaveData(ValueOutput tag){super.addAdditionalSaveData(tag);if(companions>0)tag.putInt("birdsandflocksFlockCompanions",companions);activity.save(tag);}
     @Override public void readAdditionalSaveData(ValueInput tag){super.readAdditionalSaveData(tag);companions=Math.clamp(tag.getIntOr("birdsandflocksFlockCompanions",0),0,BirdFlock.MAX_SPAWN-1);activity.load(tag);}
     @Override protected void checkFallDamage(double distance,boolean grounded,BlockState state,BlockPos pos) {}
-    @Override public boolean isFlying(){return !onGround();}
+    @Override public boolean isFlying(){return kind.flies() && !onGround() && !(kind.swims() && isInWater());}
     @Override public boolean shouldRenderAtSqrDistance(double distance) {
         double range=192*getViewScale();return distance<range*range;
     }

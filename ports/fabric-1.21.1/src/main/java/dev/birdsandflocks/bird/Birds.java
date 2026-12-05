@@ -23,8 +23,9 @@ public final class Birds {
     public record Entry(BirdKind kind,Supplier<EntityType<SmallBird>> type,Supplier<SpawnEggItem> egg){}
     public static final Entry FINCH=species(BirdKind.GROVE_FINCH),SWIFT=species(BirdKind.AZURE_SWIFT),OWL=species(BirdKind.DUSK_OWL),
         PARAKEET=species(BirdKind.VERDANT_PARAKEET),DOVE=species(BirdKind.CLOUD_DOVE),RAVEN=species(BirdKind.SABLE_RAVEN),
-        HERON=species(BirdKind.MARSH_HERON),HOOPOE=species(BirdKind.DUNE_HOOPOE),PUFFIN=species(BirdKind.FROST_PUFFIN);
-    public static final List<Entry> ALL=List.of(FINCH,SWIFT,OWL,PARAKEET,DOVE,RAVEN,HERON,HOOPOE,PUFFIN);
+        HERON=species(BirdKind.MARSH_HERON),HOOPOE=species(BirdKind.DUNE_HOOPOE),PUFFIN=species(BirdKind.FROST_PUFFIN),
+        MALLARD=species(BirdKind.RIVER_MALLARD),PENGUIN=species(BirdKind.GLACIER_PENGUIN),GULL=species(BirdKind.SHORE_GULL);
+    public static final List<Entry> ALL=List.of(FINCH,SWIFT,OWL,PARAKEET,DOVE,RAVEN,HERON,HOOPOE,PUFFIN,MALLARD,PENGUIN,GULL);
     private static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath(BirdsAndFlocks.ID,path);}
     private static Entry species(BirdKind kind){
         var type=Registry.register(BuiltInRegistries.ENTITY_TYPE,id(kind.id),EntityType.Builder.<SmallBird>of((t,l) -> new SmallBird(t,l,kind),MobCategory.CREATURE)

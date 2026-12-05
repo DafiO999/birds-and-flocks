@@ -24,6 +24,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** Real egg flocks and physics: initial ground time, sky flight, landing, walking, pecking and return. */
 @EventBusSubscriber(modid=BirdsAndFlocks.ID,value=Dist.CLIENT)
 final class BirdGroundClientQa {
+    /** Flight-cycle probe: flightless penguins are covered by the spawn, asset and port lifecycle probes. */
+    private static final List<Birds.Entry> FLYING=Birds.ALL.stream().filter(e -> e.kind().flies()).toList();
     private static final class Case {
         final List<SmallBird> birds;
         final Map<UUID,Vec3> positions=new HashMap<>();
@@ -51,10 +53,10 @@ final class BirdGroundClientQa {
                     level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false,server);
                     level.getEntitiesOfClass(SmallBird.class,new AABB(-100,-64,-100,100,320,100)).forEach(Entity::discard);
                     for(int x=-40;x<=40;x++)for(int z=-40;z<=40;z++)level.setBlock(new BlockPos(x,159,z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
-                    for(int i=0;i<Birds.ALL.size();i++) {
+                    for(int i=0;i<FLYING.size();i++) {
                         var floor=new BlockPos((i%3-1)*10,159,i/3*16-8);
                         level.setBlock(floor,Blocks.GRASS_BLOCK.defaultBlockState(),2);
-                        var egg=new ItemStack(Birds.ALL.get(i).egg().get());player.setItemInHand(InteractionHand.MAIN_HAND,egg);
+                        var egg=new ItemStack(FLYING.get(i).egg().get());player.setItemInHand(InteractionHand.MAIN_HAND,egg);
                         require(egg.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false))).consumesAction(),"Flock egg must work");
                     }
                     player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);server.tickRateManager().setTickRate(80);ready=true;
@@ -79,7 +81,7 @@ final class BirdGroundClientQa {
         if(!done)return;
         var alive=CASES.stream().flatMap(c -> c.alive().stream()).map(Entity::getUUID).toList();
         if(!received.containsAll(alive)){require(++clientWait<100,"Returning flocks must stay tracked");return;}
-        for(int i=0;i<Birds.ALL.size();i++)require(clientGround[i]>0 && clientPecks[i]>0,"Every species must render grounded and pecking");
+        for(var entry:FLYING)for(int i:new int[]{entry.kind().ordinal()})require(clientGround[i]>0 && clientPecks[i]>0,"Every species must render grounded and pecking");
         finished=true;LogUtils.getLogger().info("BIRD GROUND QA client PASS: grounded samples {}, visible pecks {}, returning flocks tracked",Arrays.toString(clientGround),Arrays.toString(clientPecks));mc.stop();
     }
     private static void expire(SmallBird bird) {
@@ -91,7 +93,7 @@ final class BirdGroundClientQa {
             ticks++;require(ticks<6000,"Ground/air cycles must complete without stranding a bird");
             var level=Minecraft.getInstance().getSingleplayerServer().overworld();
             if(CASES.isEmpty() && ticks>=30) {
-                for(var entry:Birds.ALL) {
+                for(var entry:FLYING) {
                     var birds=level.getEntitiesOfClass(SmallBird.class,AREA,b -> b.kind()==entry.kind());
                     require(birds.size()>=4 && birds.size()<=6,"Every species must start in a real egg flock");CASES.add(new Case(birds));
                 }
@@ -106,7 +108,7 @@ final class BirdGroundClientQa {
                         require(c.groundSamples>=20,"New flocks must spend real time on the ground: "+birds.getFirst().kind()+" samples="+c.groundSamples);
                         c.phase=10;c.ticks=0;
                     }
-                } else if(c.phase==1 && birds.stream().allMatch(b -> b.onGround() && b.getNavigation() instanceof GroundPathNavigation)) {
+                } else if(c.phase==1 && birds.stream().allMatch(b -> (b.onGround() || b.kind().swims() && b.isInWater()) && b.getNavigation() instanceof GroundPathNavigation)) {
                     c.phase=2;c.ticks=0;
                     for(var b:birds)c.positions.put(b.getUUID(),b.position());
                     LogUtils.getLogger().info("BIRD GROUND QA landed: {} after {} total ticks",birds.getFirst().kind(),ticks);
@@ -114,7 +116,7 @@ final class BirdGroundClientQa {
                     for(var b:birds) {
                         require(b.isGroundActivity(),"Ground rest must last long enough for the whole flock");
                         require(!b.isNoGravity(),"Ground movement must use gravity");
-                        require(level.getFluidState(b.blockPosition().below()).isEmpty(),"Flocks must land away from water");
+                        require(b.kind().swims() || level.getFluidState(b.blockPosition().below()).isEmpty(),"Non-swimming flocks must land away from water");
                         var previous=c.positions.put(b.getUUID(),b.position());if(previous!=null)c.walked+=b.position().subtract(previous).horizontalDistance();
                         if(b.groundPeck(1)>.3)c.pecks++;
                     }
@@ -152,7 +154,7 @@ final class BirdGroundClientQa {
             }
             if(ticks%400==0)LogUtils.getLogger().info("BIRD GROUND QA tick {} phases {}",ticks,CASES.stream().map(c -> c.phase).toList());
             if(!CASES.isEmpty() && CASES.stream().allMatch(c -> c.phase==5)) {
-                LogUtils.getLogger().info("BIRD GROUND QA server PASS: six full ground/air cycles, initial resting, safe landing, walking, pecking, expiry, damage alarm, leader loss, persistence and regrouping in {} ticks",ticks);
+                LogUtils.getLogger().info("BIRD GROUND QA server PASS: all flying ground/air cycles, initial resting, safe landing, walking, pecking, expiry, damage alarm, leader loss, persistence and regrouping in {} ticks",ticks);
                 level.getServer().tickRateManager().setTickRate(20);done=true;
             }
         }catch(Throwable error){failure=error.toString();done=true;}

@@ -66,12 +66,13 @@ final class BirdFlightVisualQa {
         }
     }
     static void finishServer() {
-        for(int i=0;i<COUNT;i++)require(glides[i]>20 && beats[i]>20,"Every species must alternate powered flight and actual gliding: "+Arrays.toString(glides));
+        for(int i=0;i<COUNT;i++)if(BirdKind.values()[i].flies())require(glides[i]>20 && beats[i]>20,"Every species must alternate powered flight and actual gliding: "+Arrays.toString(glides));
         LogUtils.getLogger().info("BIRD FLIGHT QA server PASS: glide ticks={}, powered ticks={}, maximum yaw step={}",Arrays.toString(glides),Arrays.toString(beats),maxYawStep);
     }
     static void finishClient() {
         LogUtils.getLogger().info("BIRD FLIGHT QA poses: wing min={}, max={}, powered samples={}, glide samples={}, bank={}",Arrays.toString(wingMin),Arrays.toString(wingMax),Arrays.toString(clientBeats),Arrays.toString(clientGlides),Arrays.toString(bankMax));
         for(int i=0;i<COUNT;i++) {
+            if(!BirdKind.values()[i].flies())continue;
             require(wingMax[i]-wingMin[i]>1.6,"Every bird needs a wide visible power stroke: species="+i+" min="+wingMin[i]+" max="+wingMax[i]);
             require(clientGlides[i]>5 && bankMax[i]>.08,"Every bird needs held glides and visible banking");
         }

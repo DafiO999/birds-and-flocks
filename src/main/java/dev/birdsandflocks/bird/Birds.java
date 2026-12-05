@@ -33,7 +33,10 @@ public final class Birds {
     public static final Entry HERON=species(BirdKind.MARSH_HERON);
     public static final Entry HOOPOE=species(BirdKind.DUNE_HOOPOE);
     public static final Entry PUFFIN=species(BirdKind.FROST_PUFFIN);
-    public static final List<Entry> ALL=List.of(FINCH,SWIFT,OWL,PARAKEET,DOVE,RAVEN,HERON,HOOPOE,PUFFIN);
+    public static final Entry MALLARD=species(BirdKind.RIVER_MALLARD);
+    public static final Entry PENGUIN=species(BirdKind.GLACIER_PENGUIN);
+    public static final Entry GULL=species(BirdKind.SHORE_GULL);
+    public static final List<Entry> ALL=List.of(FINCH,SWIFT,OWL,PARAKEET,DOVE,RAVEN,HERON,HOOPOE,PUFFIN,MALLARD,PENGUIN,GULL);
 
     private static Entry species(BirdKind kind) {
         var type=TYPES.register(kind.id,() -> EntityType.Builder.<SmallBird>of((entityType,level) -> new SmallBird(entityType,level,kind),MobCategory.CREATURE)

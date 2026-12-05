@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_glacier_penguin",
+  "spawners": {
+    "type": "birdsandflocks:glacier_penguin",
+    "weight": 8,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

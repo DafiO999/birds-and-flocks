@@ -11,7 +11,7 @@ final class GroundFlockGoal extends Goal {
     private BlockPos landing,lastCenter;
     private int repath,walk,peck,blocked;
     GroundFlockGoal(SmallBird bird){this.bird=bird;setFlags(EnumSet.of(Flag.MOVE));}
-    @Override public boolean canUse(){return BirdFlock.social(bird) && !bird.isInLiquid() && bird.isGroundActivity();}
+    @Override public boolean canUse(){return BirdFlock.social(bird) && !bird.unsafeLiquid() && bird.isGroundActivity();}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public boolean requiresUpdateEveryTick(){return true;}
     @Override public void start(){landing=null;lastCenter=null;repath=walk=peck=blocked=0;}
@@ -21,11 +21,13 @@ final class GroundFlockGoal extends Goal {
         if(landing==null || !center.equals(lastCenter) || (repath%20==0 && !BirdLandingSites.safe(bird,landing))) {
             int slot=bird.getUUID().hashCode();double angle=(slot&15)*Math.PI/8,radius=2+(slot>>>4&1);
             landing=BirdLandingSites.near(bird,center,center.getX()+(int)Math.round(Math.cos(angle)*radius),center.getZ()+(int)Math.round(Math.sin(angle)*radius));
+            // A new shared center (a fresh landing or a flightless relocation) sends birds there at once.
+            if(!center.equals(lastCenter))walk=0;
             lastCenter=center;
             if(landing==null){bird.flockLeader().activity().takeOff();return;}
         }
         var target=Vec3.atBottomCenterOf(landing);var offset=target.subtract(bird.position());
-        boolean feetDown=(bird.onGround() && bird.blockPosition().distSqr(center)<144)
+        boolean feetDown=!bird.kind().flies() || (bird.settled() && bird.blockPosition().distSqr(center)<144)
             || (Math.abs(offset.y)<1.3 && offset.horizontalDistanceSqr()<1);
         bird.useGroundMovement(feetDown);
         if(!feetDown) {
@@ -35,14 +37,16 @@ final class GroundFlockGoal extends Goal {
             else if(offset.lengthSqr()>4 && ++blocked>=30)bird.flockLeader().activity().takeOff();
             return;
         }
-        if(!bird.onGround()){bird.getNavigation().stop();return;}
+        // Flightless birds keep their path through step-up hops.
+        if(!bird.settled()){if(bird.kind().flies())bird.getNavigation().stop();return;}
         if(--walk<=0) {
             walk=50+bird.getRandom().nextInt(71);
             if(SkyFlightGoal.canPlan(bird)) {
                 var spot=BirdLandingSites.near(bird,center,center.getX()+bird.getRandom().nextInt(11)-5,center.getZ()+bird.getRandom().nextInt(11)-5);
                 if(spot!=null) {
                     var path=bird.getNavigation().createPath(spot,0);
-                    if(path!=null && path.canReach())bird.getNavigation().moveTo(path,.75);
+                    // Flightless birds hurry when the flock has moved on or fled.
+                    if(path!=null && path.canReach())bird.getNavigation().moveTo(path,bird.blockPosition().distSqr(center)>36?1.2:.75);
                 }
             }
         }

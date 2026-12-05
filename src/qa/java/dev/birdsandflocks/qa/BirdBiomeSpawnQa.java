@@ -33,8 +33,8 @@ final class BirdBiomeSpawnQa {
                     level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false,level.getServer());
                     level.getEntitiesOfClass(SmallBird.class,new AABB(-80,-64,-80,80,320,80)).forEach(Entity::discard);
                     var registry=level.registryAccess().registryOrThrow(Registries.BIOME);
-                    var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA,Biomes.JUNGLE,Biomes.MEADOW,Biomes.TAIGA,Biomes.SWAMP,Biomes.DESERT,Biomes.SNOWY_PLAINS);
-                    var surfaces=List.of(Blocks.OAK_LEAVES,Blocks.GRASS_BLOCK,Blocks.PODZOL,Blocks.JUNGLE_LEAVES,Blocks.MOSS_BLOCK,Blocks.SNOW_BLOCK,Blocks.MUD,Blocks.SAND,Blocks.PACKED_ICE);
+                    var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA,Biomes.JUNGLE,Biomes.MEADOW,Biomes.TAIGA,Biomes.SWAMP,Biomes.DESERT,Biomes.SNOWY_PLAINS,Biomes.RIVER,Biomes.SNOWY_BEACH,Biomes.STONY_SHORE);
+                    var surfaces=List.of(Blocks.OAK_LEAVES,Blocks.GRASS_BLOCK,Blocks.PODZOL,Blocks.JUNGLE_LEAVES,Blocks.MOSS_BLOCK,Blocks.SNOW_BLOCK,Blocks.MUD,Blocks.SAND,Blocks.PACKED_ICE,Blocks.GRAVEL,Blocks.ICE,Blocks.STONE);
                     for(int i=0;i<Birds.ALL.size();i++) {
                         var entry=Birds.ALL.get(i);var chunk=new ChunkPos(i%3-1,i/3-1);var surface=surfaces.get(i);
                         for(int x=chunk.getMinBlockX();x<=chunk.getMaxBlockX();x++)for(int z=chunk.getMinBlockZ();z<=chunk.getMaxBlockZ();z++)
@@ -79,7 +79,7 @@ final class BirdBiomeSpawnQa {
         }
         if(!done || finished)return;finished=true;
         require(failure==null,failure);
-        LogUtils.getLogger().info("BIRD BIOME SPAWN QA PASS: all nine habitats, native 4–6 packs, shared leaders, canopy/forest-floor placement, exclusions and unsafe-space rejection");mc.stop();
+        LogUtils.getLogger().info("BIRD BIOME SPAWN QA PASS: all twelve habitats, native 4–6 packs, shared leaders, canopy/forest-floor placement, exclusions and unsafe-space rejection");mc.stop();
     }
 
     private static void startLiveTest(ServerLevel level) {
@@ -110,7 +110,7 @@ final class BirdBiomeSpawnQa {
     private static void checkInvalidPositions(ServerLevel level) {
         var pos=new BlockPos(0,160,0);var type=Birds.FINCH.type().get();
         level.setBlock(pos,Blocks.AIR.defaultBlockState(),2);level.setBlock(pos.above(2),Blocks.AIR.defaultBlockState(),2);
-        for(var block:List.of(Blocks.STONE,Blocks.WATER,Blocks.LAVA,Blocks.AIR)) {
+        for(var block:List.of(Blocks.COBBLESTONE,Blocks.WATER,Blocks.LAVA,Blocks.AIR)) {
             level.setBlock(pos.below(),block.defaultBlockState(),2);
             require(!SpawnPlacements.checkSpawnRules(type,level,MobSpawnType.NATURAL,pos,level.random),"Unsafe support must not spawn birds: "+block);
         }

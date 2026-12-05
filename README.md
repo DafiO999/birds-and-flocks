@@ -15,13 +15,17 @@ Witchcraft.
 - **Marsh Heron:** tall slate-and-white wader with stilt legs, a long neck and a dagger bill; slow deep strokes; swamps and mangrove swamps.
 - **Dune Hoopoe:** cinnamon plumage, a black-tipped crown fan, a curved bill and black-and-white barred wings; deserts and badlands.
 - **Frost Puffin:** stocky black-and-white seabird with a banded orange bill and whirring wings; snowy plains, ice spikes, snowy beaches and frozen oceans.
+- **River Mallard:** green-headed duck with a white collar, chestnut breast and blue wing patch; fast whirring flight; rivers and swamps. Mallards prefer to land on open water, where they float and dabble.
+- **Glacier Penguin:** flightless black-and-white penguin with a golden ear patch; waddles and swims; snowy plains, snowy beaches, ice spikes, frozen rivers and frozen oceans.
+- **Shore Gull:** white gull with a pale gray mantle, black wingtips and a yellow bill; long coastal glides; beaches and stony shores.
 - Same-species birds share a course, keep space, reunite after separation and replace missing leaders.
-- Flocks sometimes land together to walk, rest and peck, then return to the sky; disturbances trigger a shared takeoff.
+- Flocks sometimes land together to walk, rest and peck, then return to the sky; disturbances trigger a shared takeoff. Penguin flocks keep the same rest cycle on foot and waddle away when startled.
+- Mallards, penguins and gulls swim: they rest on water instead of escaping it.
 - Natural spawning requests **4–6 birds** per group. Each spawn egg also creates a flock where there is room.
 - Birds use shared biome tags to find matching modded habitats. Suitable areas can gain flocks in existing worlds when other animals fill the passive-mob cap.
-- Habitat flocks can appear on exposed ground, podzol, moss, mud, sand, terracotta, snow, ice and treetop canopies.
+- Habitat flocks can appear on exposed ground, podzol, moss, mud, sand, gravel, stone, terracotta, snow, ice and treetop canopies.
 - Birds climb along rising arcs, glide with raised wings, bank into turns and tuck their feet.
-- Nine flock spawn eggs are available in the Creative tab. Birds have no passive item drops or feather items.
+- Twelve flock spawn eggs are available in the Creative tab. Birds have no passive item drops or feather items.
 
 | Metadata | Value |
 | --- | --- |

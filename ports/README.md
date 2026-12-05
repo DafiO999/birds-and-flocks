@@ -78,7 +78,7 @@ pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('build','--project-dir',
 ```
 
 `verifyPortJar` is part of each port's `check`: it checks target metadata,
-author/license, the exact selected icon, nine species' assets and the absence of
+author/license, the exact selected icon, all twelve species' assets and the absence of
 QA, feathers, bundled dependencies and original-mod classes. Use the remapped
 release JAR for Fabric 1.21.1; 26.1.2 is unobfuscated and uses its ordinary JAR.
 
@@ -95,7 +95,8 @@ Fabric loads a separate development-only QA JAR. NeoForge includes its probe
 only when requested and excludes it from release and sources archives.
 Native checks cover every species' real flock eggs, habitat registrations, initial ground
 time, sky flight, landing, walking, pecking, save/load, flock alarms and return
-to cruising height. Evidence and final status belong in `docs/qa.md`.
+to cruising height. The flightless Glacier Penguin instead passes by resting,
+walking, pecking and relocating together on foot after expiry or an alarm. Evidence and final status belong in `docs/qa.md`.
 
 Porting references: [Fabric 26.1](https://fabricmc.net/2026/03/14/261.html) and
 [NeoForge 26.1](https://neoforged.net/news/26.1release/).

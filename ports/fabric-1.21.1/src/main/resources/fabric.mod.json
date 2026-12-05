@@ -3,7 +3,7 @@
   "id": "birdsandflocks",
   "version": "${version}",
   "name": "Birds and flocks!",
-  "description": "Adds nine colorful bird species that flock together, soar through the sky, and land to wander, rest, and peck.",
+  "description": "Adds twelve colorful bird species that flock together, soar through the sky, and land to wander, rest, and peck.",
   "authors": [
     "BuildWithoutReason"
   ],

@@ -21,12 +21,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** Real AI/physics: takeoff, escape a small roof, gain altitude and sustain a moving sky circuit. */
 @EventBusSubscriber(modid=BirdsAndFlocks.ID,value=Dist.CLIENT)
 final class BirdSkyClientQa {
+    /** Flight-cycle probe: flightless penguins are covered by the spawn, asset and port lifecycle probes. */
+    private static final List<Birds.Entry> FLYING=Birds.ALL.stream().filter(e -> e.kind().flies()).toList();
     private static boolean started;
     private static volatile boolean ready,done;
     private static volatile String failure;
     private static final List<SmallBird> BIRDS=new ArrayList<>();
-    private static final Vec3[] previous=new Vec3[Birds.ALL.size()];
-    private static final double[] distance=new double[Birds.ALL.size()],minimum=new double[Birds.ALL.size()];
+    private static final Vec3[] previous=new Vec3[FLYING.size()];
+    private static final double[] distance=new double[FLYING.size()],minimum=new double[FLYING.size()];
     static {Arrays.fill(minimum,999);}
     private static int ticks,cruising,clientWait;
 
@@ -41,10 +43,10 @@ final class BirdSkyClientQa {
                     player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.teleportTo(.5,161,-12.5);
                     // A high platform keeps terrain predictable without altering the birds' movement.
                     for(int x=-32;x<=32;x++)for(int z=-32;z<=32;z++)level.setBlock(new BlockPos(x,159,z),Blocks.MOSS_BLOCK.defaultBlockState(),2);
-                    int owl=Birds.ALL.indexOf(Birds.OWL),roofX=(owl%3-1)*10,roofZ=(owl/3)*16-8;
+                    int owl=FLYING.indexOf(Birds.OWL),roofX=(owl%3-1)*10,roofZ=(owl/3)*16-8;
                     for(int x=roofX-1;x<=roofX+1;x++)for(int z=roofZ-1;z<=roofZ+1;z++)level.setBlock(new BlockPos(x,164,z),Blocks.STONE.defaultBlockState(),2);
-                    for(int i=0;i<Birds.ALL.size();i++) {
-                        var entry=Birds.ALL.get(i);var bird=entry.type().get().create(level);
+                    for(int i=0;i<FLYING.size();i++) {
+                        var entry=FLYING.get(i);var bird=entry.type().get().create(level);
                         bird.setPos((i%3-1)*10+.5,160,(i/3)*16-8+.5);bird.getRandom().setSeed(901+i);
                         level.addFreshEntity(bird);BIRDS.add(bird);
                     }
@@ -56,7 +58,7 @@ final class BirdSkyClientQa {
         if(!done || mc.screen!=null)return;
         var clients=new ArrayList<SmallBird>();
         for(var entity:mc.level.entitiesForRendering())if(entity instanceof SmallBird bird && BIRDS.stream().anyMatch(other -> other.getUUID().equals(bird.getUUID())))clients.add(bird);
-        if(clients.size()!=Birds.ALL.size()){require(++clientWait<100,"Client must track all high-flying birds");return;}
+        if(clients.size()!=FLYING.size()){require(++clientWait<100,"Client must track all high-flying birds");return;}
         for(var bird:clients) {
             require(bird.getY()>188,"Client must receive the actual high-altitude flight");
             require(bird.shouldRenderAtSqrDistance(128*128),"Small birds must stay drawable from the ground");
@@ -73,10 +75,10 @@ final class BirdSkyClientQa {
             if(ticks%400==0)LogUtils.getLogger().info("BIRD SKY QA tick {}: heights {}, cruise {}",ticks,BIRDS.stream().map(b -> Math.round(b.getY()-160)).toList(),cruising);
             require(ticks<3200,"All species must climb and sustain sky flight; heights="+BIRDS.stream().map(Entity::getY).toList());
             if(high && cruising==0) {
-                cruising=1;for(int i=0;i<Birds.ALL.size();i++)previous[i]=BIRDS.get(i).position();
+                cruising=1;for(int i=0;i<FLYING.size();i++)previous[i]=BIRDS.get(i).position();
             } else if(cruising>0) {
                 cruising++;
-                for(int i=0;i<Birds.ALL.size();i++) {
+                for(int i=0;i<FLYING.size();i++) {
                     var bird=BIRDS.get(i);var pos=bird.blockPosition();
                     double clearance=bird.getY()-bird.level().getHeight(Heightmap.Types.MOTION_BLOCKING,pos.getX(),pos.getZ());
                     minimum[i]=Math.min(minimum[i],clearance);
@@ -85,7 +87,7 @@ final class BirdSkyClientQa {
                     require(bird.getY()<bird.level().getMaxBuildHeight()-1,"Bird must respect the build ceiling");
                 }
                 if(cruising>=600) {
-                    for(int i=0;i<Birds.ALL.size();i++) {
+                    for(int i=0;i<FLYING.size();i++) {
                         require(minimum[i]>=BIRDS.get(i).kind().minFlightHeight-8,"Cruising must not sink back toward the ground");
                         require(distance[i]>20,"Birds must fly circuits rather than hover motionless");
                     }

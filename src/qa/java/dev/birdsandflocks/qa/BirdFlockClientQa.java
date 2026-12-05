@@ -28,6 +28,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** Native group spawning and social AI, including reunion and leader loss, with no posed birds. */
 @EventBusSubscriber(modid=BirdsAndFlocks.ID,value=Dist.CLIENT)
 final class BirdFlockClientQa {
+    /** Flight-cycle probe: flightless penguins are covered by the spawn, asset and port lifecycle probes. */
+    private static final List<Birds.Entry> FLYING=Birds.ALL.stream().filter(e -> e.kind().flies()).toList();
     private static boolean started,checked;
     private static volatile boolean ready,done;
     private static volatile boolean viewingFlight;
@@ -50,8 +52,8 @@ final class BirdFlockClientQa {
                     level.getEntitiesOfClass(SmallBird.class,AREA).forEach(Entity::discard);
                     for(int x=-40;x<=40;x++)for(int z=-40;z<=40;z++)level.setBlock(new BlockPos(x,159,z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
                     checkNaturalSpawns(level);
-                    for(int i=0;i<Birds.ALL.size();i++) {
-                        var floor=new BlockPos((i%3-1)*10,159,(i/3)*16-8);var egg=new ItemStack(Birds.ALL.get(i).egg().get());
+                    for(int i=0;i<FLYING.size();i++) {
+                        var floor=new BlockPos((i%3-1)*10,159,(i/3)*16-8);var egg=new ItemStack(FLYING.get(i).egg().get());
                         player.setItemInHand(InteractionHand.MAIN_HAND,egg);
                         require(egg.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false))).consumesAction(),"Real flock egg must be accepted");
                     }
@@ -69,7 +71,7 @@ final class BirdFlockClientQa {
         if(received!=alive.size()){require(++clientWait<100,"Client must track each surviving flock member");return;}
         if(!checked) {
             if(Boolean.getBoolean("birdsandflocks.birdsMotionQa"))BirdFlightVisualQa.finishClient();
-            LogUtils.getLogger().info("BIRD FLOCK QA PASS: all {} species, native packs, real eggs, same-species sky cohesion, reunion, leader replacement, persistence and client tracking",Birds.ALL.size());checked=true;
+            LogUtils.getLogger().info("BIRD FLOCK QA PASS: all {} species, native packs, real eggs, same-species sky cohesion, reunion, leader replacement, persistence and client tracking",FLYING.size());checked=true;
         }
         if(ClientQa.captureEnabled("variants")){BirdVariantsGalleryQa.tick(mc);return;}
         mc.stop();
@@ -77,9 +79,9 @@ final class BirdFlockClientQa {
 
     private static void checkNaturalSpawns(ServerLevel level) {
         var registry=level.registryAccess().registryOrThrow(Registries.BIOME);
-        var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA,Biomes.JUNGLE,Biomes.PLAINS,Biomes.TAIGA,Biomes.SWAMP,Biomes.DESERT,Biomes.SNOWY_PLAINS);
-        for(int i=0;i<Birds.ALL.size();i++) {
-            var entry=Birds.ALL.get(i);var habitat=registry.getHolderOrThrow(habitats.get(i)).value();
+        var habitats=List.of(Biomes.FOREST,Biomes.PLAINS,Biomes.TAIGA,Biomes.JUNGLE,Biomes.PLAINS,Biomes.TAIGA,Biomes.SWAMP,Biomes.DESERT,Biomes.SNOWY_PLAINS,Biomes.RIVER,Biomes.BEACH);
+        for(int i=0;i<FLYING.size();i++) {
+            var entry=FLYING.get(i);var habitat=registry.getHolderOrThrow(habitats.get(i)).value();
             var spawn=habitat.getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().filter(s -> s.type==entry.type().get()).findFirst().orElseThrow();
             require(spawn.minCount==4 && spawn.maxCount==6,"Habitat must request an instant 4–6-bird pack");
             var settings=new MobSpawnSettings.Builder().creatureGenerationProbability(.01f).addSpawn(MobCategory.CREATURE,spawn).build();
@@ -105,7 +107,7 @@ final class BirdFlockClientQa {
             var level=Minecraft.getInstance().getSingleplayerServer().overworld();
             require(ticks<3600,"Flocks must climb and reunite without getting stranded");
             if(stage==0 && ticks>=30) {
-                for(var entry:Birds.ALL) {
+                for(var entry:FLYING) {
                     var group=level.getEntitiesOfClass(SmallBird.class,AREA,b -> b.kind()==entry.kind());
                     require(group.size()>=4 && group.size()<=6,"One egg must create 4–6 birds, with no recursive multiplication");
                     var bird=group.getFirst();var tag=new CompoundTag();require(bird.save(tag),"Bird must save");

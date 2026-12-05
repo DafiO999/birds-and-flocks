@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#birdsandflocks:spawns_river_mallard",
+  "spawners": {
+    "type": "birdsandflocks:river_mallard",
+    "weight": 12,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

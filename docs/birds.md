@@ -11,11 +11,13 @@ the MIT license on 2026-11-05. Witchcraft's metadata and license are separate.
 
 ## Implemented scope
 
-Nine small cuboid species: Grove Finch (gold/cream), Azure Swift (blue/teal),
+Twelve small cuboid species: Grove Finch (gold/cream), Azure Swift (blue/teal),
 Dusk Owl (violet/cream), Verdant Parakeet (green), Cloud Dove (white), Sable
-Raven (black), and — added on 2026-11-11 — Marsh Heron (slate/white), Dune
+Raven (black), — added on 2026-11-11 — Marsh Heron (slate/white), Dune
 Hoopoe (cinnamon with black-and-white bars) and Frost Puffin (black/white with
-an orange bill). Each has a separate entity type, distinct model, 6 HP,
+an orange bill), and — added on 2026-12-04, not yet released — River Mallard
+(green head, chestnut breast), Glacier Penguin (black/white, flightless) and
+Shore Gull (white/pale gray). Each has a separate entity type, distinct model, 6 HP,
 flock spawn egg and native 64×64 skin. The Creative tab and all entity,
 item, model and resource IDs use `birdsandflocks`.
 
@@ -30,14 +32,16 @@ item, model and resource IDs use `birdsandflocks`.
 | Marsh Heron | 0.46 × 0.88 | 24–40 blocks | Swamps, mangrove swamps | 8 |
 | Dune Hoopoe | 0.38 × 0.60 | 28–44 blocks | Deserts, badlands | 8 |
 | Frost Puffin | 0.40 × 0.58 | 36–56 blocks | Snowy plains, icy terrain, snowy beaches, frozen waterways | 8 |
+| River Mallard | 0.42 × 0.50 | 28–44 blocks | Rivers, swamps | 12 |
+| Glacier Penguin | 0.52 × 0.74 | Flightless | Snowy plains, snowy beaches, ice spikes, frozen rivers, frozen and deep frozen oceans | 8 |
+| Shore Gull | 0.42 × 0.56 | 44–68 blocks | Beaches, stony shores | 10 |
 
 The table describes standalone habitats. With Witchcraft installed, finches
 spawn **only** in `witchcraft:gilded_grove`, swifts **only** in
 `witchcraft:sorblands`, and owls do not spawn naturally. Eggs and commands remain
-available, and the other six species use their standalone habitat rules.
-Witchcraft's feather set was written for the original six species; it derives
-one feather per `BirdKind`, so it needs matching assets for the three new kinds
-(a change in the Witchcraft repository, not here). Conditional NeoForge
+available, and the other species use their standalone habitat rules.
+Witchcraft's feather set covers only the original six species by explicit ID;
+newer species shed nothing and need no Witchcraft change. Conditional NeoForge
 modifiers and Fabric habitat selection enable this without Witchcraft class
 references or a required dependency. Optional biome references are safe when
 Witchcraft is absent. Matching-loader/game integration currently exists on
@@ -57,7 +61,8 @@ attempt. It can spawn a flock when the shared creature cap is full and works
 in already-generated chunks.
 
 Bird-specific placement accepts exposed dirt-family blocks (including grass and
-podzol), leaves, moss, snow blocks and layers, mud, sand, terracotta and ice,
+podzol), leaves, moss, snow blocks and layers, mud, sand, gravel, stone,
+terracotta and ice,
 with light, fluid and collision checks. The canopy-aware heightmap finds the
 top surface, including leaves. The `birdsandflocks:bird_spawnable_on` tag
 controls valid supports and includes the shared `c:sands` tag. Spawn-group data
@@ -85,12 +90,31 @@ doves have measured beats and longer glides; ravens use slower strong strokes
 and sustained soaring. Herons use very slow deep strokes and long glides with
 the neck drawn back; hoopoes alternate short flaps and short coasts for an
 undulating, butterfly-like flight; puffins whirr quickly and rarely glide.
+Mallards fly fast and direct with whirring beats and short glides; gulls hold
+long, banked coastal glides between brief bursts of flapping.
 Climbing and obstacle recovery call for wingbeats.
 Powered wings have a quick downstroke, softer recovery and articulated tips.
 Glides hold a shallow upward V. The body banks and follows the flight pitch,
 the head partly stabilizes, the tail steers and the feet tuck backward.
 Steering changes by at most seven degrees per powered tick or four while
 gliding, with eased velocity. Individual beat phases avoid perfect synchrony.
+
+## Waterbirds and the flightless penguin
+
+Mallards, penguins and gulls swim. Water is not an escape trigger for them:
+they float on its surface, can rest, walk-paddle and peck (dabble) there, and
+landing sites on open water count as safe. Lava still forces an escape.
+Mallards strongly prefer an open-water landing within the usual 16-block
+search; gulls and penguins accept water but do not seek it.
+
+The Glacier Penguin never flies. It uses ground navigation from the moment it
+exists and keeps the shared flock schedule on foot: instead of taking off, the
+leader picks a new spot 6–14 blocks away and the flock walks there, hurrying
+when the spot is more than six blocks off. Ordinary expiry picks a random
+spot; a player within three blocks or damage picks the reachable spot farthest
+from the threat, with a three-second calm-down before the next flight on foot.
+It has no sky or formation flight and no flight pose; on the ground it waddles,
+rocking its body from foot to foot with flippers held slightly out.
 
 ## Ground and air cycle
 
@@ -125,7 +149,7 @@ The approved 1024×1024 PNG ships unchanged inside the JAR; the matching
 512×512 CurseForge upload copy is `curseforge/birdsandflocks-512.png`.
 
 As requested on 2026-11-05, feather items and passive shedding are removed from
-this mod. The Creative tab contains only the nine flock eggs. Death loot tables
+this mod. The Creative tab contains only the twelve flock eggs. Death loot tables
 are empty, and birds have no passive item rewards when this mod runs alone. Witchcraft
 optionally adds six of its own feather items and rare harmless shedding through
 a server tick listener. Birds and flocks! never registers feathers itself. Removed item models, textures
@@ -155,6 +179,17 @@ bars. The Frost Puffin stands upright and stocky: black back and cap, white
 cheeks and belly plate, short wings, stub tail, orange feet and a deep narrow
 bill with a slate base, orange middle and red tip.
 
+The River Mallard has a low, broad, boat-shaped gray body, a green head over a
+thin white collar, a chestnut breast, a flat broad yellow bill, a blue wing
+speculum edged in white, orange feet and the drake's small upturned tail curl.
+The Glacier Penguin is the bulkiest bird, upright and deliberately simple (nine
+cubes): a single 5×7×5 body box with a painted white front and warm upper breast,
+a 4×4×4 head, black back
+and hood, a golden ear patch, flat flippers, a slim bill with an orange lower
+stripe and plain feet; it has no chest plate, wing tips or tail geometry. The Shore Gull is white with a pale
+gray mantle, long swept wings with black tips and white mirrors, a stout yellow
+bill with a red spot and pinkish legs.
+
 Custom calls, breeding, taming and familiar/ritual
 integration are future concepts. No other Witchcraft gameplay is included.
 
@@ -163,7 +198,7 @@ integration are future concepts. No other Witchcraft gameplay is included.
 Fabric 1.21.1 reuses the root's behavior/model sources with loader-specific
 registration. The 26.1.2 builds share a separate API-adapted core, including
 render-state extraction and ValueInput/ValueOutput persistence with the same
-activity keys. All versions keep the nine species, habitat tags, 4–6-member
+activity keys. All versions keep the twelve species, habitat tags, 4–6-member
 packs, flight profiles, ground cycle and no-drop behavior. Shared skins, names,
 license and the selected icon come from the root resources. Modern spawn eggs
 use per-species colored 16px textures and current item definitions. Keep both

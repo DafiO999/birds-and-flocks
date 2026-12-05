@@ -24,7 +24,7 @@ final class BirdVariantsGalleryQa {
                 try {
                     var level=mc.getSingleplayerServer().overworld();
                     for(int x=-5;x<=5;x++)for(int z=-3;z<=3;z++)level.setBlock(new BlockPos(x,159,z),Blocks.MOSS_BLOCK.defaultBlockState(),2);
-                    var types=List.of(Birds.HERON,Birds.HOOPOE,Birds.PUFFIN);
+                    var types=List.of(Birds.MALLARD,Birds.PENGUIN,Birds.GULL);
                     for(int i=0;i<types.size();i++) {
                         int x=2-i*2;var bird=types.get(i).type().get().create(level);
                         level.setBlock(new BlockPos(x,159,0),Blocks.SMOOTH_STONE.defaultBlockState(),2);
@@ -48,7 +48,7 @@ final class BirdVariantsGalleryQa {
             mc.setCameraEntity(camera);
         }
         if(frame==90 && ClientQa.captureEnabled("variants"))Screenshot.grab(mc.gameDirectory,"variants.png",mc.getMainRenderTarget(),message -> {});
-        if(frame==105){LogUtils.getLogger().info("BIRD VARIANTS QA PASS: Marsh Heron, Dune Hoopoe and Frost Puffin model gallery");mc.stop();}
+        if(frame==105){LogUtils.getLogger().info("BIRD VARIANTS QA PASS: River Mallard, Glacier Penguin and Shore Gull model gallery");mc.stop();}
     }
     private BirdVariantsGalleryQa() {}
 }

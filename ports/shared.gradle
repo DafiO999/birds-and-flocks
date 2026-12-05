@@ -63,7 +63,7 @@ tasks.register('verifyPortJar') {
                     || !meta.contains('versionRange="[26.1.2]"') || entries.contains('fabric.mod.json'))
                     throw new GradleException('NeoForge release metadata does not match its target or credits.')
             }
-            for (def species : ['grove_finch','azure_swift','dusk_owl','verdant_parakeet','cloud_dove','sable_raven','marsh_heron','dune_hoopoe','frost_puffin']) {
+            for (def species : ['grove_finch','azure_swift','dusk_owl','verdant_parakeet','cloud_dove','sable_raven','marsh_heron','dune_hoopoe','frost_puffin','river_mallard','glacier_penguin','shore_gull']) {
                 def paths = ["assets/birdsandflocks/textures/entity/${species}.png", "data/birdsandflocks/loot_table/entities/${species}.json",
                     "data/birdsandflocks/tags/worldgen/biome/spawns_${species}.json",
                     "assets/birdsandflocks/${modern ? 'items' : 'models/item'}/${species}_spawn_egg.json"]

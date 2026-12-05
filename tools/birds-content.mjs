@@ -15,6 +15,9 @@ const species=[
   {id:'marsh_heron',name:'Marsh Heron',body:0x6F8496,light:0xA9BBC8,shade:0x4C5D6E,wing:0x5E7285,tip:0x2F3A48,head:0xEDEFF0,tail:0x566878,belly:0xE9EEF0,beak:0xE0B33C,feet:0xB9A04A},
   {id:'dune_hoopoe',name:'Dune Hoopoe',body:0xD9925A,light:0xF0B983,shade:0xA9643A,wing:0x2B2622,tip:0x2B2622,head:0xE09A5E,tail:0x2B2622,belly:0xEBC49A,beak:0x4A3B33,feet:0x6E6259},
   {id:'frost_puffin',name:'Frost Puffin',body:0x23272E,light:0x4A5362,shade:0x12151A,wing:0x1E2229,tip:0x15181D,head:0x23272E,tail:0x1A1D23,belly:0xF4F3EE,beak:0xE8662E,feet:0xF08A2C},
+  {id:'river_mallard',name:'River Mallard',body:0x9EA3A3,light:0xC9CDCB,shade:0x6F7577,wing:0x857B6E,tip:0x5A5248,head:0x1F6B45,tail:0x2C2B2A,belly:0x7A4632,beak:0xE1C14A,feet:0xEB8A2C},
+  {id:'glacier_penguin',name:'Glacier Penguin',body:0x1E232B,light:0x3A4350,shade:0x12161C,wing:0x1E232B,tip:0x151920,head:0x15181E,tail:0x15181E,belly:0xF5F4EE,beak:0x2A2A2E,feet:0x2A2A2E},
+  {id:'shore_gull',name:'Shore Gull',body:0xF4F5F2,light:0xFFFFFF,shade:0xCDD3D8,wing:0xA9B4BE,tip:0x24272B,head:0xF7F7F4,tail:0xF1F2EF,belly:0xFAFAF7,beak:0xEFC43F,feet:0xE3A27A},
 ];
 const rgba=color=>[color>>16&255,color>>8&255,color&255,255];
 const mix=(a,b,t)=>((Math.round((a>>16&255)*(1-t)+(b>>16&255)*t)<<16)
@@ -32,7 +35,7 @@ function skin(s) {
   };
   feathers(0,0,22,12,s.body,s.shade,s.light);
   feathers(0,16,22,12,s.head,mix(s.head,s.shade,.45),s.light);
-  feathers(24,0,14,s.id==='sable_raven' || s.id==='marsh_heron'?10:9,s.wing,mix(s.wing,s.tip,.7),s.light);
+  feathers(24,0,14,s.id==='sable_raven' || s.id==='marsh_heron' || s.id==='shore_gull'?10:9,s.wing,mix(s.wing,s.tip,.7),s.light);
   feathers(24,10,11,8,s.tip,mix(s.tip,0x202735,.25),s.wing);
   feathers(24,20,15,9,s.tail,s.tip,s.light);
   feathers(40,24,8,8,s.belly,mix(s.belly,s.body,.15),0xFFF2D5);
@@ -104,8 +107,31 @@ function skin(s) {
       fill(48,4,8,4,0x8D6F2F);
     }
     if(s.id==='cloud_dove')fill(24,6,14,1,mix(s.wing,s.tip,.45));
+    if(s.id==='river_mallard') {
+      // Green head over a thin white collar; blue speculum edged in white; chestnut breast.
+      fill(0,21,12,1,0xF1F0EA);
+      for(const x of [25,30]){fill(x,6,3,1,0x3D5FB0);fill(x,7,3,1,0xF1F0EA);}
+      for(let x=41;x<47;x+=2)pixels[26][x]=mix(s.belly,s.light,.25);
+    }
+    if(s.id==='glacier_penguin') {
+      // Black back and hood, white front plate, a golden ear patch and a warm upper breast.
+      const gold=0xF2A93B;
+      // The front of the single 5x7x5 body box carries the breast; there is no separate chest plate.
+      fill(5,5,5,7,s.belly);fill(10,0,5,5,s.belly);fill(5,5,5,1,0xF7C95A);fill(5,6,5,1,0xFAE6B0);
+      // The 4x4x4 head's side faces begin at (0,20) and (8,20); eyes sit one texel from the front edge
+      // with the golden ear patch curving behind and below them.
+      fill(0,22,3,1,gold);fill(9,22,3,1,gold);fill(0,21,2,1,gold);fill(10,21,2,1,gold);
+      pixels[21][2]=0x202020;pixels[21][9]=0x202020;
+      fill(51,0,2,3,0xE8833A);
+    }
+    if(s.id==='shore_gull') {
+      // Pale gray mantle, black wingtips with white mirrors and a red spot on the lower bill.
+      fill(6,0,4,6,s.wing);
+      for(const [x,y] of [[26,12],[30,12],[27,15],[32,15]])pixels[y][x]=0xF4F5F2;
+      fill(48,5,8,3,0xD8452E);
+    }
     // The two side faces of a 3x3x3 head begin at (0,19) and (6,19).
-    pixels[20][1]=0x202020;pixels[20][7]=0x202020;
+    if(s.id!=='glacier_penguin'){pixels[20][1]=0x202020;pixels[20][7]=0x202020;}
   }
   return png(64,64,(x,y)=>rgba(pixels[y][x]));
 }
@@ -137,12 +163,17 @@ const habitats={
   marsh_heron:{weight:8,biomes:['minecraft:swamp','minecraft:mangrove_swamp'],common:['is_swamp']},
   dune_hoopoe:{weight:8,biomes:['minecraft:desert','#minecraft:is_badlands'],common:['is_desert','is_badlands']},
   frost_puffin:{weight:8,biomes:['minecraft:snowy_plains','minecraft:ice_spikes','minecraft:snowy_beach','minecraft:frozen_ocean'],common:['is_snowy_plains','is_icy','is_aquatic_icy']},
+  river_mallard:{weight:12,biomes:['minecraft:river','minecraft:swamp'],common:['is_river']},
+  glacier_penguin:{weight:8,biomes:['minecraft:snowy_beach','minecraft:snowy_plains','minecraft:ice_spikes','minecraft:frozen_river','minecraft:frozen_ocean','minecraft:deep_frozen_ocean'],common:['is_icy','is_aquatic_icy','is_snowy_plains']},
+  shore_gull:{weight:10,biomes:['minecraft:beach','minecraft:stony_shore'],common:['is_beach','is_stony_shores']},
 };
 const commonTag=id => ({id:`#c:${id}`,required:false});
 write('data/birdsandflocks/tags/block/bird_spawnable_on.json',{
   replace:false,values:['#minecraft:dirt','#minecraft:leaves','minecraft:moss_block','minecraft:snow_block',
     // Wetland, desert/badlands and frozen-coast supports for the heron, hoopoe and puffin.
-    'minecraft:mud','#minecraft:sand','#minecraft:terracotta','minecraft:snow','#minecraft:ice',commonTag('sands')],
+    'minecraft:mud','#minecraft:sand','#minecraft:terracotta','minecraft:snow','#minecraft:ice',commonTag('sands'),
+    // Riverbank and rocky-coast supports for the mallard and gull.
+    'minecraft:gravel','minecraft:stone'],
 });
 // Integration is activated by mod presence, without linking to Witchcraft classes.
 const witchcraft={grove_finch:'gilded_grove',azure_swift:'sorblands',dusk_owl:null};
@@ -168,4 +199,4 @@ for(const [id,habitat] of Object.entries(habitats)) {
   }
 }
 fs.writeFileSync(langPath,JSON.stringify(lang,null,2)+'\n');
-console.log('Wrote nine bird skins, flock eggs, habitats, empty death loot tables and names; removed retired feather resources.');
+console.log('Wrote twelve bird skins, flock eggs, habitats, empty death loot tables and names; removed retired feather resources.');

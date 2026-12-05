@@ -13,6 +13,8 @@
     {
       "id": "#c:sands",
       "required": false
-    }
+    },
+    "minecraft:gravel",
+    "minecraft:stone"
   ]
 }

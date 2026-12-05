@@ -1,6 +1,6 @@
 # Birds and flocks!
 
-Bring a little life to the skies with nine colorful birds, each with its
+Bring a little life to the skies with twelve colorful birds, each with its
 own blocky model, plumage and flying style.
 
 - **Grove Finch** — golden birds of forests and meadows.
@@ -12,14 +12,18 @@ own blocky model, plumage and flying style.
 - **Marsh Heron** — long-legged birds with slow wingbeats and long glides, found in swamps and mangrove swamps.
 - **Dune Hoopoe** — cinnamon birds with a black-tipped crest and barred wings, found in deserts and badlands.
 - **Frost Puffin** — black-and-white birds with bright bills and quick wingbeats, found in snowy plains, ice spikes, snowy beaches and frozen oceans.
+- **River Mallard** — green-headed ducks of rivers and swamps that land on open water to float and dabble.
+- **Glacier Penguin** — flightless penguins that waddle and swim across snowy plains, snowy beaches, ice spikes and frozen waters.
+- **Shore Gull** — white-and-gray gulls with long glides, found on beaches and stony shores.
 
 Birds spawn in habitat-specific groups of **4–6** and flock with their own kind.
 Watch them climb into the sky, alternate wingbeats with gliding, bank through
 turns and regroup after separation. Flocks occasionally land to walk, rest and
 peck, then take off together. Approaching too closely or hurting a resting bird
-can startle the flock; sneak to get a closer look.
+can startle the flock; sneak to get a closer look. Penguins stay on foot and waddle off together
+instead.
 
-Nine flock spawn eggs are available in the **Birds and flocks!** Creative tab.
+Twelve flock spawn eggs are available in the **Birds and flocks!** Creative tab.
 This is an ambient wildlife mod: standalone birds have no item drops, taming or breeding.
 
 **Optional Witchcraft integration:** With Witchcraft installed, blue Azure

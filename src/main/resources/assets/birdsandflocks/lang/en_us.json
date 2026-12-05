@@ -17,5 +17,11 @@
   "entity.birdsandflocks.dune_hoopoe": "Dune Hoopoe",
   "item.birdsandflocks.dune_hoopoe_spawn_egg": "Dune Hoopoe Spawn Egg",
   "entity.birdsandflocks.frost_puffin": "Frost Puffin",
-  "item.birdsandflocks.frost_puffin_spawn_egg": "Frost Puffin Spawn Egg"
+  "item.birdsandflocks.frost_puffin_spawn_egg": "Frost Puffin Spawn Egg",
+  "entity.birdsandflocks.river_mallard": "River Mallard",
+  "item.birdsandflocks.river_mallard_spawn_egg": "River Mallard Spawn Egg",
+  "entity.birdsandflocks.glacier_penguin": "Glacier Penguin",
+  "item.birdsandflocks.glacier_penguin_spawn_egg": "Glacier Penguin Spawn Egg",
+  "entity.birdsandflocks.shore_gull": "Shore Gull",
+  "item.birdsandflocks.shore_gull_spawn_egg": "Shore Gull Spawn Egg"
 }
