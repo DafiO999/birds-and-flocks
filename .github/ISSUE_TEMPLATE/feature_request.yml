@@ -1,0 +1,28 @@
+name: Feature request
+description: A new bird, behaviour, habitat, Minecraft version or compatibility with another mod.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What you'd like
+      description: The bird, behaviour or problem you have in mind, and why it would make the world feel more alive.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Details
+      description: Where the bird lives, how it moves and flocks, what it looks like. Real-world references are welcome.
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other mods involved
+      description: For compatibility requests, the mod's name, version and link.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues.
+          required: true

@@ -18,14 +18,23 @@ crash-reports/
 hs_err_pid*
 replay_pid*
 
-# Regenerated CurseForge upload artifacts and checksums
-/curseforge/files/
-/curseforge/release-manifest.json
-/curseforge/*-release.zip
-/curseforge/*.mp4
+# Local docs, dev notes and release material (CurseForge description, upload notes, built jars)
+/docs/
+
+# Videos and other promo material are not kept in git
+promo/
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+
+# Python bytecode from running the release scripts
+__pycache__/
 
 # Local IDE and machine configuration
 .idea/
+.run/
 *.iml
 *.ipr
 *.iws
