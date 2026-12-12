@@ -30,14 +30,15 @@ Witchcraft.
 | Metadata | Value |
 | --- | --- |
 | Mod ID | `birdsandflocks` |
-| Version | `0.1.4` |
-| Minecraft | 1.21.1–1.21.11 and stable 26.1–26.3 |
-| Loaders | Fabric and NeoForge, with one JAR per loader and Minecraft family |
+| Version | `0.1.5` |
+| Minecraft | 1.21.1–1.21.11 and stable 26.1–26.4 |
+| Loaders | Fabric and NeoForge; one JAR per Minecraft family works on both |
 | Java | 21 for 1.21.x, 25 for 26.x |
 | Author | BuildWithoutReason |
 | License | [MIT](LICENSE) |
 
-Install the JAR for your Minecraft family and loader on both client and server.
+Install the JAR for your Minecraft family (1.21.x or 26.x) on both client and server;
+the same file works on Fabric and NeoForge.
 Fabric builds also require Fabric API for that Minecraft version. NeoForge
 builds require no additional library mods. Witchcraft, ParticleFXLib
 and TerraBlender are not dependencies.

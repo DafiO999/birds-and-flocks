@@ -78,6 +78,41 @@ def adapt_121(repo, java, game, loader):
         ])
 
 
+def adapt_264(java, loader):
+    # 26.4 removed Mth.clamp in favor of Java's Math.clamp and dropped the fall distance argument.
+    for path in java.rglob('*.java'):
+        source = path.read_text()
+        if 'Mth.clamp(' in source:
+            path.write_text(source.replace('Mth.clamp(', 'Math.clamp('))
+    package = java / 'dev/birdsandflocks'
+    rewrite(package / 'bird/SmallBird.java', [
+        ('checkFallDamage(double distance,boolean grounded,', 'checkFallDamage(boolean grounded,'),
+    ])
+    if loader == 'fabric':
+        rewrite(package / 'bird/Birds.java', [('.spawnEgg(type)', '.spawns(type)')])
+        # Fabric API dropped EntityRendererRegistry; register in the game's client registry under the entity ID.
+        rewrite(package / 'client/BirdClient.java', [
+            ('import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;\n', ''),
+            ('EntityRendererRegistry.register(e.type().get(),context -> new SmallBirdRenderer(context,e.kind()));',
+             'net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,'
+             'net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.type().get()),'
+             '(net.minecraft.client.renderer.entity.EntityRendererProvider<dev.birdsandflocks.bird.SmallBird>)'
+             'context -> new SmallBirdRenderer(context,e.kind()));'),
+        ])
+    else:
+        rewrite(package / 'bird/Birds.java', [('props.spawnEgg(type.get())', 'props.spawns(type.get())')])
+        # Entity renderers are a client registry in 26.4.
+        rewrite(package / 'client/BirdClient.java', [
+            ('''    @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        for(var entry:Birds.ALL)event.registerEntityRenderer(entry.type().get(),context -> new SmallBirdRenderer(context,entry.kind()));
+    }''', '''    private static final net.neoforged.neoforge.client.registries.DependentDeferredRegister.EntityRenderers RENDERERS=
+        net.neoforged.neoforge.client.registries.DependentDeferredRegister.createEntityRenderers(BirdsAndFlocks.ID);
+    static {
+        for(var entry:Birds.ALL)RENDERERS.registerRenderer(entry.type(),context -> new SmallBirdRenderer(context,entry.kind()));
+    }'''),
+        ])
+
+
 def generate(repo, game, loader, output):
     modern = game.startswith('26.')
     legacy = game == '1.21.1'
@@ -91,18 +126,20 @@ def generate(repo, game, loader, output):
     if not (legacy and loader == 'neoforge'):
         loader_port = repo / 'ports' / f'{loader}-{"1.21.1" if legacy else "26.1.2"}'
         copy(loader_port / 'src/main/java', java)
-    if game in ('26.2', '26.3'):
+    if game in ('26.2', '26.3', '26.4'):
         bird = java / 'dev/birdsandflocks/bird/SmallBird.java'
         source = bird.read_text()
         source = source.replace('import net.minecraft.world.entity.animal.FlyingAnimal;\n', '')
         source = source.replace(' implements FlyingAnimal', '')
         source = source.replace('@Override public boolean isFlying()', 'public boolean isFlying()')
         bird.write_text(source)
-    if game == '26.3':
+    if game in ('26.3', '26.4'):
         rewrite(java / 'dev/birdsandflocks/bird/BirdNaturalSpawns.java', [
             ('(type, pos, origin) -> level.isPositionEntityTicking(pos)',
              '(type, spawnLevel, pos, origin) -> spawnLevel.isPositionEntityTicking(pos)'),
         ])
+    if game == '26.4':
+        adapt_264(java, loader)
     if not legacy and not modern:
         adapt_121(repo, java, game, loader)
     patch = 0 if modern else int(game.split('.')[-1])
@@ -121,7 +158,7 @@ def generate(repo, game, loader, output):
         rewrite(java / 'dev/birdsandflocks/client/BirdClient.java', [
             ('    private BirdClient() {}', '''    public static void register(net.neoforged.bus.api.IEventBus bus) {
         bus.addListener(BirdClient::layers);
-        bus.addListener(BirdClient::renderers);
+        ''' + ('RENDERERS.register(bus);' if game == '26.4' else 'bus.addListener(BirdClient::renderers);') + '''
     }
     private BirdClient() {}'''),
         ])
@@ -130,6 +167,12 @@ def generate(repo, game, loader, output):
             for path in (assets / 'data/birdsandflocks/neoforge/biome_modifier').glob('*.json'):
                 content = json.loads(path.read_text())
                 content['spawners'] = [content['spawners']]
+                if game == '26.4':
+                    # 26.4 reads one count provider instead of minCount/maxCount. Keeping both lets
+                    # the shared 26.x family JAR carry one file that every 26.x release accepts.
+                    for entry in content['spawners']:
+                        entry['count'] = {'type': 'minecraft:uniform', 'min_inclusive': entry['minCount'],
+                                          'max_inclusive': entry['maxCount']}
                 path.write_text(json.dumps(content, indent=2))
 
 

@@ -48,9 +48,10 @@ final class ClientQa {
             created=true;var ui=screen.getUiState();
             ui.setName("Birds and flocks standalone QA");ui.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);ui.setAllowCommands(true);
             var registry=ui.getSettings().worldgenLoadContext().registryOrThrow(Registries.WORLD_PRESET);
-            boolean gallery=Boolean.getBoolean("birdsandflocks.birdsReleaseGallery");
-            ui.setWorldType(new WorldCreationUiState.WorldTypeEntry(registry.getHolderOrThrow(gallery?WorldPresets.NORMAL:WorldPresets.FLAT)));
+            boolean gallery=Boolean.getBoolean("birdsandflocks.birdsReleaseGallery"),world=Boolean.getBoolean("birdsandflocks.birdsWorldQa");
+            ui.setWorldType(new WorldCreationUiState.WorldTypeEntry(registry.getHolderOrThrow(gallery||world?WorldPresets.NORMAL:WorldPresets.FLAT)));
             if(gallery){ui.setName("Birds and flocks release gallery");ui.setSeed("2401105");}
+            else if(world){ui.setName("Birds and flocks world spawn QA");ui.setSeed("2401105");}
             else ui.updateDimensions((access,dimensions) -> {
                 boolean spawnQa=Boolean.getBoolean("birdsandflocks.birdsSpawnQa");
                 var biome=spawnQa?BirdBiomeSpawnQa.ARID_FLATS:Biomes.PLAINS;

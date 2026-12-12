@@ -2,8 +2,8 @@ import groovy.json.JsonSlurper
 
 plugins {
     id 'base'
-    id 'net.fabricmc.fabric-loom-remap' version '1.19.4' apply false
-    id 'net.fabricmc.fabric-loom' version '1.19.4' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
     id 'net.neoforged.moddev' version '2.0.148' apply false
 }
 
@@ -109,7 +109,7 @@ configure(targets) { Project target ->
 
 def releaseBundles = tasks.register('releaseBundles') {
     group = 'build'
-    description = 'Builds the Fabric and NeoForge JARs for Minecraft 1.21.x and 26.x.'
+    description = 'Builds one JAR per Minecraft family (1.21.x and 26.x), each for both Fabric and NeoForge.'
     doFirst {
         if (targets.size() != 2 * versions.size()) {
             throw new GradleException('Build all versions and loaders when preparing a release')
@@ -117,39 +117,42 @@ def releaseBundles = tasks.register('releaseBundles') {
     }
 }
 
-targets.groupBy { project -> [project.parent.name, project.name.startsWith('26.') ? '26.x' : '1.21.x'] }.each { slot, builds ->
-    def (loader, family) = slot
-    def games = versions.keySet().findAll { it.startsWith(family == '26.x' ? '26.' : '1.21.') }
-    if (builds.collect { it.name }.toSet() != games.toSet()) return
+targets.groupBy { project -> project.name.startsWith('26.') ? '26.x' : '1.21.x' }.each { family, builds ->
+    def games = versions.keySet().findAll { it.startsWith(family == '26.x' ? '26.' : '1.21.') }.toList()
+    def complete = ['fabric', 'neoforge'].every { loader ->
+        builds.findAll { it.parent.name == loader }.collect { it.name }.toSet() == games.toSet()
+    }
+    if (!complete) return
 
-    def oldest = builds.find { it.name == games.first() }
-    def fabric = loader == 'fabric'
-    def bundleClass = fabric ? 'FabricBundle.java' : 'NeoForgeBundle.java'
-    def suffix = loader.capitalize() + (family == '26.x' ? '26' : '121')
-    def bootstrap = tasks.register("bootstrap${suffix}", JavaCompile) {
-        source = fileTree('bootstrap') { include '**/Variant.java', "**/${bundleClass}" }
-        classpath = oldest.sourceSets.main.compileClasspath
-        javaCompiler = oldest.tasks.named('compileJava', JavaCompile).flatMap { it.javaCompiler }
-        destinationDirectory = layout.buildDirectory.dir("bootstrap/${loader}/${family}")
-        sourceCompatibility = '21'
-        targetCompatibility = '21'
-        options.release = 21
-        options.compilerArgs.add('-proc:none')
+    def suffix = family == '26.x' ? '26' : '121'
+    def bootstraps = ['fabric', 'neoforge'].collect { loader ->
+        def oldest = builds.find { it.parent.name == loader && it.name == games.first() }
+        def bundleClass = loader == 'fabric' ? 'FabricBundle.java' : 'NeoForgeBundle.java'
+        tasks.register("bootstrap${loader.capitalize()}${suffix}", JavaCompile) {
+            source = fileTree('bootstrap') { include '**/Variant.java', "**/${bundleClass}" }
+            classpath = oldest.sourceSets.main.compileClasspath
+            javaCompiler = oldest.tasks.named('compileJava', JavaCompile).flatMap { it.javaCompiler }
+            destinationDirectory = layout.buildDirectory.dir("bootstrap/${loader}/${family}")
+            sourceCompatibility = '21'
+            targetCompatibility = '21'
+            options.release = 21
+            options.compilerArgs.add('-proc:none')
+        }
     }
     def bundle = tasks.register("bundle${suffix}", FamilyJar) {
-        it.loader.set(loader)
         it.family.set(family)
-        it.bootstrap.set(bootstrap.flatMap { it.destinationDirectory })
-        archive.set(layout.buildDirectory.file("release/birdsandflocks-${loader}-${family}-${mod.mod_version}.jar"))
-        games.each { game ->
-            def project = builds.find { it.name == game }
-            def jar = project.tasks.named(fabric && family == '1.21.x' ? 'remapJar' : 'jar')
+        it.games.set(games)
+        bootstraps.each { compile -> it.bootstraps.from(compile.flatMap { c -> c.destinationDirectory }) }
+        archive.set(layout.buildDirectory.file("release/birdsandflocks-${family}-${mod.mod_version}.jar"))
+        builds.each { project ->
+            def loader = project.parent.name
+            def jar = project.tasks.named(loader == 'fabric' && family == '1.21.x' ? 'remapJar' : 'jar')
             dependsOn jar
             def path = jar.flatMap { it.archiveFile }
             variants.from path
-            archiveNames.put(game, path.map { it.asFile.name })
-            neoForgeRanges.put(game, versions[game].neoforge_range)
+            archiveNames.put("${loader}/${project.name}".toString(), path.map { it.asFile.name })
         }
+        games.each { game -> neoForgeRanges.put(game, versions[game].neoforge_range) }
     }
     releaseBundles.configure { dependsOn bundle }
 }

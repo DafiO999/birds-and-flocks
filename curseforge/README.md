@@ -3,22 +3,21 @@
 - **Project:** [Birds and Flocks!](https://www.curseforge.com/minecraft/mc-mods/birds-and-flocks) (1784954)
 - **Author:** BuildWithoutReason
 - **License:** MIT
-- **Release:** 0.1.4 — Modded biome spawning
-- **Game:** Minecraft 1.21.1 through 1.21.11 and the five stable releases from 26.1 through 26.3
+- **Release:** 0.1.5 — Mallards, Penguins and Gulls
+- **Game:** Minecraft 1.21.1 through 1.21.11 and the six stable releases from 26.1 through 26.4
 - **Loaders:** Fabric and NeoForge
 - **Java:** 21 for 1.21.x and 25 for 26.x
 - **Environment:** client and server; Fabric builds require Fabric API
 
 Use `summary.txt` and `description.md` for the project page. The upload folder
-has a short changelog and four gameplay JARs. Upload each JAR as a **Release**
-file and select the loader and all its listed Minecraft versions.
+has a short changelog and two gameplay JARs. Each JAR works on both Fabric and
+NeoForge. Upload each as a **Release** file and select **both** loaders and all
+its listed Minecraft versions.
 
-| Minecraft | Loader | Upload JAR | Required mod relation |
+| Minecraft | Loaders | Upload JAR | Required mod relation |
 | --- | --- | --- | --- |
-| 1.21.1–1.21.11 | NeoForge | `birdsandflocks-neoforge-1.21.x-0.1.4.jar` | None |
-| 1.21.1–1.21.11 | Fabric | `birdsandflocks-fabric-1.21.x-0.1.4.jar` | Fabric API |
-| 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | NeoForge | `birdsandflocks-neoforge-26.x-0.1.4.jar` | None |
-| 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | Fabric | `birdsandflocks-fabric-26.x-0.1.4.jar` | Fabric API |
+| 1.21.1–1.21.11 | Fabric, NeoForge | `birdsandflocks-1.21.x-0.1.5.jar` | Fabric API (Fabric only) |
+| 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | Fabric, NeoForge | `birdsandflocks-26.x-0.1.5.jar` | Fabric API (Fabric only) |
 
 ## Future releases
 
@@ -49,4 +48,4 @@ ImageMagick installation:
 magick src/main/resources/birdsandflocks.png -filter Lanczos -resize 512x512 -strip -define png:color-type=2 curseforge/birdsandflocks-512.png
 ```
 
-The standalone NeoForge 1.21.1 build also produces `build/libs/birdsandflocks-0.1.4.jar`.
+The standalone NeoForge 1.21.1 build also produces `build/libs/birdsandflocks-0.1.5.jar`.

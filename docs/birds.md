@@ -2,9 +2,10 @@
 
 Copied from the current Witchcraft bird implementation on 2026-11-05. This is
 now the sole owner of the bird mobs: Witchcraft requires this separate mod
-and adds feathers without retaining duplicate mobs. Version 0.1.4 supports
-Minecraft 1.21.1 through 1.21.11 and 26.1, 26.1.1, 26.1.2, 26.2 and 26.3 on
-Fabric and NeoForge through four release JARs. The 1.21.x builds use Java 21
+and adds feathers without retaining duplicate mobs. Version 0.1.5 supports
+Minecraft 1.21.1 through 1.21.11 and 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4 on
+Fabric and NeoForge through two release JARs, one per Minecraft family; each
+works on both loaders. The 1.21.x builds use Java 21
 and 26.x uses Java 25. See `ports/README.md` for the version-specific layout.
 For this standalone release, the user selected author BuildWithoutReason and
 the MIT license on 2026-11-05. Witchcraft's metadata and license are separate.

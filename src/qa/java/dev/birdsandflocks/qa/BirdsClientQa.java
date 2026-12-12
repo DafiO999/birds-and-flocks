@@ -8,6 +8,7 @@ final class BirdsClientQa {
         if(Boolean.getBoolean("birdsandflocks.birdsReleaseGallery")){BirdReleaseGallery.tick(mc);return;}
         if(Boolean.getBoolean("birdsandflocks.birdsIconQa")){BirdIconCapture.tick(mc);return;}
         if(Boolean.getBoolean("birdsandflocks.birdsGroundQa")){BirdGroundClientQa.tick(mc);return;}
+        if(Boolean.getBoolean("birdsandflocks.birdsWorldQa")){BirdWorldSpawnQa.tick(mc);return;}
         if(Boolean.getBoolean("birdsandflocks.birdsSpawnQa")){BirdBiomeSpawnQa.tick(mc);return;}
         if(Boolean.getBoolean("birdsandflocks.birdsFlockQa")){BirdFlockClientQa.tick(mc);return;}
         if(Boolean.getBoolean("birdsandflocks.birdsSkyQa")){BirdSkyClientQa.tick(mc);return;}

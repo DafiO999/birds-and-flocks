@@ -17,18 +17,18 @@ public final class FabricBundle implements ModInitializer, ClientModInitializer 
 
     @Override public void onInitialize() {
         String version = minecraft();
-        var entry = (ModInitializer) Variant.initialize(Variant.implementation(version, false), "BirdsAndFlocks", new Class<?>[0]);
+        var entry = (ModInitializer) Variant.initialize(Variant.implementation(version, "fabric"), "BirdsAndFlocks", new Class<?>[0]);
         entry.onInitialize();
     }
 
     @Override public void onInitializeClient() {
-        var entry = (ClientModInitializer) Variant.initialize(Variant.implementation(minecraft(), false), "client.BirdClient", new Class<?>[0]);
+        var entry = (ClientModInitializer) Variant.initialize(Variant.implementation(minecraft(), "fabric"), "client.BirdClient", new Class<?>[0]);
         entry.onInitializeClient();
     }
 
     public static final class Mixins implements IMixinConfigPlugin {
         @Override public List<String> getMixins() {
-            return List.of(Variant.subpackage(minecraft()) + ".SpawnPlacementsAccessor");
+            return List.of("fabric." + Variant.subpackage(minecraft()) + ".SpawnPlacementsAccessor");
         }
 
         @Override public void onLoad(String mixinPackage) {}

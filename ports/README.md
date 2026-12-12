@@ -1,17 +1,20 @@
 # Loader and Minecraft ports
 
-All targets use mod ID `birdsandflocks`, version `0.1.4`, author
+All targets use mod ID `birdsandflocks`, version `0.1.5`, author
 **BuildWithoutReason**, the **MIT** license and the same approved icon.
 
 ## Multi-version release build
 
 `ports/universal` compiles each listed game and loader against its pinned API.
-The packaging task places the compiled implementations in distinct packages.
-Each JAR selects its implementation at startup, and Fabric selects the spawn
+The packaging task builds one JAR per Minecraft family containing both
+loaders. It carries both `fabric.mod.json` and `META-INF/neoforge.mods.toml`
+and places each loader's build of each version in its own package
+(`dev.birdsandflocks.variant.<loader>.mc<version>`). At startup the loader's
+own bootstrap selects its implementation, and Fabric selects the spawn
 placement mixin for that version. NeoForge 1.21.1 keeps the public bird class
 names used by Witchcraft. Every implementation keeps the `birdsandflocks`
 registry IDs and save keys. The `versions.json` file in this build lists the
-toolchain and loader pins for the 16 Minecraft versions.
+toolchain and loader pins for the 17 Minecraft versions.
 
 Build using the project QA wrapper, then package from the isolated mirror:
 
@@ -23,11 +26,26 @@ pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('releaseBundles','--proj
 python3 tools/package-curseforge.py --build-root /path/to/isolated/qa/mirror
 ```
 
-The universal build uses its own Gradle 9.9.1 wrapper and Loom 1.19.4. Outputs
+The universal build uses its own Gradle 9.9.1 wrapper and Loom 1.19.7. Outputs
 are under `ports/universal/build/release/` inside the mirror. The packager
 checks every compiled implementation and the JAR's loader metadata before
-copying the four files into the upload folder. `-Ptargets=1.21.11,26.3` and
+copying the two files into the upload folder. `-Ptargets=1.21.11,26.3` and
 `-Ploaders=fabric` can limit an individual port build while iterating.
+
+26.4 builds from the 26.1.2 sources with `prepare_sources.py` adjustments:
+`Math.clamp` replaces the removed `Mth.clamp`, `checkFallDamage` has no
+distance argument, spawn eggs use `Item.Properties.spawns`, and entity
+renderers go into the game's client renderer registry (NeoForge through
+`DependentDeferredRegister.createEntityRenderers`). NeoForge spawn entries in
+the 26.x JAR carry both `minCount`/`maxCount` and 26.4's `count` provider.
+Loom 1.19.7 is the first
+version used here that can set up 26.4.
+
+If Maven Central returns 404 for an artifact that exists (seen over IPv4 for
+ASM 9.9.1 and some Jackson/Gson parent POMs), build once online: buildSrc reads
+ASM from Fabric's Maven first. For other missing POMs, a temporary Gradle init
+script in the isolated Gradle home can add `https://maven.neoforged.net/releases`
+as a mirror; remove it after the build.
 
 ## Standalone development builds
 

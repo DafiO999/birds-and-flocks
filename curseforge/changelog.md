@@ -1,3 +1,13 @@
+# 0.1.5 — Mallards, Penguins and Gulls
+
+- **River Mallard** flocks appear along rivers and in swamps. They prefer to land on open water, where they float and dabble.
+- **Glacier Penguin** flocks appear in snowy plains, snowy beaches, ice spikes, frozen rivers, and frozen oceans. Penguins can't fly: they waddle together to new spots, swim, and shuffle away when startled.
+- **Shore Gull** flocks appear on beaches and stony shores, with long coastal glides.
+- Mallards, penguins, and gulls can rest on water instead of flying away from it.
+- Natural spawning now also works on exposed gravel and stone.
+- The Creative tab now has twelve flock eggs.
+- Now two files instead of four: one for Minecraft 1.21.1–1.21.11 and one for 26.1–26.4. Each file works on both Fabric and NeoForge. Fabric still requires Fabric API.
+
 # 0.1.4 — Modded biome spawning
 
 - Birds can now spawn naturally in matching modded biomes through shared habitat tags.

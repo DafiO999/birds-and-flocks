@@ -1,3 +1,6 @@
 plugins { id 'groovy-gradle-plugin' }
-repositories { mavenCentral(); gradlePluginPortal() }
+// Fabric's Maven mirrors the same ASM artifacts. It comes first because Maven Central's
+// IPv4 edge has returned 404 for ASM 9.9.1, and Gradle downloads a JAR only from the
+// repository that supplied its metadata.
+repositories { maven { url = 'https://maven.fabricmc.net/' }; mavenCentral(); gradlePluginPortal() }
 dependencies { implementation 'org.ow2.asm:asm-commons:9.9.1' }

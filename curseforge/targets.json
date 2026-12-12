@@ -18,28 +18,25 @@
       "26.1.1",
       "26.1.2",
       "26.2",
-      "26.3"
+      "26.3",
+      "26.4"
     ]
   },
   "targets": [
     {
       "family": "1.21.x",
-      "loader": "neoforge",
-      "java": 21
-    },
-    {
-      "family": "1.21.x",
-      "loader": "fabric",
+      "loaders": [
+        "fabric",
+        "neoforge"
+      ],
       "java": 21
     },
     {
       "family": "26.x",
-      "loader": "neoforge",
-      "java": 25
-    },
-    {
-      "family": "26.x",
-      "loader": "fabric",
+      "loaders": [
+        "fabric",
+        "neoforge"
+      ],
       "java": 25
     }
   ]

@@ -2,9 +2,11 @@ package dev.birdsandflocks.bundle;
 
 
 final class Variant {
-    static String implementation(String minecraft, boolean preserveLegacyNames) {
-        if (preserveLegacyNames && minecraft.equals("1.21.1")) return "dev.birdsandflocks";
-        return "dev.birdsandflocks.variant." + subpackage(minecraft);
+    /** Each loader's build of each Minecraft version lives in its own package inside the shared family JAR. */
+    static String implementation(String minecraft, String loader) {
+        // NeoForge 1.21.1 keeps the public class names that Witchcraft links against.
+        if (loader.equals("neoforge") && minecraft.equals("1.21.1")) return "dev.birdsandflocks";
+        return "dev.birdsandflocks.variant." + loader + "." + subpackage(minecraft);
     }
 
     static String subpackage(String minecraft) {

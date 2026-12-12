@@ -59,6 +59,37 @@ take over another project's display or run concurrent clients on `:99`.
 `verifyStandaloneJar` is part of `check`. Development fixtures live in `src/qa`
 and are excluded from both release and sources JARs, even when QA is enabled.
 
+For an unmodified generated world, use `-PbirdsWorldQa=true`. It creates a
+normal world (seed `2401105`), finds ten habitat biomes, then stays 2,800 ticks
+at each one at 80 TPS. The probe counts birds that exist shortly after arrival
+and birds that appear later from live spawning. It reports the results and
+leaves the client parked beside the nearest bird for one optional `shot`.
+It makes no assertions. Most sites near spawn were generated before the visit,
+so their "after chunk generation" count is a lower bound.
+
+## Normal-world spawning: 2026-12-07
+
+NeoForge 1.21.1, standalone, `-PbirdsWorldQa=true`. Birds appeared naturally in all
+ten visited habitats (generation + live counts):
+
+| Site | Birds | Species |
+| --- | --- | --- |
+| Plains | 0 + 18 | Dove 18 |
+| Forest | 0 + 2 | Swift 2 |
+| Taiga | 12 + 8 | Owl 6, Raven 10, Parakeet 4 |
+| Jungle | 1 + 0 | Parakeet 1 |
+| Swamp | 0 + 14 | Owl 6, Mallard 6, Parakeet 2 |
+| Desert | 0 + 6 | Hoopoe 1, Mallard 5 |
+| Snowy plains | 15 + 18 | Penguin 16, Puffin 8, Dove 9 |
+| River | 0 + 2 | Gull 2 |
+| Beach | 0 + 8 | Gull 5, Mallard 3 |
+| Stony shore | 4 + 1 | Swift 3, Gull 2 |
+
+All twelve species except Grove Finch and Marsh Heron appeared in this one
+sample. Forest and jungle produced few or no native birds. The forest, jungle,
+river and stony-shore sites were next to spawn. Evidence:
+`.minecraft-qa/world-spawn-client.log` and `.minecraft-qa/world-spawn.png`.
+
 ## Modded habitats and live spawning
 
 The NeoForge 1.21.1 spawn probe passed all nine native generation checks.
@@ -67,6 +98,46 @@ filled by other animals. The shared sand tag accepted the fixture's ground
 block. The universal `compileJava` task passed for all 32 game/loader targets.
 The 0.1.4 release packager verified all four family JARs, including the new
 spawn implementation for every supported version and the absence of QA files.
+
+## Minecraft 26.4 support: 2026-12-12
+
+26.4 was added to the 26.x family with Fabric API `0.169.3+26.4`, NeoForge
+`26.4.0.21-beta` and Loom 1.19.7 (1.19.4 cannot set up 26.4). `releaseBundles`
+built all 34 game/loader targets and the packager verified both JARs. The
+1.21.x JAR is byte-identical to the one tested on 2026-12-05, so the Loom
+upgrade did not change it.
+
+The 26.x JAR was staged alone with `-PbundleQa` in hidden Xvfb `:99` and
+opened a disposable world:
+| Target | Result |
+| --- | --- |
+| NeoForge 26.4 | Joined the world; summoned heron, penguin and gull; gave a mallard egg. Penguin and egg rendered. |
+| Fabric 26.4 | Same commands. A still (NoAI) heron, penguin and gull all rendered. |
+| NeoForge 26.3 | New world loaded without registry errors (the shared biome modifiers carry both spawn count formats). |
+
+The first NeoForge 26.4 world run found registry errors: 26.4 reads a single
+`count` provider in spawn entries. The family JAR now writes `count` beside
+`minCount`/`maxCount` for every 26.x version; each release ignores the other's
+keys. Logs: `.minecraft-qa/release-0.1.5-26.4-<loader>-<version>-world.log`;
+screenshots `neoforge-26.4.png` and `fabric-26.4-still.png`. Natural spawning,
+flock flight and the ground lifecycle were not run on 26.4, and Fabric 26.3
+and the other 26.x versions were not relaunched.
+
+## 0.1.5 release JARs on both loaders: 2026-12-05
+
+`releaseBundles` built the two family JARs, and the packager verified the Fabric
+and NeoForge metadata plus every loader/version implementation in each. Each JAR
+was staged alone with `-PbundleQa` and launched in hidden Xvfb `:99`:
+
+| JAR | Fabric | NeoForge |
+| --- | --- | --- |
+| `birdsandflocks-1.21.x-0.1.5.jar` | 1.21.11: loaded 0.1.5 | 1.21.1: loaded 0.1.5 |
+| `birdsandflocks-26.x-0.1.5.jar` | 26.3: loaded 0.1.5 | 26.3: loaded 0.1.5 |
+
+Every client reached the title screen and started its sound engine without
+errors. These were load checks only; behavior probes for the new species passed
+before packaging and were not repeated. Logs:
+`.minecraft-qa/release-0.1.5-<loader>-<version>.log`.
 
 ## Heron, hoopoe and puffin: 2026-11-11
 

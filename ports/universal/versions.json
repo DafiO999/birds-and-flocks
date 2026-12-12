@@ -94,5 +94,11 @@
     "fabric_api_version": "0.166.2+26.3",
     "neoforge_version": "26.3.0.102",
     "neoforge_range": "[26.3.0.0,26.3.1)"
+  },
+  "26.4": {
+    "java_version": "25",
+    "fabric_api_version": "0.169.3+26.4",
+    "neoforge_version": "26.4.0.21-beta",
+    "neoforge_range": "[26.4.0.0,26.4.1)"
   }
 }

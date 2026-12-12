@@ -11,7 +11,7 @@ public final class NeoForgeBundle {
         String minecraft = LoadingModList.get().getModFileById("minecraft").getMods().stream()
             .filter(mod -> mod.getModId().equals("minecraft"))
             .findFirst().orElseThrow().getVersion().toString();
-        String implementation = Variant.implementation(minecraft, true);
+        String implementation = Variant.implementation(minecraft, "neoforge");
         Variant.initialize(implementation, "BirdsAndFlocks", new Class<?>[]{IEventBus.class}, bus);
         if (dist == Dist.CLIENT) {
             try {

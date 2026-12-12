@@ -15,16 +15,20 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-/** Packages one loader and Minecraft family, selecting only the matching code at runtime. */
+/**
+ * Packages one Minecraft family for both Fabric and NeoForge. Each loader's build of each
+ * version is relocated into its own package; the bootstrap selects the matching one at runtime.
+ */
 abstract class FamilyJar extends DefaultTask {
     @InputFiles @PathSensitive(PathSensitivity.NAME_ONLY)
     abstract ConfigurableFileCollection getVariants()
 
-    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
-    abstract DirectoryProperty getBootstrap()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getBootstraps()
 
-    @Input abstract Property<String> getLoader()
     @Input abstract Property<String> getFamily()
+    @Input abstract ListProperty<String> getGames()
+    /** Variant archive file names, keyed by {@code loader/game}. */
     @Input abstract MapProperty<String, String> getArchiveNames()
     @Input abstract MapProperty<String, String> getNeoForgeRanges()
     @OutputFile abstract RegularFileProperty getArchive()
@@ -35,47 +39,59 @@ abstract class FamilyJar extends DefaultTask {
     private static final String NEO_META = 'META-INF/neoforge.mods.toml'
     private static final String MIXIN_CONFIG = 'birdsandflocks.mixins.json'
     private static final String ENTRY = 'dev.birdsandflocks.bundle.FabricBundle'
+    private static final List<String> LOADERS = ['fabric', 'neoforge']
 
     @TaskAction void pack() {
-        def games = archiveNames.get()
+        def games = this.games.get()
+        def names = archiveNames.get()
         def byName = variants.files.collectEntries { [(it.name): it] }
-        boolean fabric = loader.get() == 'fabric'
+        def variant = { String loader, String game ->
+            File file = byName[names["${loader}/${game}".toString()]]
+            if (file == null) throw new GradleException("Missing ${loader} variant for ${game}")
+            return file
+        }
         Map<String, byte[]> entries = new LinkedHashMap<>()
-        games.each { game, name ->
-            File file = byName[name]
-            if (file == null) throw new GradleException("Missing variant ${name}")
-            new ZipFile(file).withCloseable { jar ->
-                FamilyJar.packClasses(jar, entries, game, fabric)
-                FamilyJar.packResources(jar, entries, game)
+        LOADERS.each { loader ->
+            games.each { game ->
+                new ZipFile(variant(loader, game)).withCloseable { jar ->
+                    FamilyJar.packClasses(jar, entries, game, loader)
+                    FamilyJar.packResources(jar, entries, game)
+                }
             }
         }
 
-        def first = games.keySet().first()
-        new ZipFile(byName[games[first]]).withCloseable { jar ->
-            if (fabric) {
-                Map metadata = FamilyJar.json(jar, FABRIC_META)
-                metadata.entrypoints = [main: [ENTRY], client: [ENTRY]]
-                metadata.depends.minecraft = games.keySet().toList()
-                entries[FABRIC_META] = FamilyJar.encode(metadata)
-                Map mixins = FamilyJar.json(jar, MIXIN_CONFIG)
-                mixins.remove('mixins')
-                mixins.plugin = ENTRY + '$Mixins'
-                entries[MIXIN_CONFIG] = FamilyJar.encode(mixins)
-            } else {
-                def metadata = new String(FamilyJar.read(jar, NEO_META), 'UTF-8')
-                def minecraftRange = games.keySet().collect { "[${it}]" }.join(',')
-                def neoRange = games.keySet().collect { neoForgeRanges.get()[it] }.join(',')
-                metadata = metadata.replace("versionRange=\"[${first}]\"", "versionRange=\"${minecraftRange}\"")
-                metadata = metadata.replaceFirst(/(?m)(modId="neoforge"\s+type="required"\s+versionRange=")[^"]+/, "\$1${neoRange}")
-                if (family.get() == '26.x') metadata = metadata.replace('logoFile=', 'iconFile=')
-                entries[NEO_META] = metadata.getBytes('UTF-8')
-            }
-            entries['META-INF/MANIFEST.MF'] = FamilyJar.manifest(jar, fabric)
+        def first = games.first()
+        new ZipFile(variant('fabric', first)).withCloseable { jar ->
+            Map metadata = FamilyJar.json(jar, FABRIC_META)
+            metadata.entrypoints = [main: [ENTRY], client: [ENTRY]]
+            metadata.depends.minecraft = games
+            entries[FABRIC_META] = FamilyJar.encode(metadata)
+            Map mixins = FamilyJar.json(jar, MIXIN_CONFIG)
+            mixins.remove('mixins')
+            mixins.plugin = ENTRY + '$Mixins'
+            entries[MIXIN_CONFIG] = FamilyJar.encode(mixins)
+            // Only Fabric reads these attributes; NeoForge ignores them.
+            entries['META-INF/MANIFEST.MF'] = FamilyJar.manifest(jar)
+        }
+        new ZipFile(variant('neoforge', first)).withCloseable { jar ->
+            def metadata = new String(FamilyJar.read(jar, NEO_META), 'UTF-8')
+            def minecraftRange = games.collect { "[${it}]" }.join(',')
+            def neoRange = games.collect { neoForgeRanges.get()[it] }.join(',')
+            metadata = metadata.replace("versionRange=\"[${first}]\"", "versionRange=\"${minecraftRange}\"")
+            metadata = metadata.replaceFirst(/(?m)(modId="neoforge"\s+type="required"\s+versionRange=")[^"]+/, "\$1${neoRange}")
+            if (family.get() == '26.x') metadata = metadata.replace('logoFile=', 'iconFile=')
+            entries[NEO_META] = metadata.getBytes('UTF-8')
         }
 
-        File bootstrapDir = bootstrap.get().asFile
-        bootstrapDir.eachFileRecurse { file ->
-            if (file.file) entries[bootstrapDir.toPath().relativize(file.toPath()).join('/')] = file.bytes
+        bootstraps.files.each { File dir ->
+            dir.eachFileRecurse { file ->
+                if (!file.file) return
+                String name = dir.toPath().relativize(file.toPath()).join('/')
+                if (entries.containsKey(name) && !Arrays.equals(entries[name], file.bytes)) {
+                    throw new GradleException("Conflicting bootstrap class ${name}")
+                }
+                entries[name] = file.bytes
+            }
         }
         File output = archive.get().asFile
         output.parentFile.mkdirs()
@@ -90,8 +106,9 @@ abstract class FamilyJar extends DefaultTask {
         }
     }
 
-    private static void packClasses(ZipFile jar, Map<String, byte[]> entries, String game, boolean fabric) {
-        String branch = 'mc' + game.replace('.', '_') + '/'
+    private static void packClasses(ZipFile jar, Map<String, byte[]> entries, String game, String loader) {
+        boolean fabric = loader == 'fabric'
+        String branch = loader + '/mc' + game.replace('.', '_') + '/'
         boolean preserveLegacyNames = !fabric && game == '1.21.1'
         Remapper remapper = new Remapper(Opcodes.ASM9) {
             @Override String map(String name) {
@@ -115,7 +132,9 @@ abstract class FamilyJar extends DefaultTask {
                     }
                 }, 0)
             }
-            entries[remapper.map(reader.className) + '.class'] = writer.toByteArray()
+            String name = remapper.map(reader.className) + '.class'
+            if (entries.containsKey(name)) throw new GradleException("Duplicate class ${name} from ${loader} ${game}")
+            entries[name] = writer.toByteArray()
         }
     }
 
@@ -127,6 +146,11 @@ abstract class FamilyJar extends DefaultTask {
             if (name.contains('/neoforge/biome_modifier/')) {
                 Map modifier = new JsonSlurper().parse(bytes) as Map
                 if (modifier.spawners instanceof Map) modifier.spawners = [modifier.spawners]
+                // 26.4 reads a count provider; 26.1–26.3 read minCount/maxCount. Each ignores the other's keys.
+                if (game.startsWith('26.')) modifier.spawners = modifier.spawners.collect { Map spawner ->
+                    [type: spawner.type, weight: spawner.weight, minCount: spawner.minCount, maxCount: spawner.maxCount,
+                        count: [type: 'minecraft:uniform', min_inclusive: spawner.minCount, max_inclusive: spawner.maxCount]]
+                }
                 bytes = encode(modifier)
             }
             // The 1.21.1–1.21.3 model uses vanilla's tintable template. From 1.21.4
@@ -144,15 +168,13 @@ abstract class FamilyJar extends DefaultTask {
         }
     }
 
-    private static byte[] manifest(ZipFile jar, boolean fabric) {
+    private static byte[] manifest(ZipFile jar) {
         Manifest result = new Manifest()
         result.mainAttributes.put(Attributes.Name.MANIFEST_VERSION, '1.0')
-        if (fabric) {
-            Manifest original = new Manifest(new ByteArrayInputStream(read(jar, 'META-INF/MANIFEST.MF')))
-            ['Fabric-Mapping-Namespace', 'Fabric-Loom-Mixin-Remap-Type', 'Fabric-Jar-Type'].each { name ->
-                String value = original.mainAttributes.getValue(name)
-                if (value != null) result.mainAttributes.putValue(name, value)
-            }
+        Manifest original = new Manifest(new ByteArrayInputStream(read(jar, 'META-INF/MANIFEST.MF')))
+        ['Fabric-Mapping-Namespace', 'Fabric-Loom-Mixin-Remap-Type', 'Fabric-Jar-Type'].each { name ->
+            String value = original.mainAttributes.getValue(name)
+            if (value != null) result.mainAttributes.putValue(name, value)
         }
         ByteArrayOutputStream bytes = new ByteArrayOutputStream()
         result.write(bytes)
