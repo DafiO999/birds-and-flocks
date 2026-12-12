@@ -30,9 +30,16 @@ The universal build uses its own Gradle 9.9.1 wrapper and Loom 1.19.7. Outputs
 are under `ports/universal/build/release/`. The check opens both jars and
 confirms every compiled implementation and the loader metadata; CI runs it on
 every build and publishes the jars for `v*` tags. `bundle121` and `bundle26`
-build one family (pass that family's versions in `-Ptargets`, as CI does), and
+build one family (pass that family's versions in `-Ptargets`), and
 `-Ptargets=1.21.11,26.3` and `-Ploaders=fabric` can limit a build while
 iterating.
+
+CI splits the versions into five jobs with `.github/scripts/ci_shards.py`. Each
+job runs `stageVariants -Ptargets=<its versions>`, which collects its
+per-version jars, and the bootstraps where it builds a family's oldest version,
+into `ports/universal/build/variants/`. The last job merges those folders and
+runs `releaseBundles -Pprebuilt=build/variants`, which packs the same jars as a
+single full build without setting up Minecraft.
 
 26.4 builds from the 26.1.2 sources with `prepare_sources.py` adjustments:
 `Math.clamp` replaces the removed `Mth.clamp`, `checkFallDamage` has no

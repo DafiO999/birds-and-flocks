@@ -20,32 +20,23 @@ env:
   TOOLCHAINS: -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
 
 jobs:
-  # Lists the Minecraft families in ports/universal/versions.json and tests the release script, which needs no Minecraft.
+  # Splits the Minecraft versions in ports/universal/versions.json into build jobs and tests the release script, which
+  # needs no Minecraft.
   plan:
     runs-on: ubuntu-latest
     outputs:
-      families: ${{ steps.families.outputs.families }}
+      shards: ${{ steps.shards.outputs.shards }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # Jar checks, CurseForge metadata and the upload itself, against a stand-in CurseForge.
-      - name: Test the release script
+      - name: Test the release scripts
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
 
-      # One entry per family jar: its Gradle task and every Minecraft version it contains.
-      - name: List the Minecraft families
-        id: families
-        run: |
-          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
-          import json, sys
-          sys.path.insert(0, ".github/scripts")
-          import curseforge_upload as cf
-          from pathlib import Path
-          tasks = {"1.21.x": "bundle121", "26.x": "bundle26"}
-          families = [{"name": f.name, "task": tasks[f.name], "targets": ",".join(f.minecraft)}
-                      for f in cf.release_families(Path("."))]
-          print("families=" + json.dumps(families))
-          EOF
+      # Five jobs of about equal length, each building some Minecraft versions on both loaders.
+      - name: Split the versions into build jobs
+        id: shards
+        run: echo "shards=$(.github/scripts/ci_shards.py)" >> "$GITHUB_OUTPUT"
 
   # The NeoForge 1.21.1 development build at the repository root, which Witchcraft builds against, and its jar check.
   standalone:
@@ -69,23 +60,18 @@ jobs:
       - name: Build and check
         run: ./gradlew build $TOOLCHAINS --console=plain
 
-  # Builds every Minecraft version of one family on both loaders and packs them into the family's jar. Each loader
-  # sets up every Minecraft version it builds, so a family needs several GB of disk; the runner's unused SDKs make room.
-  family:
+  # Builds some Minecraft versions on both loaders and collects their jars and bootstraps; the build job packs them into
+  # the family jars. Each version sets up Minecraft for both loaders, most of the job's time and about 1 GB of disk.
+  shard:
     needs: plan
-    name: Minecraft ${{ matrix.family.name }}
+    name: Minecraft ${{ matrix.shard.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        family: ${{ fromJson(needs.plan.outputs.families) }}
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h /
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
@@ -111,18 +97,18 @@ jobs:
             'systemProp.org.gradle.internal.repository.max.tentatives=6' \
             'systemProp.org.gradle.internal.repository.initial.backoff=2000' >> ~/.gradle/gradle.properties
 
-      # Compiles every version on both loaders and writes the family jar to ports/universal/build/release. A build that
-      # failed on a download runs once more after a minute; any other failure fails at once.
-      - name: Build the family jar
+      # Compiles the versions on both loaders into ports/universal/build/variants. A build that failed on a download
+      # runs once more after a minute; any other failure fails at once.
+      - name: Build the versions
         env:
-          TASK: ${{ matrix.family.task }}
-          TARGETS: ${{ matrix.family.targets }}
+          TARGETS: ${{ matrix.shard.targets }}
         run: |
           mkdir -p build
           for attempt in 1 2; do
-            if ports/universal/gradlew -p ports/universal "$TASK" "-Ptargets=$TARGETS" $TOOLCHAINS --console=plain \
-                2>&1 | tee build/ci-build.log; then exit 0; fi
+            if ports/universal/gradlew -p ports/universal stageVariants "-Ptargets=$TARGETS" $TOOLCHAINS --console=plain \
+                2>&1 | tee build/ci-build.log; then df -h /; exit 0; fi
             if [ "$attempt" = 2 ] || ! grep -qiE 'status code (429|5[0-9]{2})|could not (get|head) |could not resolve plugin artifact|read timed out|connection reset' build/ci-build.log; then
+              df -h /
               exit 1
             fi
             echo "::warning::A download failed; building again in 60 seconds."
@@ -131,14 +117,15 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: jar-${{ matrix.family.name }}
-          path: ports/universal/build/release/*.jar
+          name: variants-${{ strategy.job-index }}
+          path: ports/universal/build/variants/
+          retention-days: 1
           if-no-files-found: error
 
-  # Collects both family jars and checks them together. Branch protection requires this check, so it runs even when
-  # another job failed, and then fails itself: a skipped check would count as passed.
+  # Packs every version's jar into the two family jars and checks them together. Branch protection requires this check,
+  # so it runs even when another job failed, and then fails itself: a skipped check would count as passed.
   build:
-    needs: [plan, standalone, family]
+    needs: [plan, standalone, shard]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -146,18 +133,29 @@ jobs:
         env:
           PLAN: ${{ needs.plan.result }}
           STANDALONE: ${{ needs.standalone.result }}
-          FAMILIES: ${{ needs.family.result }}
+          SHARDS: ${{ needs.shard.result }}
         run: |
-          echo "plan: $PLAN, standalone: $STANDALONE, families: $FAMILIES"
-          [ "$PLAN" = success ] && [ "$STANDALONE" = success ] && [ "$FAMILIES" = success ]
+          echo "plan: $PLAN, standalone: $STANDALONE, versions: $SHARDS"
+          [ "$PLAN" = success ] && [ "$STANDALONE" = success ] && [ "$SHARDS" = success ]
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: jar-*
+          pattern: variants-*
           merge-multiple: true
-          path: ports/universal/build/release
+          path: ports/universal/build/variants
+
+      # Sets up no Minecraft: it only relocates and merges the jars the version jobs built.
+      - name: Pack the family jars
+        run: ports/universal/gradlew -p ports/universal releaseBundles -Pprebuilt=build/variants --console=plain
 
       # One jar per family, each declaring exactly its family's Minecraft versions and holding every loader's build.
       - name: Check the release jars

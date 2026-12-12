@@ -107,28 +107,25 @@ configure(targets) { Project target ->
     }
 }
 
-def releaseBundles = tasks.register('releaseBundles') {
-    group = 'build'
-    description = 'Builds one JAR per Minecraft family (1.21.x and 26.x), each for both Fabric and NeoForge.'
-    doFirst {
-        if (targets.size() != 2 * versions.size()) {
-            throw new GradleException('Build all versions and loaders when preparing a release')
-        }
-    }
+// -Pprebuilt=<dir> packs the family jars from per-version jars that other builds collected with stageVariants, so CI
+// can build the versions in parallel jobs. Such a build includes no version and sets up no Minecraft.
+def prebuilt = providers.gradleProperty('prebuilt').map { file(it) }.orNull
+def loaders = ['fabric', 'neoforge']
+def families = versions.keySet().toList().groupBy { it.startsWith('26.') ? '26.x' : '1.21.x' }
+def built = { String loader, String game -> targets.find { it.parent.name == loader && it.name == game } }
+def variantJar = { Project project ->
+    project.tasks.named(project.parent.name == 'fabric' && !project.name.startsWith('26.') ? 'remapJar' : 'jar', AbstractArchiveTask)
 }
 
-targets.groupBy { project -> project.name.startsWith('26.') ? '26.x' : '1.21.x' }.each { family, builds ->
-    def games = versions.keySet().findAll { it.startsWith(family == '26.x' ? '26.' : '1.21.') }.toList()
-    def complete = ['fabric', 'neoforge'].every { loader ->
-        builds.findAll { it.parent.name == loader }.collect { it.name }.toSet() == games.toSet()
-    }
-    if (!complete) return
-
+// The bootstrap of each family and loader compiles against the family's oldest version, in any build that includes it.
+def bootstrapTasks = [:]
+families.each { family, games ->
     def suffix = family == '26.x' ? '26' : '121'
-    def bootstraps = ['fabric', 'neoforge'].collect { loader ->
-        def oldest = builds.find { it.parent.name == loader && it.name == games.first() }
+    loaders.each { loader ->
+        def oldest = built(loader, games.first())
+        if (oldest == null) return
         def bundleClass = loader == 'fabric' ? 'FabricBundle.java' : 'NeoForgeBundle.java'
-        tasks.register("bootstrap${loader.capitalize()}${suffix}", JavaCompile) {
+        bootstrapTasks["${loader}/${family}".toString()] = tasks.register("bootstrap${loader.capitalize()}${suffix}", JavaCompile) {
             source = fileTree('bootstrap') { include '**/Variant.java', "**/${bundleClass}" }
             classpath = oldest.sourceSets.main.compileClasspath
             javaCompiler = oldest.tasks.named('compileJava', JavaCompile).flatMap { it.javaCompiler }
@@ -139,20 +136,62 @@ targets.groupBy { project -> project.name.startsWith('26.') ? '26.x' : '1.21.x' 
             options.compilerArgs.add('-proc:none')
         }
     }
+}
+
+tasks.register('stageVariants', Sync) {
+    group = 'build'
+    description = 'Collects the per-version jars and bootstraps of this build into build/variants, for -Pprebuilt.'
+    into layout.buildDirectory.dir('variants')
+    targets.each { project ->
+        def name = "${project.parent.name}-${project.name}.jar".toString()
+        from(variantJar(project).flatMap { it.archiveFile }) { rename { name } }
+    }
+    bootstrapTasks.each { key, compile ->
+        from(compile.flatMap { it.destinationDirectory }) { into "bootstrap/${key}" }
+    }
+}
+
+def releaseBundles = tasks.register('releaseBundles') {
+    group = 'build'
+    description = 'Builds one JAR per Minecraft family (1.21.x and 26.x), each for both Fabric and NeoForge.'
+    doFirst {
+        if (prebuilt == null && targets.size() != 2 * versions.size()) {
+            throw new GradleException('Build all versions and loaders when preparing a release')
+        }
+    }
+}
+
+families.each { family, games ->
+    def complete = loaders.every { loader -> games.every { built(loader, it) != null } }
+    if (prebuilt == null && !complete) return
+
+    def suffix = family == '26.x' ? '26' : '121'
     def bundle = tasks.register("bundle${suffix}", FamilyJar) {
         it.family.set(family)
         it.games.set(games)
-        bootstraps.each { compile -> it.bootstraps.from(compile.flatMap { c -> c.destinationDirectory }) }
         archive.set(layout.buildDirectory.file("release/birdsandflocks-${family}-${mod.mod_version}.jar"))
-        builds.each { project ->
-            def loader = project.parent.name
-            def jar = project.tasks.named(loader == 'fabric' && family == '1.21.x' ? 'remapJar' : 'jar')
-            dependsOn jar
-            def path = jar.flatMap { it.archiveFile }
-            variants.from path
-            archiveNames.put("${loader}/${project.name}".toString(), path.map { it.asFile.name })
-        }
         games.each { game -> neoForgeRanges.put(game, versions[game].neoforge_range) }
+        loaders.each { loader ->
+            def key = "${loader}/${family}".toString()
+            if (prebuilt != null) {
+                def bootstrap = new File(prebuilt, "bootstrap/${key}")
+                def jars = games.collect { new File(prebuilt, "${loader}-${it}.jar") }
+                doFirst {
+                    def missing = ([bootstrap] + jars).findAll { !it.exists() }
+                    if (missing) throw new GradleException("Missing prebuilt variants: ${missing*.name}")
+                }
+                bootstraps.from(bootstrap)
+                variants.from(jars)
+                games.each { game -> archiveNames.put("${loader}/${game}".toString(), "${loader}-${game}.jar".toString()) }
+            } else {
+                bootstraps.from(bootstrapTasks[key].flatMap { it.destinationDirectory })
+                games.each { game ->
+                    def path = variantJar(built(loader, game)).flatMap { it.archiveFile }
+                    variants.from path
+                    archiveNames.put("${loader}/${game}".toString(), path.map { it.asFile.name })
+                }
+            }
+        }
     }
     releaseBundles.configure { dependsOn bundle }
 }
