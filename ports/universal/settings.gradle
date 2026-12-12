@@ -10,7 +10,9 @@ pluginManagement {
 
 rootProject.name = 'birdsandflocks-universal'
 def available = new JsonSlurper().parse(file('versions.json')).keySet()
-def games = providers.gradleProperty('targets').map { it.tokenize(',') }.getOrElse(available.toList())
+// A -Pprebuilt build only packs jars built elsewhere, so it includes no version.
+def games = providers.gradleProperty('prebuilt').present ? []
+    : providers.gradleProperty('targets').map { it.tokenize(',') }.getOrElse(available.toList())
 def loaders = providers.gradleProperty('loaders').map { it.tokenize(',') }.getOrElse(['fabric', 'neoforge'])
 for (String loader : loaders) {
     if (!(loader in ['fabric', 'neoforge'])) throw new GradleException("Unknown loader ${loader}")

@@ -13,6 +13,7 @@ from email.parser import BytesParser
 from email.policy import HTTP
 from pathlib import Path
 
+import ci_shards
 import curseforge_upload as cf
 
 REPO = Path(__file__).resolve().parents[2]
@@ -331,6 +332,25 @@ class RepositoryTest(unittest.TestCase):
         self.assertIn("contents: read", build)
         self.assertIn("environment: release", publish)
         self.assertIn("contents: write", publish)
+
+
+class ShardTest(unittest.TestCase):
+    def test_every_version_is_built_once_in_five_balanced_jobs(self):
+        shards = ci_shards.shards(REPO)
+        self.assertEqual(len(shards), ci_shards.JOBS)
+        built = [game for shard in shards for game in shard["targets"].split(",")]
+        listed = [game for family in cf.release_families(REPO) for game in family.minecraft]
+        self.assertEqual(sorted(built), sorted(listed))
+        self.assertEqual(len(built), len(set(built)))
+        seconds = [shard["seconds"] for shard in shards]
+        self.assertLessEqual(max(seconds) - min(seconds), max(ci_shards.SECONDS.values()))
+
+    def test_fewer_versions_than_jobs(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        (root / cf.VERSIONS).parent.mkdir(parents=True)
+        (root / cf.VERSIONS).write_text(json.dumps({"1.21.1": {}, "26.1": {}}))
+        self.assertEqual([s["targets"] for s in ci_shards.shards(root)], ["1.21.1", "26.1"])
 
 
 if __name__ == "__main__":

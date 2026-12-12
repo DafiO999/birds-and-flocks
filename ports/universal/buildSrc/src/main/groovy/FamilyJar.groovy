@@ -83,10 +83,12 @@ abstract class FamilyJar extends DefaultTask {
             entries[NEO_META] = metadata.getBytes('UTF-8')
         }
 
+        // Sorted, so the jar is the same whether the bootstraps were compiled here or copied from another build.
         bootstraps.files.each { File dir ->
-            dir.eachFileRecurse { file ->
-                if (!file.file) return
-                String name = dir.toPath().relativize(file.toPath()).join('/')
+            List<File> files = []
+            dir.eachFileRecurse { if (it.file) files << it }
+            files.collect { dir.toPath().relativize(it.toPath()).join('/') }.sort().each { String name ->
+                File file = new File(dir, name)
                 if (entries.containsKey(name) && !Arrays.equals(entries[name], file.bytes)) {
                     throw new GradleException("Conflicting bootstrap class ${name}")
                 }
