@@ -1,0 +1,207 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+# Only the publish job may write; builds, pull requests included, get a read-only token.
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the run it replaces. Runs on main and release tags always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # setup-java installs both JDKs; Gradle's toolchains find them through these variables.
+  TOOLCHAINS: -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+
+jobs:
+  # Lists the Minecraft families in ports/universal/versions.json and tests the release script, which needs no Minecraft.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      families: ${{ steps.families.outputs.families }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Jar checks, CurseForge metadata and the upload itself, against a stand-in CurseForge.
+      - name: Test the release script
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+
+      # One entry per family jar: its Gradle task and every Minecraft version it contains.
+      - name: List the Minecraft families
+        id: families
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, sys
+          sys.path.insert(0, ".github/scripts")
+          import curseforge_upload as cf
+          from pathlib import Path
+          tasks = {"1.21.x": "bundle121", "26.x": "bundle26"}
+          families = [{"name": f.name, "task": tasks[f.name], "targets": ",".join(f.minecraft)}
+                      for f in cf.release_families(Path("."))]
+          print("families=" + json.dumps(families))
+          EOF
+
+  # The NeoForge 1.21.1 development build at the repository root, which Witchcraft builds against, and its jar check.
+  standalone:
+    name: NeoForge 1.21.1 development build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+        with:
+          gradle-home-cache-excludes: |
+            caches/neoformruntime
+
+      - name: Build and check
+        run: ./gradlew build $TOOLCHAINS --console=plain
+
+  # Builds every Minecraft version of one family on both loaders and packs them into the family's jar. Each loader
+  # sets up every Minecraft version it builds, so a family needs several GB of disk; the runner's unused SDKs make room.
+  family:
+    needs: plan
+    name: Minecraft ${{ matrix.family.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        family: ${{ fromJson(needs.plan.outputs.families) }}
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+
+      # The per-version Minecraft working folders are several GB in all and are rebuilt in minutes, so they aren't
+      # cached; they would overflow the repository's 10 GB cache. Downloaded dependencies are cached.
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+        with:
+          gradle-home-cache-excludes: |
+            caches/neoformruntime
+            caches/fabric-loom
+
+      # Gradle retries a failed download a few times, by default within a second. Throttling needs longer pauses.
+      - name: Retry downloads with longer pauses
+        run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' \
+            'systemProp.org.gradle.internal.repository.max.tentatives=6' \
+            'systemProp.org.gradle.internal.repository.initial.backoff=2000' >> ~/.gradle/gradle.properties
+
+      # Compiles every version on both loaders and writes the family jar to ports/universal/build/release. A build that
+      # failed on a download runs once more after a minute; any other failure fails at once.
+      - name: Build the family jar
+        env:
+          TASK: ${{ matrix.family.task }}
+          TARGETS: ${{ matrix.family.targets }}
+        run: |
+          mkdir -p build
+          for attempt in 1 2; do
+            if ports/universal/gradlew -p ports/universal "$TASK" "-Ptargets=$TARGETS" $TOOLCHAINS --console=plain \
+                2>&1 | tee build/ci-build.log; then exit 0; fi
+            if [ "$attempt" = 2 ] || ! grep -qiE 'status code (429|5[0-9]{2})|could not (get|head) |could not resolve plugin artifact|read timed out|connection reset' build/ci-build.log; then
+              exit 1
+            fi
+            echo "::warning::A download failed; building again in 60 seconds."
+            sleep 60
+          done
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jar-${{ matrix.family.name }}
+          path: ports/universal/build/release/*.jar
+          if-no-files-found: error
+
+  # Collects both family jars and checks them together. Branch protection requires this check, so it runs even when
+  # another job failed, and then fails itself: a skipped check would count as passed.
+  build:
+    needs: [plan, standalone, family]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed
+        env:
+          PLAN: ${{ needs.plan.result }}
+          STANDALONE: ${{ needs.standalone.result }}
+          FAMILIES: ${{ needs.family.result }}
+        run: |
+          echo "plan: $PLAN, standalone: $STANDALONE, families: $FAMILIES"
+          [ "$PLAN" = success ] && [ "$STANDALONE" = success ] && [ "$FAMILIES" = success ]
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: jar-*
+          merge-multiple: true
+          path: ports/universal/build/release
+
+      # One jar per family, each declaring exactly its family's Minecraft versions and holding every loader's build.
+      - name: Check the release jars
+        run: .github/scripts/curseforge_upload.py --verify
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jars
+          path: ports/universal/build/release/*.jar
+          if-no-files-found: error
+
+  # Publishes the jars the build job tested. The release environment holds the job until the maintainer approves it.
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: jars
+          path: ports/universal/build/release
+
+      # The tag must match mod_version, CHANGELOG.md must have its section, every jar must match its family and
+      # CurseForge must know every tag, all before anything is published.
+      - name: Check the release
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: .github/scripts/curseforge_upload.py --tag "$GITHUB_REF_NAME" --check --notes-out ports/universal/build/release-notes.md
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" ports/universal/build/release/*.jar
+          --verify-tag
+          --title "Birds and flocks! ${GITHUB_REF_NAME#v}"
+          --notes-file ports/universal/build/release-notes.md
+
+      - name: Upload jars to CurseForge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: .github/scripts/curseforge_upload.py --tag "$GITHUB_REF_NAME" --project 1784954

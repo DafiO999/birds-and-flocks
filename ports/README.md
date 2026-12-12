@@ -16,21 +16,23 @@ names used by Witchcraft. Every implementation keeps the `birdsandflocks`
 registry IDs and save keys. The `versions.json` file in this build lists the
 toolchain and loader pins for the 17 Minecraft versions.
 
-Build using the project QA wrapper, then package from the isolated mirror:
+Build both jars and check them from the repository root:
 
-```powershell
-pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('releaseBundles','--project-dir','ports/universal')
+```sh
+ports/universal/gradlew -p ports/universal releaseBundles
 ```
 
 ```sh
-python3 tools/package-curseforge.py --build-root /path/to/isolated/qa/mirror
+.github/scripts/curseforge_upload.py --verify
 ```
 
 The universal build uses its own Gradle 9.9.1 wrapper and Loom 1.19.7. Outputs
-are under `ports/universal/build/release/` inside the mirror. The packager
-checks every compiled implementation and the JAR's loader metadata before
-copying the two files into the upload folder. `-Ptargets=1.21.11,26.3` and
-`-Ploaders=fabric` can limit an individual port build while iterating.
+are under `ports/universal/build/release/`. The check opens both jars and
+confirms every compiled implementation and the loader metadata; CI runs it on
+every build and publishes the jars for `v*` tags. `bundle121` and `bundle26`
+build one family (pass that family's versions in `-Ptargets`, as CI does), and
+`-Ptargets=1.21.11,26.3` and `-Ploaders=fabric` can limit a build while
+iterating.
 
 26.4 builds from the 26.1.2 sources with `prepare_sources.py` adjustments:
 `Math.clamp` replaces the removed `Mth.clamp`, `checkFallDamage` has no
@@ -81,18 +83,16 @@ item definitions; regenerate them from the repository root with
 new weighted-list format during resource preparation. Fabric habitat injection
 uses the same biome tags and weights through Fabric API.
 
-## Builds and isolated validation
+## Standalone port builds and probes
 
-The approved wrapper is Gradle 9.4.0. Use JDK 25 for the build process, with a
-JDK 21 toolchain also available for 1.21.1. The isolated controller can select
-both through its private `.minecraft-qa/native-config.json`.
+The standalone ports use the root Gradle 9.4.0 wrapper. Use JDK 25 for the
+build process, with a JDK 21 toolchain also available for 1.21.1. From the
+repository root, select one target with `-p`:
 
-From the repository root, select one target with `--project-dir`:
-
-```powershell
-pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('build','--project-dir','ports/fabric-1.21.1')
-pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('build','--project-dir','ports/neoforge-26.1.2')
-pwsh -File tools/minecraft-qa.ps1 build -ArgumentList @('build','--project-dir','ports/fabric-26.1.2')
+```sh
+./gradlew -p ports/fabric-1.21.1 build
+./gradlew -p ports/neoforge-26.1.2 build
+./gradlew -p ports/fabric-26.1.2 build
 ```
 
 `verifyPortJar` is part of each port's `check`: it checks target metadata,
@@ -100,21 +100,21 @@ author/license, the exact selected icon, all twelve species' assets and the abse
 QA, feathers, bundled dependencies and original-mod classes. Use the remapped
 release JAR for Fabric 1.21.1; 26.1.2 is unobfuscated and uses its ordinary JAR.
 
-The opt-in native probe uses a disposable flat world and no screenshots:
+The opt-in in-game probe uses a disposable flat world and no screenshots:
 
-```powershell
-pwsh -File tools/minecraft-qa.ps1 launch -ArgumentList @('runClient','--project-dir','ports/fabric-1.21.1','-PportQa=true')
-pwsh -File tools/minecraft-qa.ps1 logs -ArgumentList 12
-pwsh -File tools/minecraft-qa.ps1 close
+```sh
+./gradlew -p ports/fabric-1.21.1 runClient -PportQa=true
 ```
 
-Select either 26.1.2 target in the same way. Close before syncing another target.
+Core developers run the same tasks through `tools/minecraft-qa.ps1`, which keeps
+the game on a private display (see `AGENTS.md`).
+
 Fabric loads a separate development-only QA JAR. NeoForge includes its probe
 only when requested and excludes it from release and sources archives.
 Native checks cover every species' real flock eggs, habitat registrations, initial ground
 time, sky flight, landing, walking, pecking, save/load, flock alarms and return
 to cruising height. The flightless Glacier Penguin instead passes by resting,
-walking, pecking and relocating together on foot after expiry or an alarm. Evidence and final status belong in `docs/qa.md`.
+walking, pecking and relocating together on foot after expiry or an alarm.
 
 Porting references: [Fabric 26.1](https://fabricmc.net/2026/03/14/261.html) and
 [NeoForge 26.1](https://neoforged.net/news/26.1release/).

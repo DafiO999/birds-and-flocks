@@ -1,87 +1,149 @@
-# Birds and flocks!
+<h1 align="center">Birds and flocks!</h1>
 
-<img src="src/main/resources/birdsandflocks.png" width="192" alt="Grove Finch and Azure Swift flying against a sky background">
+<p align="center">
+  Twelve colorful birds that live in flocks: they soar high above the landscape, land together to walk, rest and peck, and take off again when something startles them.
+</p>
 
-Small, social birds that gather in flocks and fly high above the landscape.
-Birds and flocks! runs independently and also supplies the birds used by
-Witchcraft.
+<p align="center">
+  <a href="https://github.com/DafiO999/birds-and-flocks/actions/workflows/build.yml"><img alt="Build" src="https://github.com/DafiO999/birds-and-flocks/actions/workflows/build.yml/badge.svg"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/birds-and-flocks"><img alt="CurseForge" src="https://img.shields.io/badge/CurseForge-download-F16436?logo=curseforge&logoColor=white"></a>
+  <img alt="Minecraft 1.21.1 – 26.4" src="https://img.shields.io/badge/Minecraft-1.21.1%20%E2%80%93%2026.4-62B47A">
+  <img alt="Fabric and NeoForge" src="https://img.shields.io/badge/loader-Fabric%20%7C%20NeoForge-E68C37">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
 
-- **Grove Finch:** golden plumage; fast wingbeats and short coasts; forest and meadow flocks.
-- **Azure Swift:** blue/teal plumage; swept wings, a forked tail and long glides; open grasslands and hills.
-- **Dusk Owl:** violet plumage, cream face and silvered brows; slower strokes; forest and taiga flocks.
-- **Verdant Parakeet:** green plumage, a small crest, hooked beak and long tapered tail; jungle and forest flocks.
-- **Cloud Dove:** pearl-white plumage, a rounded breast and broad fan tail; meadows, plains and flower groves.
-- **Sable Raven:** black plumage with slate highlights, a longer beak, throat ruff and broad wings; forest, taiga and hill flocks.
-- **Marsh Heron:** tall slate-and-white wader with stilt legs, a long neck and a dagger bill; slow deep strokes; swamps and mangrove swamps.
-- **Dune Hoopoe:** cinnamon plumage, a black-tipped crown fan, a curved bill and black-and-white barred wings; deserts and badlands.
-- **Frost Puffin:** stocky black-and-white seabird with a banded orange bill and whirring wings; snowy plains, ice spikes, snowy beaches and frozen oceans.
-- **River Mallard:** green-headed duck with a white collar, chestnut breast and blue wing patch; fast whirring flight; rivers and swamps. Mallards prefer to land on open water, where they float and dabble.
-- **Glacier Penguin:** flightless black-and-white penguin with a golden ear patch; waddles and swims; snowy plains, snowy beaches, ice spikes, frozen rivers and frozen oceans.
-- **Shore Gull:** white gull with a pale gray mantle, black wingtips and a yellow bill; long coastal glides; beaches and stony shores.
-- Same-species birds share a course, keep space, reunite after separation and replace missing leaders.
-- Flocks sometimes land together to walk, rest and peck, then return to the sky; disturbances trigger a shared takeoff. Penguin flocks keep the same rest cycle on foot and waddle away when startled.
-- Mallards, penguins and gulls swim: they rest on water instead of escaping it.
-- Natural spawning requests **4–6 birds** per group. Each spawn egg also creates a flock where there is room.
-- Birds use shared biome tags to find matching modded habitats. Suitable areas can gain flocks in existing worlds when other animals fill the passive-mob cap.
-- Habitat flocks can appear on exposed ground, podzol, moss, mud, sand, gravel, stone, terracotta, snow, ice and treetop canopies.
-- Birds climb along rising arcs, glide with raised wings, bank into turns and tuck their feet.
-- Twelve flock spawn eggs are available in the Creative tab. Birds have no passive item drops or feather items.
+<p align="center">
+  <img src="images/screenshots/species-lineup.jpg" alt="Six birds standing in a grassy clearing: a black raven, a white dove, a green parakeet, a violet owl, a blue swift and a golden finch" width="100%">
+</p>
 
-| Metadata | Value |
-| --- | --- |
-| Mod ID | `birdsandflocks` |
-| Version | `0.1.5` |
-| Minecraft | 1.21.1–1.21.11 and stable 26.1–26.4 |
-| Loaders | Fabric and NeoForge; one JAR per Minecraft family works on both |
-| Java | 21 for 1.21.x, 25 for 26.x |
-| Author | BuildWithoutReason |
-| License | [MIT](LICENSE) |
+Each bird belongs to a species with its own look, habitat and way of flying. Birds of a species find each other, share a course, keep their spacing, regroup after they're separated and pick a new leader when theirs is gone. Flocks spawn in the biomes that suit them, including matching biomes from other mods.
 
-Install the JAR for your Minecraft family (1.21.x or 26.x) on both client and server;
-the same file works on Fabric and NeoForge.
-Fabric builds also require Fabric API for that Minecraft version. NeoForge
-builds require no additional library mods. Witchcraft, ParticleFXLib
-and TerraBlender are not dependencies.
+<table>
+  <tr>
+    <td><img src="images/screenshots/swift-flock-flight.jpg" alt="A flock of blue swifts flying above a grassy hill"></td>
+    <td><img src="images/screenshots/finches-on-the-ground.jpg" alt="Golden finches resting and pecking in a grassy clearing with yellow flowers"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="images/screenshots/swift-flock-sky.jpg" alt="Ten swifts flying together against a clear blue sky"></td>
+  </tr>
+</table>
 
-Modpacks can add a biome to `birdsandflocks:spawns_<species>` or a ground
-block to `birdsandflocks:bird_spawnable_on` with a datapack. The habitat tags
-automatically include matching shared `c:` biome tags where those are available.
+## Features
 
-**Optional Witchcraft integration (0.1.1):** When Witchcraft is present, Azure
-Swifts spawn only in Sorblands, Grove Finches only in the Gilded Grove (gildwood),
-and Dusk Owls have no natural spawns. Eggs and commands still work. Other species
-keep their normal habitats. Witchcraft supplies six feather items and harmless
-rare shedding; this mod alone still contains no feathers or passive drops.
-Witchcraft requires this mod, while Birds and flocks! continues to run alone.
-The actual integration currently targets Witchcraft's NeoForge 1.21.1 version;
-matching game/loader versions are required.
-Use the **Birds and flocks!** Creative tab, or for example:
+### Twelve birds
+
+| Bird | Look | Where it lives |
+|---|---|---|
+| **Grove Finch** | Golden, with fast wingbeats and short coasts | Forests and meadows |
+| **Azure Swift** | Blue and teal, with swept wings, a forked tail and long glides | Open grasslands and hills |
+| **Dusk Owl** | Violet, with a cream face and silvered brows; slow wingbeats | Forests and taiga |
+| **Verdant Parakeet** | Green, with a small crest, a hooked beak and a long tail | Jungles and forests |
+| **Cloud Dove** | Pearl white, with a rounded breast and a broad fan tail | Meadows, plains and flower groves |
+| **Sable Raven** | Black with slate highlights, a long beak and broad wings | Forests, taiga and hills |
+| **Marsh Heron** | A tall slate-and-white wader with stilt legs and a dagger bill | Swamps and mangrove swamps |
+| **Dune Hoopoe** | Cinnamon, with a black-tipped crown fan and barred wings | Deserts and badlands |
+| **Frost Puffin** | A stocky black-and-white seabird with a banded orange bill | Snowy plains, ice spikes, snowy beaches and frozen oceans |
+| **River Mallard** | A green-headed duck with a white collar and a blue wing patch | Rivers and swamps; it likes to land on open water |
+| **Glacier Penguin** | Black and white with a golden ear patch; it can't fly | Snowy plains, snowy beaches, ice spikes and frozen waters |
+| **Shore Gull** | White, with a pale gray back, black wingtips and a yellow bill | Beaches and stony shores |
+
+### Flocks
+- Birds of the same species fly together, keep space between them, regroup after they're separated and replace a lost leader.
+- Flocks climb in rising arcs, glide with raised wings, bank into turns and tuck their feet in flight.
+- Now and then a flock lands together to walk, rest and peck, then returns to the sky. Hurting one bird startles the whole flock.
+- Penguins keep the same rhythm on foot: they waddle to a new spot together and shuffle away when startled.
+- Mallards, penguins and gulls swim, and rest on water instead of flying away from it.
+
+### Spawning
+- Flocks of four to six birds spawn naturally on open ground, sand, gravel, stone, snow, ice, mud and treetops.
+- Birds also find matching biomes from other mods through shared biome tags, and can appear in existing worlds even when other animals fill the area.
+- Each species has a flock spawn egg in the **Birds and flocks!** Creative tab. An egg brings a small flock where there is room.
+- Birds drop nothing and add no items besides their eggs.
+
+## Download
+
+Download from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/birds-and-flocks) or the [GitHub releases](https://github.com/DafiO999/birds-and-flocks/releases). Pick the file for your Minecraft version; the same file works on Fabric and NeoForge.
+
+| Minecraft | Loaders | File | Java |
+|---|---|---|---|
+| 1.21.1 – 1.21.11 | Fabric, NeoForge | `birdsandflocks-1.21.x-<version>.jar` | 21 |
+| 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | Fabric, NeoForge | `birdsandflocks-26.x-<version>.jar` | 25 |
+
+On Fabric, also install [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) for your Minecraft version. NeoForge needs nothing else. Install the mod on the client and the server.
+
+## Usage
+
+Birds appear on their own in their habitats. To see one right away, take a spawn egg from the Creative tab or use a command:
 
 ```mcfunction
-/give @s birdsandflocks:grove_finch_spawn_egg
-/give @s birdsandflocks:azure_swift_spawn_egg
-/give @s birdsandflocks:dusk_owl_spawn_egg
-/give @s birdsandflocks:verdant_parakeet_spawn_egg
-/give @s birdsandflocks:cloud_dove_spawn_egg
-/give @s birdsandflocks:sable_raven_spawn_egg
-/give @s birdsandflocks:marsh_heron_spawn_egg
-/give @s birdsandflocks:dune_hoopoe_spawn_egg
-/give @s birdsandflocks:frost_puffin_spawn_egg
+/give @s birdsandflocks:river_mallard_spawn_egg
+/summon birdsandflocks:shore_gull
 ```
 
-`/summon birdsandflocks:grove_finch` creates one bird that seeks nearby companions.
-Spawn eggs produce their safe nearby companions on the first server tick.
+Every bird has an egg named `birdsandflocks:<bird>_spawn_egg`, for example `grove_finch`, `azure_swift`, `dusk_owl`, `verdant_parakeet`, `cloud_dove`, `sable_raven`, `marsh_heron`, `dune_hoopoe`, `frost_puffin`, `river_mallard`, `glacier_penguin` or `shore_gull`. A summoned bird looks for companions nearby.
 
-Build with `./gradlew build` (Windows: `gradlew.bat build`). The mod JAR and
-sources JAR for the original NeoForge 1.21.1 build are written to `build/libs/`.
-[Port build instructions](ports/README.md) cover Fabric 1.21.1 and both loaders
-on 26.1.2. `verifyStandaloneJar` checks that the
-release contains the bird assets and no original-mod code, bundled mods or QA
-classes. [Behavior and art notes](docs/birds.md) describe the copied scope;
-[QA instructions](docs/qa.md) cover the isolated development probes.
-[CurseForge release materials](curseforge/README.md) contain the summary, page
-description, icon, gallery and upload artifact details.
+### Modpacks and datapacks
 
-Regenerate the native pixel assets, names and habitat data with
-`node tools/birds-content.mjs`. Node is used only for asset authoring; Minecraft
-loads the committed generated resources.
+- Add a biome to the tag `birdsandflocks:spawns_<bird>` to let that bird spawn there.
+- Add a block to `birdsandflocks:bird_spawnable_on` to let flocks spawn on it.
+
+The habitat tags already include the shared `c:` biome tags that most biome mods use.
+
+## Compatibility
+
+- **Biome mods:** birds spawn in modded biomes that carry the matching shared `c:` biome tags, such as `c:is_beach` for gulls.
+- **Witchcraft:** with Witchcraft installed, Azure Swifts live only in its Sorblands and Grove Finches only in its Gilded Grove, Dusk Owls don't spawn naturally, and Witchcraft adds matching feathers. Eggs and commands still work. Birds and flocks! runs without Witchcraft; Witchcraft requires this mod.
+
+## Building from source
+
+You need Java 21 and 25. The Gradle wrappers are included.
+
+```bash
+./gradlew build
+```
+
+```bash
+./gradlew runClient
+```
+
+```bash
+ports/universal/gradlew -p ports/universal releaseBundles
+```
+
+`build` makes and checks the NeoForge 1.21.1 development version in `build/libs/`, and `runClient` starts it. `releaseBundles` builds the two release jars in `ports/universal/build/release/`: it compiles the mod for every Minecraft version on both loaders, so it takes a while the first time.
+
+### Project layout
+
+- `src/main/` is the NeoForge 1.21.1 mod: birds, AI, models, rendering and resources. `src/shared/` holds code every version uses, such as natural spawning.
+- `ports/common-26.1.2/` holds the code for Minecraft 26.x. `ports/fabric-1.21.1/`, `ports/fabric-26.1.2/` and `ports/neoforge-26.1.2/` hold each loader's registration, plus standalone builds for testing.
+- `ports/universal/` builds the release jars. `versions.json` lists every Minecraft version with its Java, Fabric API and NeoForge versions. `prepare_sources.py` adapts the shared sources to each version, and the `bootstrap/` classes pick the right build at startup.
+- `src/qa/` and `ports/qa-*/` hold optional in-game probes that check behaviour automatically. They never ship in a release jar.
+- `tools/birds-content.mjs` generates the textures, egg icons, names and habitat data in `src/main/resources/` (run it with `node`); Minecraft loads the committed files.
+
+### Testing
+
+- `./gradlew runClient -PbirdsQa=true` checks every bird's registration, textures and eggs in the game. Add `-PbirdsSpawnQa=true`, `-PbirdsFlockQa=true` or `-PbirdsGroundQa=true` to check spawning, flocks and flight, or landing and taking off.
+- CI runs on every push to `main` and every pull request: the release script tests, the NeoForge 1.21.1 development build, and both family jars, each in its own job. A last job checks the jars together. For `v*` tags it then publishes them on GitHub Releases and uploads them to CurseForge.
+
+### Adding a Minecraft version
+
+1. Add the version to `ports/universal/versions.json` with its Java, Fabric API and NeoForge versions.
+2. Compile it with `ports/universal/gradlew -p ports/universal compileJava -Ptargets=<version>` and fix the differences in `prepare_sources.py`.
+3. Build the family jar and load it in the game on both loaders.
+4. Add the version to the Download table and badges above.
+
+## Contributing
+
+Bug reports, translations and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you start, and report security problems as described in [SECURITY.md](SECURITY.md).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## AI disclosure
+
+The mod is developed with the help of AI tools. Every screenshot on this page was taken in the game.
+
+## License
+
+[MIT](LICENSE). Made by BuildWithoutReason.
