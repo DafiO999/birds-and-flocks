@@ -1,3 +1,9 @@
+# 0.1.6 — Automatic releases
+
+- No gameplay changes from 0.1.5: the same twelve birds, flocks and spawning.
+- Released automatically from GitHub. Both files are built and checked there before they reach CurseForge.
+- Still two files: one for Minecraft 1.21.1–1.21.11 and one for 26.1–26.4, each for both Fabric and NeoForge. Fabric requires Fabric API.
+
 # 0.1.5 — Mallards, Penguins and Gulls
 
 - **River Mallard** flocks appear along rivers and in swamps. They prefer to land on open water, where they float and dabble.

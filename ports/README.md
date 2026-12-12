@@ -1,6 +1,6 @@
 # Loader and Minecraft ports
 
-All targets use mod ID `birdsandflocks`, version `0.1.5`, author
+All targets use mod ID `birdsandflocks`, version `0.1.6`, author
 **BuildWithoutReason**, the **MIT** license and the same approved icon.
 
 ## Multi-version release build
