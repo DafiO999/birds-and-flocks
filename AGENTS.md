@@ -19,7 +19,7 @@ Minecraft must stay fully hidden in the authenticated Xvfb display `:99`, driven
 - Screenshots default to zero. When a rendered check is needed, exercise only the affected feature, capture one useful final state and inspect it once. Reuse passed behaviour checks for unchanged code. Never claim a check you didn't run.
 - `launch` takes Gradle arguments: `--project-dir ports/<target>` selects a port, `-PbirdsQa=true` and the other probe flags in `CONTRIBUTING.md` run the development probes, and `-PbundleQa=<jar>` with `--project-dir ports/universal -Ptargets=<version> -Ploaders=<loader>` runs a release jar alone.
 
-Verified from this repository root for Minecraft 1.21.1 on NeoForge and Birds and flocks! 0.1.6, with Gradle dependencies already cached and the display started:
+Verified from this repository root for Minecraft 1.21.1 on NeoForge and Birds and flocks! 0.1.7, with Gradle dependencies already cached and the display started:
 
 ```sh
 ../.minecraft-qa/tools/powershell/pwsh -File tools/minecraft-qa.ps1 launch runClient --offline
