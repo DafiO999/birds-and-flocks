@@ -13,26 +13,26 @@
 </p>
 
 <p align="center">
-  <img src="images/screenshots/species-lineup.jpg" alt="Six birds standing in a grassy clearing: a black raven, a white dove, a green parakeet, a violet owl, a blue swift and a golden finch" width="100%">
+  <img src="images/screenshots/doves-over-river-valley.jpg" alt="A flock of white doves flying over a river valley, with cherry trees on the hills" width="100%">
 </p>
 
 Each bird belongs to a species with its own look, habitat and way of flying. Birds of a species find each other, share a course, keep their spacing, regroup after they're separated and pick a new leader when theirs is gone. Flocks spawn in the biomes that suit them, including matching biomes from other mods.
 
 <table>
   <tr>
-    <td><img src="images/screenshots/swift-flock-flight.jpg" alt="A flock of blue swifts flying above a grassy hill"></td>
-    <td><img src="images/screenshots/finches-on-the-ground.jpg" alt="Golden finches resting and pecking in a grassy clearing with yellow flowers"></td>
+    <td><img src="images/scr<table>
+  <tr>
+    <td colspan="2"><img src="images/screenshots/twelve-species-lineup.jpg" alt="All twelve birds in two rows on a meadow: heron, raven, owl, gull, dove and penguin behind, finch, swift, parakeet, hoopoe, puffin and mallard in front"></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="images/screenshots/swift-flock-sky.jpg" alt="Ten swifts flying together against a clear blue sky"></td>
+    <td><img src="images/screenshots/penguins-and-puffins.jpg" alt="Penguins and puffins on a snowy beach, with icebergs on a frozen sea behind them"></td>
+    <td><img src="images/screenshots/hoopoes-in-badlands.jpg" alt="Five hoopoes with crests and barred wings on red badlands sand by the sea"></td>
   </tr>
-</table>
-
-## Features
-
-### Twelve birds
-
-| Bird | Look | Where it lives |
+  <tr>
+    <td><img src="images/screenshots/mallards-on-river.jpg" alt="Mallards floating on a river below a flowery forest bank and mountains"></td>
+    <td><img src="images/screenshots/finches-in-meadow.jpg" alt="Golden finches resting on a meadow hillside above the coast"></td>
+  </tr>
+</table>ook | Where it lives |
 |---|---|---|
 | **Grove Finch** | Golden, with fast wingbeats and short coasts | Forests and meadows |
 | **Azure Swift** | Blue and teal, with swept wings, a forked tail and long glides | Open grasslands and hills |

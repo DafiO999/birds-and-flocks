@@ -27,6 +27,9 @@ SHOTS.mkdir(exist_ok=True)
 MIRROR = Path(CONFIG.get('mirror', BASE / 'project'))
 AUTH = BASE / 'Xauthority'
 DISPLAY = ':99'
+# Optional larger virtual screen, e.g. "screen": "1600x900" for mod page screenshots.
+SCREEN = CONFIG.get('screen', '1280x720')
+WIDTH, HEIGHT = map(int, SCREEN.split('x'))
 ENV = dict(os.environ)
 for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'PULSE_SERVER', 'JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS', 'GALLIUM_DRIVER', 'LIBGL_ALWAYS_SOFTWARE'):
     ENV.pop(name, None)
@@ -91,18 +94,18 @@ def require_display():
 
 def start():
     if display_ready():
-        print('Reusing managed Xvfb :99 (1280x720).')
+        print(f'Reusing managed Xvfb :99 ({SCREEN}).')
         return
     if Path('/tmp/.X11-unix/X99').exists() or Path('/tmp/.X99-lock').exists():
         raise RuntimeError(':99 is occupied or has a stale lock. Inspect its owner; refusing to reuse/kill an unrelated display.')
     AUTH.touch(mode=0o600, exist_ok=True)
     run(['xauth', '-f', AUTH, 'add', DISPLAY, '.', secrets.token_hex(16)])
-    background('xvfb', ['Xvfb', DISPLAY, '-screen', '0', '1280x720x24', '-nolisten', 'tcp',
+    background('xvfb', ['Xvfb', DISPLAY, '-screen', '0', SCREEN + 'x24', '-nolisten', 'tcp',
                         '-auth', AUTH, '-noreset', '+extension', 'GLX', '+extension', 'RANDR'])
     for _ in range(100):
         if display_ready():
             background('openbox', ['openbox', '--sm-disable'])
-            print('Started authenticated Xvfb :99 (1280x720); TCP disabled.')
+            print(f'Started authenticated Xvfb :99 ({SCREEN}); TCP disabled.')
             return
         time.sleep(.1)
     raise RuntimeError('Xvfb did not start; inspect .minecraft-qa/xvfb.log.')
@@ -351,7 +354,7 @@ def main():
         folder = ART / 'promo'
         folder.mkdir(exist_ok=True)
         background('recorder', ['ffmpeg', '-hide_banner', '-loglevel', 'warning', '-y',
-                   '-f', 'x11grab', '-framerate', '30', '-video_size', '1280x720',
+                   '-f', 'x11grab', '-framerate', '30', '-video_size', SCREEN,
                    '-draw_mouse', '0', '-i', DISPLAY, '-t', str(duration), '-an',
                    '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '16',
                    '-pix_fmt', 'yuv420p', str(folder / name)])
@@ -376,8 +379,8 @@ def main():
                 run(['xdotool', 'keyup', key])
         elif ACTION == 'move':
             x, y = map(int, ARGS)
-            if not (0 <= x < 1280 and 0 <= y < 720):
-                raise ValueError('Coordinates must be inside 1280x720 virtual display.')
+            if not (0 <= x < WIDTH and 0 <= y < HEIGHT):
+                raise ValueError(f'Coordinates must be inside the {SCREEN} virtual display.')
             run(['xdotool', 'mousemove', '--sync', x, y])
         elif ACTION == 'look':
             dx, dy = map(int, ARGS[:2])
