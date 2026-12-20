@@ -1,3 +1,10 @@
+# 0.1.7 — New screenshots
+
+- No gameplay changes from 0.1.6: the same twelve birds, flocks and spawning.
+- New screenshots on the project page, showing all twelve birds in their habitats.
+- Fixed a crash when running the NeoForge 26.4 version from source code. The released files were not affected.
+- Still two files: one for Minecraft 1.21.1–1.21.11 and one for 26.1–26.4, each for both Fabric and NeoForge. Fabric requires Fabric API.
+
 # 0.1.6 — Automatic releases
 
 - No gameplay changes from 0.1.5: the same twelve birds, flocks and spawning.
