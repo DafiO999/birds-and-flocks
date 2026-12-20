@@ -101,14 +101,17 @@ def adapt_264(java, loader):
         ])
     else:
         rewrite(package / 'bird/Birds.java', [('props.spawnEgg(type.get())', 'props.spawns(type.get())')])
-        # Entity renderers are a client registry in 26.4.
+        # Entity renderers are a client registry in 26.4. A RegisterEvent listener keeps the method a plain
+        # mod bus listener, so development runs find it through @EventBusSubscriber and the bundle through register.
         rewrite(package / 'client/BirdClient.java', [
             ('''    @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         for(var entry:Birds.ALL)event.registerEntityRenderer(entry.type().get(),context -> new SmallBirdRenderer(context,entry.kind()));
-    }''', '''    private static final net.neoforged.neoforge.client.registries.DependentDeferredRegister.EntityRenderers RENDERERS=
-        net.neoforged.neoforge.client.registries.DependentDeferredRegister.createEntityRenderers(BirdsAndFlocks.ID);
-    static {
-        for(var entry:Birds.ALL)RENDERERS.registerRenderer(entry.type(),context -> new SmallBirdRenderer(context,entry.kind()));
+    }''', '''    @SubscribeEvent public static void renderers(net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER,helper -> {
+            for(var entry:Birds.ALL)helper.register(entry.type().getId(),
+                (net.minecraft.client.renderer.entity.EntityRendererProvider<dev.birdsandflocks.bird.SmallBird>)
+                context -> new SmallBirdRenderer(context,entry.kind()));
+        });
     }'''),
         ])
 
@@ -158,7 +161,7 @@ def generate(repo, game, loader, output):
         rewrite(java / 'dev/birdsandflocks/client/BirdClient.java', [
             ('    private BirdClient() {}', '''    public static void register(net.neoforged.bus.api.IEventBus bus) {
         bus.addListener(BirdClient::layers);
-        ''' + ('RENDERERS.register(bus);' if game == '26.4' else 'bus.addListener(BirdClient::renderers);') + '''
+        bus.addListener(BirdClient::renderers);
     }
     private BirdClient() {}'''),
         ])
