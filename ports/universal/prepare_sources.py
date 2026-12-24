@@ -42,7 +42,10 @@ def adapt_121(repo, java, game, loader):
         bird.write_text('\n'.join(current) + '\n')
         rewrite(bird, [('import net.minecraft.core.BlockPos;','import net.minecraft.core.BlockPos;\nimport net.minecraft.nbt.CompoundTag;')])
         if patch == 5:
-            rewrite(bird, [('tag.getInt("birdsandflocksFlockCompanions")', 'tag.getIntOr("birdsandflocksFlockCompanions",0)')])
+            rewrite(bird, [
+                ('tag.getInt("birdsandflocksFlockCompanions")', 'tag.getIntOr("birdsandflocksFlockCompanions",0)'),
+                ('tag.getLong("birdsandflocksLastMet")', 'tag.getLongOr("birdsandflocksLastMet",0)'),
+            ])
             rewrite(package / 'bird/BirdActivity.java', [
                 ('tag.getString("BirdActivityPhase")', 'tag.getStringOr("BirdActivityPhase","")'),
                 ('tag.getInt("BirdActivityTicks")', 'tag.getIntOr("BirdActivityTicks",1)'),
