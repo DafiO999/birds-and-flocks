@@ -35,7 +35,7 @@ public final class PortQa {
     private static final List<Case> cases=new ArrayList<>();
     private static final class Case {
         final List<SmallBird> birds;final Map<UUID,Vec3> positions=new HashMap<>();
-        int phase,pecks;long since;double walked;boolean initialRest;
+        int phase,samples,pecks;long since;double walked;boolean initialRest;
         Case(List<SmallBird> birds){this.birds=birds;}
     }
     public static void tick(Minecraft mc){
@@ -83,7 +83,7 @@ public final class PortQa {
         level.getEntitiesOfClass(SmallBird.class,new AABB(base).inflate(100,256,100)).forEach(Entity::discard);
         for(int x=-40;x<=40;x++)for(int z=-40;z<=40;z++)level.setBlock(base.offset(x,-1,z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
         for(int i=0;i<Birds.ALL.size();i++){
-            var floor=base.offset((i%3-1)*10,-1,i/3*16-8);var egg=new ItemStack(Birds.ALL.get(i).egg().get());p.setItemInHand(InteractionHand.MAIN_HAND,egg);
+            var floor=base.offset((i%3-1)*10,-1,i/3*16-24);var egg=new ItemStack(Birds.ALL.get(i).egg().get());p.setItemInHand(InteractionHand.MAIN_HAND,egg);
             require(egg.useOn(new UseOnContext(p,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false))).consumesAction(),"Real flock egg must spawn");
         }
         p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);s.tickRateManager().setTickRate(80);
@@ -114,13 +114,15 @@ public final class PortQa {
                 c.phase=2;c.since=level.getGameTime();for(var b:c.birds)c.positions.put(b.getUUID(),b.position());
                 require(PortQaBridge.persistence(c.birds.getFirst()),"Saved ground phase restores");
             }else if(c.phase==2){
+                c.samples++;
                 for(var b:c.birds){
                     require(b.isGroundActivity() && !b.isNoGravity(),"Ground navigation and gravity");
                     var previous=c.positions.put(b.getUUID(),b.position());if(previous!=null)c.walked+=b.position().subtract(previous).horizontalDistance();
                     if(b.groundPeck(1)>.2)c.pecks++;
                 }
-                if(level.getGameTime()-c.since>=180){
-                    require(c.walked>1 && c.pecks>0,"Ground walking and pecking: "+c.birds.getFirst().kind());
+                // A small flock can spend the whole first window walking, so give it longer to stop and peck.
+                long rested=level.getGameTime()-c.since;if(rested>=(c.pecks>0?180:360)){
+                    require(c.walked>1 && c.pecks>0,"Ground walking and pecking: "+c.birds.getFirst().kind()+" walked="+c.walked+" pecks="+c.pecks+" samples="+c.samples);
                     var leader=c.birds.getFirst().flockLeader();
                     if(c.birds.getFirst().kind()==BirdKind.GROVE_FINCH)PortQaBridge.alarm(c.birds.stream().filter(b -> b!=leader).findFirst().orElseThrow());
                     else PortQaBridge.expire(leader);

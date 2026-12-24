@@ -40,14 +40,14 @@ final class BirdSkyClientQa {
                     var server=mc.getSingleplayerServer();var player=server.getPlayerList().getPlayers().getFirst();var level=player.serverLevel();
                     level.setDayTime(6000);level.setWeatherParameters(6000,0,false,false);
                     level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false,server);
-                    player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.teleportTo(.5,161,-12.5);
+                    player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.teleportTo(.5,161,.5);
                     // A high platform keeps terrain predictable without altering the birds' movement.
                     for(int x=-32;x<=32;x++)for(int z=-32;z<=32;z++)level.setBlock(new BlockPos(x,159,z),Blocks.MOSS_BLOCK.defaultBlockState(),2);
-                    int owl=FLYING.indexOf(Birds.OWL),roofX=(owl%3-1)*10,roofZ=(owl/3)*16-8;
+                    int owl=FLYING.indexOf(Birds.OWL),roofX=(owl%3-1)*10,roofZ=(owl/3)*16-24;
                     for(int x=roofX-1;x<=roofX+1;x++)for(int z=roofZ-1;z<=roofZ+1;z++)level.setBlock(new BlockPos(x,164,z),Blocks.STONE.defaultBlockState(),2);
                     for(int i=0;i<FLYING.size();i++) {
                         var entry=FLYING.get(i);var bird=entry.type().get().create(level);
-                        bird.setPos((i%3-1)*10+.5,160,(i/3)*16-8+.5);bird.getRandom().setSeed(901+i);
+                        bird.setPos((i%3-1)*10+.5,160,(i/3)*16-24+.5);bird.getRandom().setSeed(901+i);
                         level.addFreshEntity(bird);BIRDS.add(bird);
                     }
                     server.tickRateManager().setTickRate(80);ready=true;
@@ -60,7 +60,7 @@ final class BirdSkyClientQa {
         for(var entity:mc.level.entitiesForRendering())if(entity instanceof SmallBird bird && BIRDS.stream().anyMatch(other -> other.getUUID().equals(bird.getUUID())))clients.add(bird);
         if(clients.size()!=FLYING.size()){require(++clientWait<100,"Client must track all high-flying birds");return;}
         for(var bird:clients) {
-            require(bird.getY()>188,"Client must receive the actual high-altitude flight");
+            require(bird.getY()-160>=bird.kind().minFlightHeight-8,"Client must receive the actual high-altitude flight: "+bird.kind()+" at "+bird.getY());
             require(bird.shouldRenderAtSqrDistance(128*128),"Small birds must stay drawable from the ground");
         }
         LogUtils.getLogger().info("BIRD SKY QA PASS: actual takeoff, roof escape, species sky bands, sustained circuits, healthy flight and distant client visibility");

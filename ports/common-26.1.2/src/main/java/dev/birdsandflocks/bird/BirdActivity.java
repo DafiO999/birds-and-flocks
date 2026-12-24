@@ -12,7 +12,7 @@ final class BirdActivity {
     private final SmallBird bird;
     private Phase phase=Phase.AIRBORNE;
     private BlockPos center;
-    private int remaining,calm;
+    private int remaining,calm,wet;
     private boolean initialized;
     BirdActivity(SmallBird bird){this.bird=bird;}
     boolean wantsGround(){return phase!=Phase.AIRBORNE;}
@@ -34,7 +34,7 @@ final class BirdActivity {
     private void relocate(Entity threat) {
         initialized=true;phase=Phase.GROUNDED;calm=60;
         var spot=BirdLandingSites.wander(bird,threat);
-        if(spot!=null)center=spot;else if(center==null)center=bird.blockPosition();
+        center=spot!=null?spot:bird.blockPosition();
         remaining=400+bird.getRandom().nextInt(501);
         bird.setPecking(false);
     }
@@ -52,7 +52,9 @@ final class BirdActivity {
     void tick() {
         if(!BirdFlock.social(bird)){bird.setPecking(false);return;}
         var leader=bird.flockLeader();var owner=leader.activity();owner.initialize();
-        if(bird.unsafeLiquid())owner.alarm(bird);
+        // A bird that clips a pond while landing hops out by itself; only one that stays wet moves the flock.
+        wet=bird.unsafeLiquid()?wet+1:0;
+        if(bird.isInLava() || wet>40)owner.alarm(bird);
         else if(owner.wantsGround()){var threat=disturbance();if(threat!=null)owner.alarm(threat);}
         if(leader!=bird) {
             initialized=true;phase=owner.phase;remaining=owner.remaining;center=owner.center;

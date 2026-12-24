@@ -9,22 +9,24 @@ import net.minecraft.world.phys.Vec3;
 final class GroundFlockGoal extends Goal {
     private final SmallBird bird;
     private BlockPos landing,lastCenter;
-    private int repath,walk,peck,blocked;
+    private int repath,walk,peck,blocked,check,retry;
     GroundFlockGoal(SmallBird bird){this.bird=bird;setFlags(EnumSet.of(Flag.MOVE));}
     @Override public boolean canUse(){return BirdFlock.social(bird) && !bird.unsafeLiquid() && bird.isGroundActivity();}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public boolean requiresUpdateEveryTick(){return true;}
-    @Override public void start(){landing=null;lastCenter=null;repath=walk=peck=blocked=0;}
+    @Override public void start(){landing=null;lastCenter=null;repath=walk=peck=blocked=check=retry=0;}
     @Override public void stop(){bird.getNavigation().stop();bird.setPecking(false);bird.useGroundMovement(false);}
     @Override public void tick() {
         var center=bird.activity().center();if(center==null)return;
-        if(landing==null || !center.equals(lastCenter) || (repath%20==0 && !BirdLandingSites.safe(bird,landing))) {
+        if(retry>0){retry--;return;}
+        boolean recheck=--check<=0;if(recheck)check=20;
+        if(landing==null || !center.equals(lastCenter) || (recheck && !BirdLandingSites.safe(bird,landing))) {
             int slot=bird.getUUID().hashCode();double angle=(slot&15)*Math.PI/8,radius=2+(slot>>>4&1);
             landing=BirdLandingSites.near(bird,center,center.getX()+(int)Math.round(Math.cos(angle)*radius),center.getZ()+(int)Math.round(Math.sin(angle)*radius));
             // A new shared center (a fresh landing or a flightless relocation) sends birds there at once.
             if(!center.equals(lastCenter))walk=0;
             lastCenter=center;
-            if(landing==null){bird.flockLeader().activity().takeOff();return;}
+            if(landing==null){retry=20;bird.flockLeader().activity().takeOff();return;}
         }
         var target=Vec3.atBottomCenterOf(landing);var offset=target.subtract(bird.position());
         boolean feetDown=!bird.kind().flies() || (bird.settled() && bird.blockPosition().distSqr(center)<144)

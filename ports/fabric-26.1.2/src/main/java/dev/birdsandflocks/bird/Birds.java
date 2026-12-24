@@ -38,7 +38,7 @@ public final class Birds {
         for(var e:ALL){
             var type=e.type().get();FabricDefaultAttributeRegistry.register(type,SmallBird.attributes());
             SpawnPlacementsAccessor.birdsandflocks$register(type,SpawnPlacementTypes.NO_RESTRICTIONS,Heightmap.Types.MOTION_BLOCKING,Birds::canSpawn);
-            int weight=switch(e.kind()){case GROVE_FINCH -> 12;case AZURE_SWIFT,VERDANT_PARAKEET,CLOUD_DOVE -> 10;default -> 8;};
+            int weight=switch(e.kind()){case GROVE_FINCH,RIVER_MALLARD -> 12;case AZURE_SWIFT,VERDANT_PARAKEET,CLOUD_DOVE,SHORE_GULL -> 10;default -> 8;};
             boolean witchcraft=FabricLoader.getInstance().isModLoaded("witchcraft");
             String prefix=witchcraft && (e.kind()==BirdKind.GROVE_FINCH || e.kind()==BirdKind.AZURE_SWIFT || e.kind()==BirdKind.DUSK_OWL)?"witchcraft/":"";
             BiomeModifications.addSpawn(BiomeSelectors.tag(TagKey.create(Registries.BIOME,id(prefix+"spawns_"+e.kind().id))),MobCategory.CREATURE,type,weight,4,6);
