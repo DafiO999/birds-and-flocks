@@ -33,7 +33,8 @@ public final class BirdNaturalSpawns {
         if (chunk == null || !level.isPositionEntityTicking(column) || !level.getWorldBorder().isWithinBounds(column)) {
             return;
         }
-        if (!level.getEntitiesOfClass(SmallBird.class, player.getBoundingBox().inflate(FLOCK_RADIUS, 160, FLOCK_RADIUS),
+        // Look at every height: flocks cruise far above a player in a deep mine, and missing them adds another one each time.
+        if (!level.getEntitiesOfClass(SmallBird.class, player.getBoundingBox().inflate(FLOCK_RADIUS, 4096, FLOCK_RADIUS),
             SmallBird::isAlive).isEmpty()) {
             return;
         }
