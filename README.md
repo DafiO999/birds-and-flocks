@@ -57,6 +57,7 @@ Each bird belongs to a species with its own look, habitat and way of flying. Bir
 ### Spawning
 - Flocks of four to six birds spawn naturally on open ground, sand, gravel, stone, snow, ice, mud and treetops.
 - Birds also find matching biomes from other mods through shared biome tags, and can appear in existing worlds even when other animals fill the area.
+- Wild flocks move on when no player has been near for about five minutes, and new ones arrive. Birds from spawn eggs, named birds and birds you've led on a lead or carried in a boat stay for good.
 - Each species has a flock spawn egg in the **Birds and flocks!** Creative tab. An egg brings a small flock where there is room.
 - Birds drop nothing and add no items besides their eggs.
 
