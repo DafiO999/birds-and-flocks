@@ -23,6 +23,8 @@ import net.minecraft.world.level.pathfinder.PathType;
 public final class SmallBird extends PathfinderMob implements FlyingAnimal {
     private static final EntityDataAccessor<Boolean> GLIDING=SynchedEntityData.defineId(SmallBird.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> PECKING=SynchedEntityData.defineId(SmallBird.class,EntityDataSerializers.BOOLEAN);
+    /** Wild birds move on once no player has been this close, in blocks across, for this many ticks. */
+    private static final int MEET_RADIUS=96,STAY_TICKS=6000;
     private final BirdKind kind;
     private final BirdFlock flock=new BirdFlock(this);
     private final BirdActivity activity=new BirdActivity(this);
@@ -32,6 +34,8 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
     private int peckTicks;
     private float peck,peckO;
     private int companions;
+    /** Game time a player was last near, or 0 for a bird nobody has met yet. */
+    private long lastMet;
     private int flightPhaseTicks;
     private float glide,glideO,bank,bankO,flightPitch,flightPitchO;
     public SmallBird(EntityType<? extends SmallBird> type,Level level,BirdKind kind) {
@@ -130,17 +134,36 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
         super.finalizeSpawn(level,difficulty,reason,data);
         var group=data instanceof BirdFlock.SpawnData existing?existing:new BirdFlock.SpawnData();group.add(this);
         if(reason==EntitySpawnReason.SPAWN_ITEM_USE || reason==EntitySpawnReason.DISPENSER)companions=BirdFlock.MIN_SPAWN-1+random.nextInt(BirdFlock.MAX_SPAWN-BirdFlock.MIN_SPAWN+1);
+        // Birds that came with the terrain wait to be found; the ones players make with eggs or commands are theirs to keep.
+        if(reason==EntitySpawnReason.NATURAL || reason==EntitySpawnReason.SPAWNER || reason==EntitySpawnReason.TRIAL_SPAWNER)lastMet=level().getGameTime();
+        else if(reason!=EntitySpawnReason.CHUNK_GENERATION)setPersistenceRequired();
         return group;
     }
     @Override public int getMaxSpawnClusterSize(){return BirdFlock.MAX_SPAWN;}
-    @Override public void addAdditionalSaveData(ValueOutput tag){super.addAdditionalSaveData(tag);if(companions>0)tag.putInt("birdsandflocksFlockCompanions",companions);activity.save(tag);}
-    @Override public void readAdditionalSaveData(ValueInput tag){super.readAdditionalSaveData(tag);companions=Math.clamp(tag.getIntOr("birdsandflocksFlockCompanions",0),0,BirdFlock.MAX_SPAWN-1);activity.load(tag);}
+    @Override public void addAdditionalSaveData(ValueOutput tag){super.addAdditionalSaveData(tag);if(companions>0)tag.putInt("birdsandflocksFlockCompanions",companions);if(lastMet>0)tag.putLong("birdsandflocksLastMet",lastMet);activity.save(tag);}
+    @Override public void readAdditionalSaveData(ValueInput tag){super.readAdditionalSaveData(tag);companions=Math.clamp(tag.getIntOr("birdsandflocksFlockCompanions",0),0,BirdFlock.MAX_SPAWN-1);lastMet=tag.getLongOr("birdsandflocksLastMet",0);activity.load(tag);}
     @Override protected void checkFallDamage(double distance,boolean grounded,BlockState state,BlockPos pos) {}
     @Override public boolean isFlying(){return kind.flies() && !onGround() && !isPassenger() && !(kind.swims() && isInWater());}
     @Override public boolean shouldRenderAtSqrDistance(double distance) {
         double range=192*getViewScale();return distance<range*range;
     }
     @Override public boolean removeWhenFarAway(double distance){return false;}
+    /**
+     * Without this, every flock a player leaves behind stays in the world for good. Comparing saved game time also clears
+     * birds whose chunk was unloaded meanwhile, which is the usual case on servers with a short view distance.
+     */
+    @Override public void checkDespawn() {
+        super.checkDespawn();
+        if(isRemoved() || (tickCount+getId())%20!=0 && tickCount>0)return;
+        if(isLeashed() || isPassenger() || isNoAi() || hasCustomName())setPersistenceRequired();
+        if(isPersistenceRequired())return;
+        long now=level().getGameTime();
+        if(lastMet>0 && now-lastMet>STAY_TICKS){discard();return;}
+        for(Player p:level().players()) {
+            double dx=p.getX()-getX(),dz=p.getZ()-getZ();
+            if(!p.isSpectator() && dx*dx+dz*dz<MEET_RADIUS*MEET_RADIUS){lastMet=now;return;}
+        }
+    }
     @Override protected SoundEvent getHurtSound(DamageSource source){return SoundEvents.PARROT_HURT;}
     @Override protected SoundEvent getDeathSound(){return SoundEvents.PARROT_DEATH;}
     @Override protected float getSoundVolume(){return .35f;}

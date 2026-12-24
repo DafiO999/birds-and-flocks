@@ -57,6 +57,7 @@ Each bird belongs to a species with its own look, habitat and way of flying. Bir
 ### Spawning
 - Flocks of four to six birds spawn naturally on open ground, sand, gravel, stone, snow, ice, mud and treetops.
 - Birds also find matching biomes from other mods through shared biome tags, and can appear in existing worlds even when other animals fill the area.
+- Wild flocks move on when no player has been near for about five minutes, and new ones arrive. Birds from spawn eggs, named birds and birds you've led on a lead or carried in a boat stay for good.
 - Each species has a flock spawn egg in the **Birds and flocks!** Creative tab. An egg brings a small flock where there is room.
 - Birds drop nothing and add no items besides their eggs.
 
@@ -122,7 +123,7 @@ ports/universal/gradlew -p ports/universal releaseBundles
 
 ### Testing
 
-- `./gradlew runClient -PbirdsQa=true` checks every bird's registration, textures and eggs in the game. Add `-PbirdsSpawnQa=true`, `-PbirdsFlockQa=true`, `-PbirdsGroundQa=true` or `-PbirdsEdgeQa=true` to check spawning, flocks and flight, landing and taking off, or unusual places such as roofed pens and boats.
+- `./gradlew runClient -PbirdsQa=true` checks every bird's registration, textures and eggs in the game. Add `-PbirdsSpawnQa=true`, `-PbirdsFlockQa=true`, `-PbirdsGroundQa=true`, `-PbirdsEdgeQa=true` or `-PbirdsGrowthQa=true` to check spawning, flocks and flight, landing and taking off, unusual places such as roofed pens and boats, or that wild birds don't pile up.
 - CI runs on every push to `main` and every pull request: the release script tests, the NeoForge 1.21.1 development build, and both family jars, each in its own job. A last job checks the jars together. For `v*` tags it then publishes them on GitHub Releases and uploads them to CurseForge.
 
 ### Adding a Minecraft version

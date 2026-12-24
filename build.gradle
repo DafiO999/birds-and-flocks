@@ -38,6 +38,7 @@ neoForge {
             systemProperty 'birdsandflocks.birdsSkyQa', providers.gradleProperty('birdsSkyQa').getOrElse('false')
             systemProperty 'birdsandflocks.birdsSpawnQa', providers.gradleProperty('birdsSpawnQa').getOrElse('false')
             systemProperty 'birdsandflocks.birdsWorldQa', providers.gradleProperty('birdsWorldQa').getOrElse('false')
+            systemProperty 'birdsandflocks.birdsGrowthQa', providers.gradleProperty('birdsGrowthQa').getOrElse('false')
             systemProperty 'birdsandflocks.birdsGroundQa', providers.gradleProperty('birdsGroundQa').getOrElse('false')
             systemProperty 'birdsandflocks.birdsEdgeQa', providers.gradleProperty('birdsEdgeQa').getOrElse('false')
             systemProperty 'birdsandflocks.birdsIconQa', providers.gradleProperty('birdsIconQa').getOrElse('false')
