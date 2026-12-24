@@ -1,3 +1,13 @@
+# 0.1.8 — Better landings, happier pens
+
+- Flocks finish their landings. One bird touching a pond, or finding no free spot of its own, no longer sends everyone back up.
+- Penguins now walk and peck under a roof, and flying birds rest on the floor of aviaries and glass pens.
+- Eggs fired from a dispenser make a whole flock, like eggs used by hand.
+- Birds riding in boats fold their wings.
+- On Fabric, River Mallards and Shore Gulls spawn as often as on NeoForge.
+- Flying birds take about a third less server time, and birds no longer load distant chunks when they remember a resting place there.
+- Still two files: one for Minecraft 1.21.1–1.21.11 and one for 26.1–26.4, each for both Fabric and NeoForge. Fabric requires Fabric API.
+
 # 0.1.7 — New screenshots
 
 - No gameplay changes from 0.1.6: the same twelve birds, flocks and spawning.
