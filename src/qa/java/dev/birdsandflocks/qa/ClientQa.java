@@ -56,7 +56,7 @@ final class ClientQa {
                 boolean spawnQa=Boolean.getBoolean("birdsandflocks.birdsSpawnQa");
                 var biome=spawnQa?BirdBiomeSpawnQa.ARID_FLATS:Biomes.PLAINS;
                 var settings=new FlatLevelGeneratorSettings(Optional.of(HolderSet.direct(List.of())),access.registryOrThrow(Registries.BIOME).getHolderOrThrow(biome),List.of());
-                settings.getLayersInfo().addAll(List.of(new FlatLayerInfo(1,Blocks.BEDROCK),new FlatLayerInfo(117,Blocks.STONE),new FlatLayerInfo(1,Blocks.DIRT),new FlatLayerInfo(1,Blocks.GRASS_BLOCK)));
+                settings.getLayersInfo().addAll(List.of(new FlatLayerInfo(1,Blocks.BEDROCK),new FlatLayerInfo(Boolean.getBoolean("birdsandflocks.birdsGrowthQa")?151:117,Blocks.STONE),new FlatLayerInfo(1,Blocks.DIRT),new FlatLayerInfo(1,Blocks.GRASS_BLOCK)));
                 settings.updateLayers();return dimensions.replaceOverworldGenerator(access,new FlatLevelSource(settings));
             });
             screen.children().stream().filter(w -> w instanceof Button b && b.getMessage().getString().equals(Component.translatable("selectWorld.create").getString()))

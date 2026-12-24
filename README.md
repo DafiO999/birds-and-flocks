@@ -122,7 +122,7 @@ ports/universal/gradlew -p ports/universal releaseBundles
 
 ### Testing
 
-- `./gradlew runClient -PbirdsQa=true` checks every bird's registration, textures and eggs in the game. Add `-PbirdsSpawnQa=true`, `-PbirdsFlockQa=true`, `-PbirdsGroundQa=true` or `-PbirdsEdgeQa=true` to check spawning, flocks and flight, landing and taking off, or unusual places such as roofed pens and boats.
+- `./gradlew runClient -PbirdsQa=true` checks every bird's registration, textures and eggs in the game. Add `-PbirdsSpawnQa=true`, `-PbirdsFlockQa=true`, `-PbirdsGroundQa=true`, `-PbirdsEdgeQa=true` or `-PbirdsGrowthQa=true` to check spawning, flocks and flight, landing and taking off, unusual places such as roofed pens and boats, or that wild birds don't pile up.
 - CI runs on every push to `main` and every pull request: the release script tests, the NeoForge 1.21.1 development build, and both family jars, each in its own job. A last job checks the jars together. For `v*` tags it then publishes them on GitHub Releases and uploads them to CurseForge.
 
 ### Adding a Minecraft version
