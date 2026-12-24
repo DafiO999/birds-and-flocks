@@ -48,12 +48,12 @@ final class BirdFlockClientQa {
                     level.setDayTime(6000);level.setWeatherParameters(6000,0,false,false);
                     level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false,server);
                     level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false,server);
-                    player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.teleportTo(.5,161,-12.5);
+                    player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.teleportTo(.5,161,.5);
                     level.getEntitiesOfClass(SmallBird.class,AREA).forEach(Entity::discard);
-                    for(int x=-40;x<=40;x++)for(int z=-40;z<=40;z++)level.setBlock(new BlockPos(x,159,z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
+                    for(int x=-40;x<=40;x++)for(int z=-40;z<=56;z++)level.setBlock(new BlockPos(x,159,z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
                     checkNaturalSpawns(level);
                     for(int i=0;i<FLYING.size();i++) {
-                        var floor=new BlockPos((i%3-1)*10,159,(i/3)*16-8);var egg=new ItemStack(FLYING.get(i).egg().get());
+                        var floor=new BlockPos((i%3-1)*10,159,(i/3)*16-24);var egg=new ItemStack(FLYING.get(i).egg().get());
                         player.setItemInHand(InteractionHand.MAIN_HAND,egg);
                         require(egg.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false))).consumesAction(),"Real flock egg must be accepted");
                     }
@@ -106,10 +106,10 @@ final class BirdFlockClientQa {
             ticks++;stageTicks++;
             var level=Minecraft.getInstance().getSingleplayerServer().overworld();
             require(ticks<3600,"Flocks must climb and reunite without getting stranded");
-            if(stage==0 && ticks>=30) {
+            if(stage==0 && ticks>=30 && (ticks>=400 || flocksReady(level))) {
                 for(var entry:FLYING) {
                     var group=level.getEntitiesOfClass(SmallBird.class,AREA,b -> b.kind()==entry.kind());
-                    require(group.size()>=4 && group.size()<=6,"One egg must create 4–6 birds, with no recursive multiplication");
+                    require(group.size()>=4 && group.size()<=6,"One egg must create 4–6 birds, with no recursive multiplication: "+entry.kind()+" count="+group.size());
                     var bird=group.getFirst();var tag=new CompoundTag();require(bird.save(tag),"Bird must save");
                     var restored=EntityType.loadEntityRecursive(tag,level,e -> e);
                     require(restored instanceof SmallBird other && other.kind()==entry.kind(),"Every species must survive save/load");restored.discard();
@@ -143,6 +143,10 @@ final class BirdFlockClientQa {
                 level.getServer().tickRateManager().setTickRate(20);done=true;
             }
         }catch(Throwable error){failure=error.toString();done=true;}
+    }
+    /** Eggs add their companions on the first bird tick, which waits for the chunk to start ticking on a busy machine. */
+    private static boolean flocksReady(ServerLevel level) {
+        return FLYING.stream().allMatch(e -> level.getEntitiesOfClass(SmallBird.class,AREA,b -> b.kind()==e.kind()).size()>=4);
     }
     private static boolean sharedLeaders() {
         for(var group:FLOCKS) {

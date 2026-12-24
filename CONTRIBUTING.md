@@ -131,6 +131,7 @@ For anything visible or behavioural, watch the birds on at least one 1.21.x and 
 - `-PbirdsQa=true -PbirdsSpawnQa=true` checks natural spawning in every habitat.
 - `-PbirdsQa=true -PbirdsFlockQa=true` checks flocks, flight and regrouping.
 - `-PbirdsQa=true -PbirdsGroundQa=true` checks landing, walking, pecking and taking off again.
+- `-PbirdsQa=true -PbirdsEdgeQa=true` checks unloaded resting places, dispensed eggs, birds in boats and roofed pens, then reports the server time and memory each bird uses.
 
 ## Versions
 
