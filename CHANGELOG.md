@@ -1,3 +1,11 @@
+# 0.1.9 — No more bird crowds
+
+- Fixed birds multiplying without limit while a player was deep underground. The mod missed flocks flying high above a mine and kept adding new ones.
+- Wild flocks now move on when no player has been within 96 blocks for five minutes, and new ones arrive as you travel. This also clears worlds that already have too many birds: visit a crowded place, then leave it for five minutes.
+- Birds from spawn eggs, dispensers and commands stay for good. So do named birds, and birds that have been on a lead or in a boat.
+- If you hatched birds before this version and want to keep them, give them a name tag. Older worlds don't remember which birds came from eggs.
+- Still two files: one for Minecraft 1.21.1–1.21.11 and one for 26.1–26.4, each for both Fabric and NeoForge. Fabric requires Fabric API.
+
 # 0.1.8 — Better landings, happier pens
 
 - Flocks finish their landings. One bird touching a pond, or finding no free spot of its own, no longer sends everyone back up.

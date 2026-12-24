@@ -23,7 +23,7 @@ body:
     id: mod-version
     attributes:
       label: Birds and flocks! version
-      placeholder: "0.1.8"
+      placeholder: "0.1.9"
     validations:
       required: true
   - type: input
