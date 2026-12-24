@@ -129,14 +129,14 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
     @Override public SpawnGroupData finalizeSpawn(ServerLevelAccessor level,DifficultyInstance difficulty,EntitySpawnReason reason,SpawnGroupData data) {
         super.finalizeSpawn(level,difficulty,reason,data);
         var group=data instanceof BirdFlock.SpawnData existing?existing:new BirdFlock.SpawnData();group.add(this);
-        if(reason==EntitySpawnReason.SPAWN_ITEM_USE)companions=BirdFlock.MIN_SPAWN-1+random.nextInt(BirdFlock.MAX_SPAWN-BirdFlock.MIN_SPAWN+1);
+        if(reason==EntitySpawnReason.SPAWN_ITEM_USE || reason==EntitySpawnReason.DISPENSER)companions=BirdFlock.MIN_SPAWN-1+random.nextInt(BirdFlock.MAX_SPAWN-BirdFlock.MIN_SPAWN+1);
         return group;
     }
     @Override public int getMaxSpawnClusterSize(){return BirdFlock.MAX_SPAWN;}
     @Override public void addAdditionalSaveData(ValueOutput tag){super.addAdditionalSaveData(tag);if(companions>0)tag.putInt("birdsandflocksFlockCompanions",companions);activity.save(tag);}
     @Override public void readAdditionalSaveData(ValueInput tag){super.readAdditionalSaveData(tag);companions=Math.clamp(tag.getIntOr("birdsandflocksFlockCompanions",0),0,BirdFlock.MAX_SPAWN-1);activity.load(tag);}
     @Override protected void checkFallDamage(double distance,boolean grounded,BlockState state,BlockPos pos) {}
-    @Override public boolean isFlying(){return kind.flies() && !onGround() && !(kind.swims() && isInWater());}
+    @Override public boolean isFlying(){return kind.flies() && !onGround() && !isPassenger() && !(kind.swims() && isInWater());}
     @Override public boolean shouldRenderAtSqrDistance(double distance) {
         double range=192*getViewScale();return distance<range*range;
     }
