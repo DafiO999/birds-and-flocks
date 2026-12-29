@@ -95,6 +95,8 @@ final class BirdBiomeSpawnQa {
 
     private static void startLiveTest(ServerLevel level) {
         var player=level.players().getFirst();
+        // Under the platform the player would count as deep underground, where no flocks arrive.
+        player.teleportTo(-40.5,level.getHeight(Heightmap.Types.MOTION_BLOCKING,-41,-41),-40.5);
         for(int i=0;i<32;i++) {
             var cow=EntityType.COW.create(level);
             cow.moveTo(player.getX()+i%8,player.getY(),player.getZ()+i/8,0,0);
