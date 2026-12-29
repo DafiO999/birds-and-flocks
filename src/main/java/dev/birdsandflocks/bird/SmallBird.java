@@ -23,7 +23,7 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
     private static final EntityDataAccessor<Boolean> GLIDING=SynchedEntityData.defineId(SmallBird.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> PECKING=SynchedEntityData.defineId(SmallBird.class,EntityDataSerializers.BOOLEAN);
     /** Wild birds move on once no player has been this close, in blocks across, for this many ticks. */
-    private static final int MEET_RADIUS=96,STAY_TICKS=6000;
+    private static final int MEET_RADIUS=BirdNaturalSpawns.AROUND,STAY_TICKS=600;
     private final BirdKind kind;
     private final BirdFlock flock=new BirdFlock(this);
     private final BirdActivity activity=new BirdActivity(this);
@@ -48,6 +48,13 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
     }
     public BirdKind kind(){return kind;}
     BirdFlock flock(){return flock;}
+    /** The height band above the ground or treetops for the flock's current flight. */
+    public int cruiseFloor(){return activity.low()?BirdKind.LOW_FLIGHT_MIN:kind.minFlightHeight;}
+    public int cruiseCeiling(){return activity.low()?BirdKind.LOW_FLIGHT_MAX:kind.maxFlightHeight;}
+    /** Nobody's bird: free to leave, and part of the wild flocks around players. */
+    public boolean isWild(){return !isPersistenceRequired() && !claimed();}
+    private boolean claimed(){return isLeashed() || isPassenger() || isNoAi() || hasCustomName();}
+    boolean hasMetPlayer(){return lastMet>0;}
     BirdActivity activity(){return activity;}
     /** The server's shared flock schedule; animation uses onGround and synchronized pecking. */
     public boolean isGroundActivity(){return activity.wantsGround();}
@@ -134,7 +141,7 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
         var group=data instanceof BirdFlock.SpawnData existing?existing:new BirdFlock.SpawnData();group.add(this);
         if(reason==MobSpawnType.SPAWN_EGG || reason==MobSpawnType.DISPENSER)companions=BirdFlock.MIN_SPAWN-1+random.nextInt(BirdFlock.MAX_SPAWN-BirdFlock.MIN_SPAWN+1);
         // Birds that came with the terrain wait to be found; the ones players make with eggs or commands are theirs to keep.
-        if(reason==MobSpawnType.NATURAL || reason==MobSpawnType.SPAWNER || reason==MobSpawnType.TRIAL_SPAWNER)lastMet=level().getGameTime();
+        if(reason==MobSpawnType.EVENT || reason==MobSpawnType.NATURAL || reason==MobSpawnType.SPAWNER || reason==MobSpawnType.TRIAL_SPAWNER)lastMet=level().getGameTime();
         else if(reason!=MobSpawnType.CHUNK_GENERATION)setPersistenceRequired();
         return group;
     }
@@ -147,6 +154,8 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
         double range=192*getViewScale();return distance<range*range;
     }
     @Override public boolean removeWhenFarAway(double distance){return false;}
+    /** Birds keep their own numbers, so they must not use up the room the game leaves for cows and sheep. */
+    @Override public boolean requiresCustomPersistence(){return true;}
     /**
      * Without this, every flock a player leaves behind stays in the world for good. Comparing saved game time also clears
      * birds whose chunk was unloaded meanwhile, which is the usual case on servers with a short view distance.
@@ -154,12 +163,14 @@ public final class SmallBird extends PathfinderMob implements FlyingAnimal {
     @Override public void checkDespawn() {
         super.checkDespawn();
         if(isRemoved() || (tickCount+getId())%20!=0 && tickCount>0)return;
-        if(isLeashed() || isPassenger() || isNoAi() || hasCustomName())setPersistenceRequired();
+        if(claimed())setPersistenceRequired();
         if(isPersistenceRequired())return;
         long now=level().getGameTime();
         if(lastMet>0 && now-lastMet>STAY_TICKS){discard();return;}
+        // The whole flock goes by its leader, or one circling at the edge would lose its members one by one.
+        var leader=flockLeader();
         for(Player p:level().players()) {
-            double dx=p.getX()-getX(),dz=p.getZ()-getZ();
+            double dx=p.getX()-leader.getX(),dz=p.getZ()-leader.getZ();
             if(!p.isSpectator() && dx*dx+dz*dz<MEET_RADIUS*MEET_RADIUS){lastMet=now;return;}
         }
     }

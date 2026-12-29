@@ -107,7 +107,7 @@ public final class PortQa {
                 if(c.birds.stream().allMatch(b -> b.onGround() && b.isGroundActivity()))c.initialRest=true;
                 // Flightless flocks skip the climb: after resting they move straight on to a relocation on foot.
                 if(c.initialRest && !c.birds.getFirst().kind().flies()){PortQaBridge.expire(c.birds.getFirst().flockLeader());c.phase=1;}
-                else if(c.birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>base.getY()+b.kind().minFlightHeight-6)){
+                else if(c.birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>base.getY()+b.cruiseFloor()-6)){
                     require(c.initialRest,"Initial resting phase");PortQaBridge.expire(c.birds.getFirst().flockLeader());c.phase=1;
                 }
             }else if(c.phase==1 && c.birds.stream().allMatch(b -> b.onGround() && b.getNavigation() instanceof GroundPathNavigation)){
@@ -135,7 +135,7 @@ public final class PortQa {
                 if(moved>3 && c.birds.stream().allMatch(b -> b.distanceToSqr(b.flockLeader())<256)){
                     c.phase=4;LogUtils.getLogger().info("PORT QA cycle PASS: {}, members={}, walked={}, pecks={}, relocated={}",c.birds.getFirst().kind(),c.birds.size(),c.walked,c.pecks,moved);
                 }
-            }else if(c.phase==3 && c.birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>base.getY()+b.kind().minFlightHeight-6 && b.distanceToSqr(b.flockLeader())<256)){
+            }else if(c.phase==3 && c.birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>base.getY()+b.cruiseFloor()-6 && b.distanceToSqr(b.flockLeader())<256)){
                 c.phase=4;LogUtils.getLogger().info("PORT QA cycle PASS: {}, members={}, walked={}, pecks={}",c.birds.getFirst().kind(),c.birds.size(),c.walked,c.pecks);
             }
         }

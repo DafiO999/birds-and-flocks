@@ -41,7 +41,7 @@ final class BirdFlockClientQa {
     private static final AABB AREA=new AABB(-96,100,-96,96,320,96);
 
     static void tick(Minecraft mc) {
-        if(!started && mc.getSingleplayerServer()!=null) {
+        if(!started && BirdBiomeSpawnQa.awake(mc)) {
             started=true;mc.getSingleplayerServer().execute(() -> {
                 try {
                     var server=mc.getSingleplayerServer();var player=server.getPlayerList().getPlayers().getFirst();var level=player.serverLevel();
@@ -89,15 +89,17 @@ final class BirdFlockClientQa {
                 .generationSettings(habitat.getGenerationSettings()).mobSpawnSettings(settings).build();
             long seed=0;while(RandomSource.create(seed).nextFloat()>=.01f)seed++;
             NaturalSpawner.spawnMobsForChunkGeneration(level,Holder.direct(biome),new ChunkPos(i%3-1,i/3-1),RandomSource.create(seed));
+            require(level.getEntitiesOfClass(SmallBird.class,AREA).isEmpty(),"The game's own spawner must leave birds alone");
+            BirdArrivals.onGround(level,entry,new BlockPos((i%3-1)*16+8,160,(i/3-1)*16+8),6);
             var pack=level.getEntitiesOfClass(SmallBird.class,AREA);
-            require(pack.size()>=4 && pack.size()<=6,"Native chunk-generation spawning must make one flock: "+entry.kind()+" count="+pack.size());
-            require(pack.stream().allMatch(b -> b.kind()==entry.kind() && b.getSpawnType()==MobSpawnType.CHUNK_GENERATION),"Native pack must contain its selected species only");
+            require(pack.size()>=4 && pack.size()<=6,"An arrival must make one flock: "+entry.kind()+" count="+pack.size());
+            require(pack.stream().allMatch(b -> b.kind()==entry.kind() && b.getSpawnType()==MobSpawnType.EVENT),"Native pack must contain its selected species only");
             require(pack.stream().map(b -> b.flockLeader().getUUID()).distinct().count()==1,"Native spawn data must immediately share a leader");
             LogUtils.getLogger().info("BIRD FLOCK QA natural PASS: {} pack of {}",entry.kind(),pack.size());pack.forEach(Entity::discard);
         }
         require(registry.getHolderOrThrow(Biomes.MUSHROOM_FIELDS).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
             .noneMatch(s -> Birds.ALL.stream().anyMatch(e -> e.type().get()==s.type)),"Bird habitats must not spill into mushroom fields");
-        require(!SpawnPlacements.checkSpawnRules(Birds.FINCH.type().get(),level,MobSpawnType.NATURAL,new BlockPos(0,161,0),level.random),"Natural birds must require suitable ground");
+        require(!SpawnPlacements.checkSpawnRules(Birds.FINCH.type().get(),level,MobSpawnType.EVENT,new BlockPos(0,161,0),level.random),"Natural birds must require suitable ground");
     }
 
     @SubscribeEvent public static void monitor(ServerTickEvent.Post event) {
@@ -118,6 +120,8 @@ final class BirdFlockClientQa {
                 require(sharedLeaders(),"Flock eggs must immediately have same-species leaders");stage=1;stageTicks=0;
                 LogUtils.getLogger().info("BIRD FLOCK QA eggs PASS: counts {}",FLOCKS.stream().map(List::size).toList());
             }
+            if(ticks%100==0)for(int i=0;i<FLOCKS.size();i++)for(var b:FLOCKS.get(i))
+                if(!b.isRemoved() && b.flockLeader()==b)BirdSkyClientQa.holdFlight(b,i%2==0);
             if(ticks%400==0)LogUtils.getLogger().info("BIRD FLOCK QA tick {}, stage {}, spread {}, heights {}",ticks,stage,spread(),
                 FLOCKS.stream().map(g -> Math.round(g.getFirst().getY()-160)).toList());
             if(Boolean.getBoolean("birdsandflocks.birdsMotionQa"))BirdFlightVisualQa.observeServer(FLOCKS.stream().flatMap(Collection::stream).toList());
@@ -158,7 +162,7 @@ final class BirdFlockClientQa {
     }
     private static boolean highAndTogether() {
         for(var group:FLOCKS)for(var bird:group)if(!bird.isRemoved()) {
-            if(!bird.isAlive() || bird.getHealth()!=6 || bird.onGround() || bird.getY()-160<bird.kind().minFlightHeight-8 || bird.distanceToSqr(bird.flockLeader())>16*16)return false;
+            if(!bird.isAlive() || bird.getHealth()!=6 || bird.onGround() || bird.getY()-160<bird.cruiseFloor()-8 || bird.distanceToSqr(bird.flockLeader())>16*16)return false;
         }
         return sharedLeaders();
     }

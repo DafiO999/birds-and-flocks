@@ -48,12 +48,18 @@ def adapt_121(repo, java, game, loader):
             ])
             rewrite(package / 'bird/BirdActivity.java', [
                 ('tag.getString("BirdActivityPhase")', 'tag.getStringOr("BirdActivityPhase","")'),
+                ('tag.getBoolean("BirdLowFlight")', 'tag.getBooleanOr("BirdLowFlight",false)'),
                 ('tag.getInt("BirdActivityTicks")', 'tag.getIntOr("BirdActivityTicks",1)'),
                 ('tag.contains("BirdLandingCenter")?BlockPos.of(tag.getLong("BirdLandingCenter")):null',
                  'tag.getLong("BirdLandingCenter").map(BlockPos::of).orElse(null)'),
             ])
     if patch < 5:
         rewrite(package / 'bird/BirdFlock.java', [('mate.snapTo(', 'mate.moveTo(')])
+        rewrite(package / 'bird/BirdArrivals.java', [
+            ('bird.snapTo(', 'bird.moveTo('),
+            ('spawn.value().type()', 'spawn.type'),
+            ('spawn.weight()', 'spawn.getWeight().asInt()'),
+        ])
     if patch < 9:
         colored = ',kind.eggBase,kind.eggSpots' if patch < 4 else ''
         if loader == 'fabric':
@@ -140,10 +146,8 @@ def generate(repo, game, loader, output):
         source = source.replace('@Override public boolean isFlying()', 'public boolean isFlying()')
         bird.write_text(source)
     if game in ('26.3', '26.4'):
-        rewrite(java / 'dev/birdsandflocks/bird/BirdNaturalSpawns.java', [
-            ('(type, pos, origin) -> level.isPositionEntityTicking(pos)',
-             '(type, spawnLevel, pos, origin) -> spawnLevel.isPositionEntityTicking(pos)'),
-        ])
+        # The generator looks the biome up itself since 26.3.
+        rewrite(java / 'dev/birdsandflocks/bird/BirdArrivals.java', [('getMobsAt(level.getBiome(pos),', 'getMobsAt(level,')])
     if game == '26.4':
         adapt_264(java, loader)
     if not legacy and not modern:

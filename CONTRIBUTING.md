@@ -132,7 +132,8 @@ For anything visible or behavioural, watch the birds on at least one 1.21.x and 
 - `-PbirdsQa=true -PbirdsFlockQa=true` checks flocks, flight and regrouping.
 - `-PbirdsQa=true -PbirdsGroundQa=true` checks landing, walking, pecking and taking off again.
 - `-PbirdsQa=true -PbirdsEdgeQa=true` checks unloaded resting places, dispensed eggs, birds in boats and roofed pens, then reports the server time and memory each bird uses.
-- `-PbirdsQa=true -PbirdsGrowthQa=true` spends an hour of game time moving around one area and checks that wild birds don't pile up, while birds from eggs, named, leashed and undiscovered birds stay.
+- `-PbirdsQa=true -PbirdsWorldQa=true` visits twelve habitats of a normal world and reports the flocks that arrive, how often one is in view and the server time they take. `-PbirdsWorldSites=plains,ocean` limits the visit, and `-PbirdsWorldStay=8000` lengthens each stop from 1,600 ticks to cover whole rest and flight cycles.
+- `-PbirdsQa=true -PbirdsGrowthQa=true` spends an hour of game time moving around one area and checks that wild birds don't pile up or arrive over a deep mine, while birds from eggs, named, leashed and undiscovered birds stay.
 
 ## Versions
 

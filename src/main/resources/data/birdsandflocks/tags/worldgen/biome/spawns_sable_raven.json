@@ -4,6 +4,10 @@
     "#minecraft:is_forest",
     "#minecraft:is_taiga",
     "#minecraft:is_hill",
+    "minecraft:snowy_slopes",
+    "minecraft:frozen_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:stony_peaks",
     {
       "id": "#c:is_forest",
       "required": false
@@ -14,6 +18,14 @@
     },
     {
       "id": "#c:is_hill",
+      "required": false
+    },
+    {
+      "id": "#c:is_mountain/peak",
+      "required": false
+    },
+    {
+      "id": "#c:is_mountain/slope",
       "required": false
     }
   ]
