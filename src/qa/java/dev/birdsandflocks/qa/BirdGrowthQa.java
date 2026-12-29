@@ -34,7 +34,7 @@ final class BirdGrowthQa {
 
     static void tick(Minecraft mc) {
         if(failure!=null)throw new IllegalStateException("BIRD GROWTH QA FAIL: "+failure);
-        mc.options.renderDistance().set(6);mc.options.simulationDistance().set(6);
+        mc.options.renderDistance().set(10);mc.options.simulationDistance().set(6);
         if(stage<0 && mc.getSingleplayerServer()!=null)mc.getSingleplayerServer().execute(() -> {
             if(stage>=0)return;
             var level=mc.getSingleplayerServer().overworld();mc.getSingleplayerServer().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL,true);
@@ -78,20 +78,20 @@ final class BirdGrowthQa {
         var leashed=control(level,"leashed",MobSpawnType.NATURAL,-60,0);
         var fence=leashed.blockPosition().east(2);level.setBlock(fence,Blocks.OAK_FENCE.defaultBlockState(),3);
         leashed.setLeashedTo(LeashFenceKnotEntity.getOrCreateKnot(level,fence),true);
-        control(level,"undiscovered",MobSpawnType.CHUNK_GENERATION,0,104);
+        control(level,"undiscovered",MobSpawnType.CHUNK_GENERATION,0,150);
     }
     private static int alive(){return count.entrySet().stream().filter(e -> e.getKey().startsWith("bird ")).mapToInt(e -> e.getKey().endsWith("gone")?-e.getValue():e.getValue()).sum();}
-    /** Birds within 112 blocks across at any height. */
+    /** Wild birds within 112 blocks across at any height. */
     private static int near(ServerLevel level) {
         var player=level.players().getFirst();int near=0;
         for(var entity:level.getAllEntities())
-            if(entity instanceof SmallBird && Math.max(Math.abs(entity.getX()-player.getX()),Math.abs(entity.getZ()-player.getZ()))<=112)near++;
+            if(entity instanceof SmallBird bird && bird.isWild() && Math.max(Math.abs(entity.getX()-player.getX()),Math.abs(entity.getZ()-player.getZ()))<=112)near++;
         return near;
     }
     private static void verify(ServerLevel level) {
         for(var entry:controls.entrySet())
             require((level.getEntity(entry.getValue())!=null)!=entry.getKey().equals("wild"),"control bird in the wrong state: "+entry.getKey());
-        require(near(level)<=25,"birds pile up on revisited ground: "+near(level));
+        require(near(level)<=24,"birds pile up on revisited ground: "+near(level));
     }
     private static void go(ServerLevel level,BlockPos target){go(level,target,false);}
     private static void go(ServerLevel level,BlockPos target,boolean mine) {
@@ -110,7 +110,7 @@ final class BirdGrowthQa {
         return true;
     }
     private static BlockPos stop() {
-        return home.offset(random.nextInt(2*RADIUS+1)-RADIUS-400,0,random.nextInt(2*RADIUS+1)-RADIUS);
+        return home.offset(random.nextInt(2*RADIUS+1)-RADIUS-440,0,random.nextInt(2*RADIUS+1)-RADIUS);
     }
     private static void report(ServerLevel level,String when) {
         var player=level.players().getFirst();int birds=0,near=0,animals=0;double far=0;
@@ -136,7 +136,7 @@ final class BirdGrowthQa {
             if(stage==4) {
                 if(ticks%3000==0)report(level,"mining, tick "+ticks);
                 if(ticks<MINE)return;
-                require(near(level)<=15,"birds pile up over a deep mine: "+near(level));stage=1;go(level,stop());return;
+                require(near(level)==0,"birds arrive over a deep mine: "+near(level));stage=1;go(level,stop());return;
             }
             if(stage==2) {
                 if(ticks<60)return;

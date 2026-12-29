@@ -54,8 +54,9 @@ public final class Birds {
         for(var entry:ALL)event.register(entry.type.get(),SpawnPlacementTypes.NO_RESTRICTIONS,Heightmap.Types.MOTION_BLOCKING,
             Birds::canSpawn,RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
+    /** The game's own spawner scatters single birds on uneven ground; {@link BirdNaturalSpawns} brings whole flocks instead. */
     private static boolean canSpawn(EntityType<SmallBird> type,ServerLevelAccessor level,EntitySpawnReason reason,BlockPos pos,RandomSource random) {
-        return pos.getY()>level.getMinY() && pos.getY()+1<(level.getMaxY()+1)
+        return reason!=EntitySpawnReason.NATURAL && reason!=EntitySpawnReason.CHUNK_GENERATION && pos.getY()>level.getMinY() && pos.getY()+1<(level.getMaxY()+1)
             && level.getWorldBorder().isWithinBounds(pos)
             && level.getBlockState(pos.below()).is(SPAWNABLE_ON)
             && level.getHeight(Heightmap.Types.MOTION_BLOCKING,pos.getX(),pos.getZ())<=pos.getY()

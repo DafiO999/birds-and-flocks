@@ -15,9 +15,12 @@ public enum BirdKind {
     GLACIER_PENGUIN("glacier_penguin",.52f,.74f,0x1E232B,0xF2B53C,0,0),
     SHORE_GULL("shore_gull",.42f,.56f,0xF1F2EF,0x8C99A6,44,68);
 
+    /** Most flights stay in this shared band above the ground or treetops, near a player's eye level. */
+    static final int LOW_FLIGHT_MIN=12,LOW_FLIGHT_MAX=26;
     public final String id;
     public final float width,height;
     public final int eggBase,eggSpots;
+    /** The species' own band, used by its high flights. */
     public final int minFlightHeight,maxFlightHeight;
     BirdKind(String id,float width,float height,int eggBase,int eggSpots,int minFlightHeight,int maxFlightHeight) {
         this.id=id;this.width=width;this.height=height;this.eggBase=eggBase;this.eggSpots=eggSpots;

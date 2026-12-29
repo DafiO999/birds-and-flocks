@@ -44,8 +44,9 @@ public final class Birds {
             BiomeModifications.addSpawn(BiomeSelectors.tag(TagKey.create(Registries.BIOME,id(prefix+"spawns_"+e.kind().id))),MobCategory.CREATURE,type,weight,4,6);
         }
     }
+    /** The game's own spawner scatters single birds on uneven ground; {@link BirdNaturalSpawns} brings whole flocks instead. */
     private static boolean canSpawn(EntityType<SmallBird> type,ServerLevelAccessor level,EntitySpawnReason reason,BlockPos pos,RandomSource random){
-        return pos.getY()>level.getMinY() && pos.getY()+1<(level.getMaxY()+1) && level.getWorldBorder().isWithinBounds(pos)
+        return reason!=EntitySpawnReason.NATURAL && reason!=EntitySpawnReason.CHUNK_GENERATION && pos.getY()>level.getMinY() && pos.getY()+1<(level.getMaxY()+1) && level.getWorldBorder().isWithinBounds(pos)
             && level.getBlockState(pos.below()).is(SPAWNABLE_ON) && level.getHeight(Heightmap.Types.MOTION_BLOCKING,pos.getX(),pos.getZ())<=pos.getY()
             && level.getFluidState(pos).isEmpty() && level.getFluidState(pos.above()).isEmpty()
             && (EntitySpawnReason.ignoresLightRequirements(reason) || level.getRawBrightness(pos,0)>8)

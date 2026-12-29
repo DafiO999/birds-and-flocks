@@ -1,7 +1,7 @@
 <h1 align="center">Birds and flocks!</h1>
 
 <p align="center">
-  Twelve colorful birds that live in flocks: they soar high above the landscape, land together to walk, rest and peck, and take off again when something startles them.
+  Twelve colorful birds that live in flocks: they fly over the landscape around you, land together to walk, rest and peck, and take off again when something startles them.
 </p>
 
 <p align="center">
@@ -39,25 +39,26 @@ Each bird belongs to a species with its own look, habitat and way of flying. Bir
 | **Dusk Owl** | Violet, with a cream face and silvered brows; slow wingbeats | Forests and taiga |
 | **Verdant Parakeet** | Green, with a small crest, a hooked beak and a long tail | Jungles and forests |
 | **Cloud Dove** | Pearl white, with a rounded breast and a broad fan tail | Meadows, plains and flower groves |
-| **Sable Raven** | Black with slate highlights, a long beak and broad wings | Forests, taiga and hills |
+| **Sable Raven** | Black with slate highlights, a long beak and broad wings | Forests, taiga, hills and mountain peaks |
 | **Marsh Heron** | A tall slate-and-white wader with stilt legs and a dagger bill | Swamps and mangrove swamps |
 | **Dune Hoopoe** | Cinnamon, with a black-tipped crown fan and barred wings | Deserts and badlands |
 | **Frost Puffin** | A stocky black-and-white seabird with a banded orange bill | Snowy plains, ice spikes, snowy beaches and frozen oceans |
 | **River Mallard** | A green-headed duck with a white collar and a blue wing patch | Rivers and swamps; it likes to land on open water |
 | **Glacier Penguin** | Black and white with a golden ear patch; it can't fly | Snowy plains, snowy beaches, ice spikes and frozen waters |
-| **Shore Gull** | White, with a pale gray back, black wingtips and a yellow bill | Beaches and stony shores |
+| **Shore Gull** | White, with a pale gray back, black wingtips and a yellow bill | Beaches, stony shores and oceans |
 
 ### Flocks
 - Birds of the same species fly together, keep space between them, regroup after they're separated and replace a lost leader.
 - Flocks climb in rising arcs, glide with raised wings, bank into turns and tuck their feet in flight.
-- Now and then a flock lands together to walk, rest and peck, then returns to the sky. Hurting one bird startles the whole flock.
+- Most flights stay low over the ground or treetops, and some climb high. Every minute or two a flock lands together to walk, rest and peck, then returns to the sky. Hurting one bird startles the whole flock.
 - Penguins keep the same rhythm on foot: they waddle to a new spot together and shuffle away when startled.
 - Mallards, penguins and gulls swim, and rest on water instead of flying away from it.
 
 ### Spawning
-- Flocks of four to six birds spawn naturally on open ground, sand, gravel, stone, snow, ice, mud and treetops.
-- Birds also find matching biomes from other mods through shared biome tags, and can appear in existing worlds even when other animals fill the area.
-- Wild flocks move on when no player has been near for about five minutes, and new ones arrive. Birds from spawn eggs, named birds and birds you've led on a lead or carried in a boat stay for good.
+- Up to four flocks of four to six birds keep each player company on the surface, one on each side. New ones arrive out of sight, on the ground or flying in.
+- There are never more than 24 wild birds around a player, players close together share them, and none arrive while you are deep underground.
+- Birds also find matching biomes from other mods through shared biome tags, and appear in existing worlds too. They take no room from cows, sheep and other animals.
+- Wild flocks move on half a minute after you leave them more than 128 blocks behind. Birds from spawn eggs, named birds and birds you've led on a lead or carried in a boat stay for good.
 - Each species has a flock spawn egg in the **Birds and flocks!** Creative tab. An egg brings a small flock where there is room.
 - Birds drop nothing and add no items besides their eggs.
 
@@ -86,7 +87,7 @@ Every bird has an egg named `birdsandflocks:<bird>_spawn_egg`, for example `grov
 ### Modpacks and datapacks
 
 - Add a biome to the tag `birdsandflocks:spawns_<bird>` to let that bird spawn there.
-- Add a block to `birdsandflocks:bird_spawnable_on` to let flocks spawn on it.
+- Add a block to `birdsandflocks:bird_spawnable_on` to let flocks arrive standing on it.
 
 The habitat tags already include the shared `c:` biome tags that most biome mods use.
 

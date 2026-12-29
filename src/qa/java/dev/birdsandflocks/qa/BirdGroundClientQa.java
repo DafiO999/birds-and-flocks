@@ -110,7 +110,7 @@ final class BirdGroundClientQa {
                 for(var b:birds)require(b.isAlive() && b.getHealth()==6,"Landing/ground behavior must stay healthy");
                 if(c.phase==0) {
                     if(birds.stream().allMatch(b -> b.onGround() && b.isGroundActivity()))c.groundSamples++;
-                    if(birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>160+b.kind().minFlightHeight-6)) {
+                    if(birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>160+b.cruiseFloor()-6)) {
                         require(c.groundSamples>=20,"New flocks must spend real time on the ground: "+birds.getFirst().kind()+" samples="+c.groundSamples);
                         c.phase=10;c.ticks=0;
                     }
@@ -150,7 +150,7 @@ final class BirdGroundClientQa {
                     }
                 } else if(c.phase==3 && birds.stream().allMatch(b -> !b.isGroundActivity() && b.getY()>168)) {
                     require(c.ticks<240,"Ground expiry or disturbance must launch the whole flock promptly");c.phase=4;c.ticks=0;
-                } else if(c.phase==4 && birds.stream().allMatch(b -> b.getY()>160+b.kind().minFlightHeight-6 && b.distanceToSqr(b.flockLeader())<16*16)) {
+                } else if(c.phase==4 && birds.stream().allMatch(b -> b.getY()>160+b.cruiseFloor()-6 && b.distanceToSqr(b.flockLeader())<16*16)) {
                     c.phase=5;LogUtils.getLogger().info("BIRD GROUND QA cycle PASS: {}, walked={}, peck samples={}, leader loss={}",birds.getFirst().kind(),c.walked,c.pecks,c.removed!=null);
                 }
             }

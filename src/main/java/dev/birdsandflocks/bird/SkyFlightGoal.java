@@ -19,6 +19,7 @@ final class SkyFlightGoal extends Goal {
     private Path path;
     private double angle,radius;
     private int height,retry;
+    private boolean low;
 
     SkyFlightGoal(SmallBird bird) {this.bird=bird;setFlags(EnumSet.of(Flag.MOVE));}
 
@@ -30,10 +31,12 @@ final class SkyFlightGoal extends Goal {
     @Override public boolean canUse() {
         if(retry>0){retry--;return false;}
         if(!allowed())return false;
-        if(center==null || bird.position().subtract(center).horizontalDistanceSqr()>48*48) {
-            center=bird.position();angle=bird.getRandom().nextDouble()*Math.PI*2;destination=null;
+        var arrival=bird.activity().arrival();
+        boolean lost=arrival!=null?center!=arrival:center==null || bird.position().subtract(center).horizontalDistanceSqr()>48*48;
+        if(lost || low!=bird.activity().low()) {
+            center=arrival!=null?arrival:bird.position();low=bird.activity().low();angle=bird.getRandom().nextDouble()*Math.PI*2;destination=null;
             radius=16+bird.getRandom().nextDouble()*6;
-            var kind=bird.kind();height=kind.minFlightHeight+bird.getRandom().nextInt(kind.maxFlightHeight-kind.minFlightHeight+1);
+            height=bird.cruiseFloor()+bird.getRandom().nextInt(bird.cruiseCeiling()-bird.cruiseFloor()+1);
         }
         if(destination==null || bird.position().subtract(destination).horizontalDistanceSqr()<16) {
             angle+=.45+bird.getRandom().nextDouble()*.2;
@@ -49,7 +52,7 @@ final class SkyFlightGoal extends Goal {
         int surface=Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING,current.getX(),current.getZ()),
             Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING,end.getX(),end.getZ()),
                 level.getHeight(Heightmap.Types.MOTION_BLOCKING,Mth.floor(center.x),Mth.floor(center.z))));
-        double cruise=Mth.clamp(height+Math.sin(angle*.75)*2,bird.kind().minFlightHeight,bird.kind().maxFlightHeight);
+        double cruise=Mth.clamp(height+Math.sin(angle*.75)*2,bird.cruiseFloor(),bird.cruiseCeiling());
         double y=Mth.clamp(surface+cruise,level.getMinBuildHeight()+2,level.getMaxBuildHeight()-4);
         destination=new Vec3(destination.x,y,destination.z);
         path=planPath(bird,destination);
@@ -80,7 +83,7 @@ final class SkyFlightGoal extends Goal {
         var path=bird.getNavigation().createPath(end,0);
         return path!=null && path.canReach() && path.getNodeCount()>1?path:null;
     }
-    /** Most of a flight crosses chunk sections of nothing but air, where searching around obstacles is wasted work. */
+    /** Most of a flight has nothing in its way, where searching around obstacles is wasted work. */
     private static Path openSkyPath(SmallBird bird,BlockPos end) {
         // Start at the nearest height like the flight navigator, or a bird just under a block edge dips a whole block.
         var level=bird.level();var start=BlockPos.containing(bird.getX(),bird.getY()+.5,bird.getZ());
@@ -88,11 +91,16 @@ final class SkyFlightGoal extends Goal {
         int steps=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz)));if(steps==0)return null;
         // One spare block on every side covers the bird's own width and its curved turns.
         int bottom=level.getSectionIndex(Math.min(start.getY(),end.getY())-1),top=level.getSectionIndex(Math.max(start.getY(),end.getY())+1);
+        boolean clear=true;
         for(int x=Math.min(start.getX(),end.getX())-1>>4;x<=Math.max(start.getX(),end.getX())+1>>4;x++)
             for(int z=Math.min(start.getZ(),end.getZ())-1>>4;z<=Math.max(start.getZ(),end.getZ())+1>>4;z++) {
                 var chunk=level.getChunk(x,z);if(bottom<0 || top>=chunk.getSectionsCount())return null;
-                for(int section=bottom;section<=top;section++)if(!chunk.getSection(section).hasOnlyAir())return null;
+                for(int section=bottom;section<=top && clear;section++)clear=chunk.getSection(section).hasOnlyAir();
             }
+        // Low flights share their sections with the ground and trees, so ask whether they pass above all of it.
+        if(!clear)for(int x=Math.min(start.getX(),end.getX())-1;x<=Math.max(start.getX(),end.getX())+1;x++)
+            for(int z=Math.min(start.getZ(),end.getZ())-1;z<=Math.max(start.getZ(),end.getZ())+1;z++)
+                if(level.getHeight(Heightmap.Types.MOTION_BLOCKING,x,z)>Math.min(start.getY(),end.getY())-1)return null;
         var nodes=new ArrayList<Node>(steps+1);
         for(int i=0;i<=steps;i++) {
             double part=i/(double)steps;

@@ -156,7 +156,7 @@ for(const s of species) {
 const habitats={
   verdant_parakeet:{weight:10,biomes:['#minecraft:is_jungle','minecraft:bamboo_jungle','minecraft:forest'],common:['is_jungle']},
   cloud_dove:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','minecraft:flower_forest','minecraft:cherry_grove'],common:['is_plains','is_floral']},
-  sable_raven:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','#minecraft:is_hill'],common:['is_forest','is_taiga','is_hill']},
+  sable_raven:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','#minecraft:is_hill','minecraft:snowy_slopes','minecraft:frozen_peaks','minecraft:jagged_peaks','minecraft:stony_peaks'],common:['is_forest','is_taiga','is_hill','is_mountain/peak','is_mountain/slope']},
   grove_finch:{weight:12,biomes:['#minecraft:is_forest','minecraft:flower_forest','minecraft:meadow'],common:['is_forest','is_flower_forest']},
   azure_swift:{weight:10,biomes:['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','#minecraft:is_savanna','#minecraft:is_hill'],common:['is_plains','is_savanna','is_hill']},
   dusk_owl:{weight:8,biomes:['#minecraft:is_forest','#minecraft:is_taiga','minecraft:grove'],common:['is_forest','is_taiga']},
@@ -165,7 +165,7 @@ const habitats={
   frost_puffin:{weight:8,biomes:['minecraft:snowy_plains','minecraft:ice_spikes','minecraft:snowy_beach','minecraft:frozen_ocean'],common:['is_snowy_plains','is_icy','is_aquatic_icy']},
   river_mallard:{weight:12,biomes:['minecraft:river','minecraft:swamp'],common:['is_river']},
   glacier_penguin:{weight:8,biomes:['minecraft:snowy_beach','minecraft:snowy_plains','minecraft:ice_spikes','minecraft:frozen_river','minecraft:frozen_ocean','minecraft:deep_frozen_ocean'],common:['is_icy','is_aquatic_icy','is_snowy_plains']},
-  shore_gull:{weight:10,biomes:['minecraft:beach','minecraft:stony_shore'],common:['is_beach','is_stony_shores']},
+  shore_gull:{weight:10,biomes:['minecraft:beach','minecraft:stony_shore','#minecraft:is_ocean'],common:['is_beach','is_stony_shores','is_ocean']},
 };
 const commonTag=id => ({id:`#c:${id}`,required:false});
 write('data/birdsandflocks/tags/block/bird_spawnable_on.json',{

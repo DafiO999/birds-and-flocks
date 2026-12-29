@@ -8,10 +8,17 @@ import net.minecraft.world.phys.Vec3;
 /** Local social memory: no global flock registry, forced chunks or cross-species leaders. */
 final class BirdFlock {
     static final int MIN_SPAWN=4,MAX_SPAWN=6;
+    /** Flocks that meet join up only while they stay this small together. */
+    private static final int MAX_FLOCK=8;
+    /** Fewer birds than this are strays, and they are given this many ticks to find company. */
+    static final int MIN_FLOCK=3;
+    private static final int STRAY_TICKS=400;
     private final SmallBird bird;
     private SmallBird leader;
     private List<SmallBird> neighbors=List.of();
-    private int scan;
+    /** Birds that joined this one; those that left since are dropped when the flock is counted. */
+    private final List<SmallBird> followers=new ArrayList<>();
+    private int scan,alone;
 
     BirdFlock(SmallBird bird){this.bird=bird;}
     static boolean social(SmallBird bird){return bird.isAlive() && !bird.isRemoved() && !bird.isNoAi() && !bird.isLeashed() && !bird.isPassenger();}
@@ -23,16 +30,26 @@ final class BirdFlock {
         double dx=other.getX()-bird.getX(),dz=other.getZ()-bird.getZ();return dx*dx+dz*dz;
     }
     SmallBird leader(){return nearby(leader)?leader:bird;}
-    void join(SmallBird leader){this.leader=leader;scan=20;}
+    boolean stray(){return alone>=STRAY_TICKS;}
+    void join(SmallBird leader) {
+        this.leader=leader;scan=20;
+        if(leader!=bird && !leader.flock().followers.contains(bird))leader.flock().followers.add(bird);
+    }
+    private int size(){followers.removeIf(other -> other.flockLeader()!=bird || !social(other));return followers.size()+1;}
     void tick() {
         if(!social(bird)){leader=null;neighbors=List.of();return;}
         if(--scan>0 && nearby(leader))return;
-        scan=20;
         neighbors=bird.level().getEntitiesOfClass(SmallBird.class,bird.getBoundingBox().inflate(48,96,48),other ->
             other.kind()==bird.kind() && social(other) && horizontalDistanceSqr(other)<=48*48);
-        SmallBird lowest=bird;boolean found=false;
-        for(var other:neighbors)if(!found || other.getUUID().compareTo(lowest.getUUID())<0){lowest=other;found=true;}
-        leader=lowest;
+        var current=leader();int own=current.flock().size();var best=current.flock().leader();
+        for(var other:neighbors) {
+            var candidate=other.flock().leader();
+            // Only a bird that leads itself can take others in, so everyone ends up behind the same one.
+            if(candidate.flock().leader()==candidate && nearby(candidate) && candidate.getUUID().compareTo(best.getUUID())<0
+                && candidate!=best && candidate.flock().size()+own<=MAX_FLOCK)best=candidate;
+        }
+        alone=best==current && own<MIN_FLOCK?alone+20:0;
+        join(best);
     }
     Vec3 separation() {
         double x=0,y=0,z=0;
