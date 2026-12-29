@@ -1,3 +1,14 @@
+# 0.1.10 — Flocks all around you
+
+- Birds are no longer rare or alone. Up to four flocks of four to six birds now live around each player, one on each side, and new ones fly in or settle out of sight.
+- There are never more than 24 wild birds around a player, and players close together share them. None arrive while you are deep underground.
+- Birds fly lower and are easier to see: most flights stay just above the ground or treetops, and some still climb high. Flocks also spend more time on the ground.
+- Wild flocks move on half a minute after you leave them behind, instead of five minutes.
+- Birds no longer take up room meant for cows, sheep and other animals.
+- Shore Gulls also live over oceans, and Sable Ravens around mountain peaks.
+- Birds from spawn eggs, dispensers and commands still stay for good. So do named birds, and birds that have been on a lead or in a boat.
+- Still two files: one for Minecraft 1.21.1–1.21.11 and one for 26.1–26.4, each for both Fabric and NeoForge. Fabric requires Fabric API.
+
 # 0.1.9 — No more bird crowds
 
 - Fixed birds multiplying without limit while a player was deep underground. The mod missed flocks flying high above a mine and kept adding new ones.
